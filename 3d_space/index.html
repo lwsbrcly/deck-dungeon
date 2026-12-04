@@ -312,7 +312,7 @@
             <!-- Center Section: Animated 1993 Space Marine Portrait -->
             <div class="shrink-0 w-20 sm:w-24 doom-inset p-1.5 rounded flex flex-col items-center justify-center relative">
                 <canvas id="portrait-canvas" width="64" height="64" class="w-14 h-14 sm:w-16 sm:h-16 object-contain"></canvas>
-                <div id="portrait-label" class="font-pixel text-[8px] sm:text-[9px] text-amber-300 mt-1 tracking-tighter w-full text-center whitespace-nowrap overflow-hidden">VANCE</div>
+                <div id="portrait-label" class="font-pixel text-[8px] sm:text-[9px] text-amber-300 mt-1 tracking-tighter w-full text-center whitespace-nowrap overflow-hidden">HERO</div>
             </div>
 
             <!-- Right Section: Equipped Weapon & Targeting Calibration -->
@@ -360,7 +360,7 @@
                                 🎲 RANDOM CALLSIGN
                             </button>
                         </div>
-                        <input id="hero-name-input" type="text" maxlength="9" value="VANCE" placeholder="VANCE"
+                        <input id="hero-name-input" type="text" maxlength="9" value="HERO" placeholder="HERO"
                             class="w-full bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1.5 font-pixel text-xs sm:text-sm text-white uppercase rounded" />
                     </div>
 
@@ -1426,7 +1426,7 @@
         deckId: '',
 
         // Marine Appearance & Callsign
-        heroName: 'VANCE',
+        heroName: 'HERO',
         appearance: {
             gender: 0,
             archetype: 0,
@@ -3182,7 +3182,7 @@
         splashSfxBtn.textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
         document.getElementById('sound-toggle-btn').textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
 
-        const cleanName = (document.getElementById('hero-name-input').value || '').trim().toUpperCase() || 'VANCE';
+        const cleanName = (document.getElementById('hero-name-input').value || '').trim().toUpperCase() || 'HERO';
         state.heroName = cleanName;
         document.getElementById('portrait-label').textContent = cleanName;
         fitPortraitName();
@@ -3333,7 +3333,7 @@
     document.getElementById('hero-name-input').addEventListener('input', () => {
         const nameInput = document.getElementById('hero-name-input');
         nameInput.value = nameInput.value.slice(0, 9);
-        const val = nameInput.value.trim().toUpperCase() || 'VANCE';
+        const val = nameInput.value.trim().toUpperCase() || 'HERO';
         state.heroName = val;
         document.getElementById('portrait-label').textContent = val;
         fitPortraitName();
