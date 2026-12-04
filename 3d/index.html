@@ -2170,10 +2170,25 @@
                     state.room[i] = null;
                 }
             }
+            // Match the 2D game's deterministic Flee sequence exactly:
+            // deal the replacement room from the untouched deck first.
+            dealRoom(false, false);
+
+            // Hash only the remaining untouched deck, then reinsert the fled
+            // cards. This keeps the Deck ID-based Flee result in parity with 2D.
             const seed = await seedFromDeck(state.deck);
             insertSeeded(state.deck, scooped, seed);
+
+            // If the untouched deck could not fill all four room slots,
+            // complete the room from the deck after the fled cards are returned.
+            for (let i = 0; i < 4; i++) {
+                if (state.room[i] === null && state.deck.length > 0) {
+                    state.room[i] = state.deck.pop();
+                }
+            }
             state.fledLastTurn = true;
-            dealRoom(false, false);
+            checkEndConditions();
+            updateHUD();
         } else {
             // Normal room advance: compact surviving cards in their existing
             // relative order so the carry-over card starts in slot 1.
