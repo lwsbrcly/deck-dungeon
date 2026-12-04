@@ -838,7 +838,15 @@
             } else if (card.type === 'food') {
                 drawSupplySprite(ctx, card.value);
             } else {
+                const scale = card.value === 14 && card.suit === 'spades' ? 1.24
+                    : card.value === 10 ? 1.12
+                    : card.value === 4 ? 0.88 : 1;
+                ctx.save();
+                ctx.translate(24, 24);
+                ctx.scale(scale, scale);
+                ctx.translate(-24, -24);
                 drawXenomorphSprite(ctx, card.value, card.suit);
+                ctx.restore();
             }
         });
 
@@ -859,7 +867,7 @@
         ctx.fillRect(13, 42, 22, 2);
 
         // Tactical hologram glow behind weapon
-        const glowColor = val >= 8 ? 'rgba(239, 68, 68, 0.18)' : 'rgba(56, 189, 248, 0.18)';
+        const glowColor = 'rgba(250, 204, 21, 0.22)';
         ctx.fillStyle = glowColor;
         ctx.beginPath();
         ctx.arc(24, 22, 14, 0, Math.PI * 2);
@@ -1060,6 +1068,48 @@
     }
 
     // 3C. ALL 14 BIOMECHANICAL XENOMORPH SPRITES (Clubs = Bone/Crimson, Spades = Void/Violet-Crimson)
+    function drawClassicXenomorph(ctx, suit) {
+        const isSpade = suit === 'spades';
+        const bone = isSpade ? '#cbd5e1' : '#f8fafc';
+        const shade = isSpade ? '#64748b' : '#cbd5e1';
+        const flesh = isSpade ? '#991b1b' : '#581c87';
+        const dark = isSpade ? '#450a0a' : '#3b0764';
+        const claw = isSpade ? '#dc2626' : '#9333ea';
+        const eye = isSpade ? '#38bdf8' : '#facc15';
+        // Long smooth domed carapace, viewed head-on
+        ctx.fillStyle = flesh;
+        ctx.beginPath(); ctx.ellipse(24, 28, 8, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = bone;
+        ctx.beginPath(); ctx.moveTo(24, 2); ctx.quadraticCurveTo(37, 7, 33, 22);
+        ctx.lineTo(24, 27); ctx.lineTo(15, 22); ctx.quadraticCurveTo(11, 7, 24, 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = shade;
+        ctx.beginPath(); ctx.moveTo(24, 5); ctx.quadraticCurveTo(32, 10, 29, 21);
+        ctx.lineTo(24, 24); ctx.lineTo(19, 21); ctx.quadraticCurveTo(16, 10, 24, 5); ctx.closePath(); ctx.fill();
+        // Eyes and a snarling, tooth-lined mouth
+        ctx.fillStyle = eye; ctx.fillRect(17, 23, 3, 2); ctx.fillRect(28, 23, 3, 2);
+        ctx.fillStyle = dark; ctx.fillRect(19, 28, 10, 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(19, 28); ctx.lineTo(22, 33); ctx.lineTo(23, 28);
+        ctx.moveTo(25, 28); ctx.lineTo(26, 33); ctx.lineTo(29, 28); ctx.fill();
+        // Long jointed arms ending in hooked claws
+        ctx.strokeStyle = flesh; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(16, 27); ctx.lineTo(8, 32); ctx.lineTo(5, 40);
+        ctx.moveTo(32, 27); ctx.lineTo(40, 32); ctx.lineTo(43, 40); ctx.stroke();
+        ctx.strokeStyle = claw; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(5, 40); ctx.lineTo(2, 44); ctx.lineTo(8, 43);
+        ctx.moveTo(43, 40); ctx.lineTo(46, 44); ctx.lineTo(40, 43); ctx.stroke();
+        // Digitigrade legs
+        ctx.strokeStyle = flesh; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(19, 36); ctx.lineTo(15, 41); ctx.lineTo(13, 45);
+        ctx.moveTo(29, 36); ctx.lineTo(33, 41); ctx.lineTo(35, 45); ctx.stroke();
+        // Segmented tail curls around the lower silhouette
+        ctx.strokeStyle = claw; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(29, 35); ctx.quadraticCurveTo(42, 39, 40, 29);
+        ctx.quadraticCurveTo(39, 25, 36, 28); ctx.stroke();
+        ctx.fillStyle = claw;
+        ctx.beginPath(); ctx.moveTo(36, 28); ctx.lineTo(34, 23); ctx.lineTo(40, 26); ctx.closePath(); ctx.fill();
+    }
+
     function drawXenomorphSprite(ctx, val, suit) {
         const isSpade = suit === 'spades';
         const boneMain  = isSpade ? '#cbd5e1' : '#f8fafc';
@@ -1104,17 +1154,8 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(20, 29, 2, 3); ctx.fillRect(26, 29, 2, 3);
         } else if (val === 4) {
-            // 4 Drone: sleek xenomorph drone with swept bone crest & dorsal spines
-            ctx.fillStyle = clawColor;
-            ctx.fillRect(14, 14, 4, 6); ctx.fillRect(12, 20, 4, 6);
-            ctx.fillStyle = fleshMain;
-            ctx.fillRect(16, 18, 16, 22);
-            ctx.fillStyle = boneMain;
-            ctx.beginPath(); ctx.moveTo(13, 11); ctx.lineTo(35, 16); ctx.lineTo(25, 23); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = eyeColor;
-            ctx.fillRect(26, 19, 3, 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(27, 24, 6, 2); ctx.fillRect(27, 28, 5, 2);
+            // 4 Drone: classic Xenomorph silhouette, scaled down at the sprite call site
+            drawClassicXenomorph(ctx, suit);
         } else if (val === 5) {
             // 5 Stinger: low, horizontal scorpion-like hunter with a raised hooked tail
             ctx.fillStyle = clawColor;
@@ -1227,17 +1268,8 @@
             ctx.fillStyle = eyeColor;
             ctx.fillRect(23, 26, 2, 2); ctx.fillRect(28, 26, 2, 2);
         } else if (val === 10) {
-            // 10 Warrior: tall razor-crested xenomorph warrior
-            ctx.fillStyle = clawColor;
-            ctx.fillRect(13, 10, 4, 8); ctx.fillRect(10, 18, 4, 8);
-            ctx.fillStyle = fleshMain;
-            ctx.fillRect(16, 16, 16, 26);
-            ctx.fillStyle = boneMain;
-            ctx.beginPath(); ctx.moveTo(14, 7); ctx.lineTo(36, 15); ctx.lineTo(24, 22); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = eyeColor;
-            ctx.fillRect(26, 18, 3, 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(26, 23, 7, 2); ctx.fillRect(26, 27, 6, 2);
+            // 10 Warrior: classic Xenomorph silhouette, scaled up at the sprite call site
+            drawClassicXenomorph(ctx, suit);
         } else if (val === 11) {
             // J Crusher: massive hulking juggernaut with huge crushing claws & thick bone carapace
             ctx.fillStyle = boneMain;
@@ -1296,19 +1328,8 @@
                 ctx.fillStyle = eyeColor;
                 ctx.fillRect(18, 15, 3, 2); ctx.fillRect(27, 15, 3, 2);
             } else {
-                // Broodlord: apex void-crimson alpha horror with massive bone crest & lashing tongue
-                ctx.fillStyle = clawColor;
-                ctx.fillRect(10, 8, 5, 10); ctx.fillRect(7, 18, 5, 10);
-                ctx.fillStyle = fleshMain;
-                ctx.fillRect(14, 15, 20, 27);
-                ctx.fillStyle = boneMain;
-                ctx.beginPath(); ctx.moveTo(11, 5); ctx.lineTo(39, 14); ctx.lineTo(23, 22); ctx.closePath(); ctx.fill();
-                ctx.fillStyle = eyeColor;
-                ctx.fillRect(26, 16, 3, 2);
-                ctx.fillStyle = clawColor;
-                ctx.fillRect(30, 23, 9, 2); ctx.fillRect(37, 25, 3, 8);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(26, 21, 8, 2);
+                // Broodlord: classic Xenomorph silhouette, enlarged at the sprite call site
+                drawClassicXenomorph(ctx, suit);
             }
         }
     }
