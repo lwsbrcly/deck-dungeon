@@ -1221,16 +1221,16 @@
             ctx.arc(24, 27, 8, 0, Math.PI * 2);
             ctx.fill();
 
-            // Short rounded bone head carapace.
+            // Short rounded bone head carapace, lowered to overlap the body.
             ctx.fillStyle = boneMain;
             ctx.beginPath();
-            ctx.ellipse(24, 16, 7, 5, 0, Math.PI, Math.PI * 2);
-            ctx.lineTo(31, 17);
-            ctx.quadraticCurveTo(24, 23, 17, 17);
+            ctx.ellipse(24, 20, 7, 5, 0, Math.PI, Math.PI * 2);
+            ctx.lineTo(31, 21);
+            ctx.quadraticCurveTo(24, 27, 17, 21);
             ctx.closePath();
             ctx.fill();
             ctx.fillStyle = boneShade;
-            ctx.fillRect(20, 17, 8, 2);
+            ctx.fillRect(20, 21, 8, 2);
 
             // Two bright yellow eyes.
             ctx.fillStyle = '#facc15';
