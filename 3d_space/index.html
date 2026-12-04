@@ -1052,38 +1052,44 @@
     }
 
     // 3C. ALL 14 BIOMECHANICAL XENOMORPH SPRITES (Clubs = Bone/Crimson, Spades = Void/Violet-Crimson)
-    function drawClassicXenomorph(ctx, suit) {
+    function drawClassicXenomorph(ctx, suit, armCount) {
         const isSpade = suit === 'spades';
         const bone = '#f1dfb5';
         const shade = '#c9b78f';
         const flesh = isSpade ? '#b52d63' : '#843b9b';
         const dark = isSpade ? '#4b102f' : '#3f174b';
 
-        // Four straight, splayed arms radiate directly from the torso.
-        ctx.fillStyle = flesh;
-        ctx.beginPath();
-        ctx.moveTo(20, 25); ctx.lineTo(5, 14); ctx.lineTo(8, 10); ctx.lineTo(24, 21);
-        ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(24, 21); ctx.lineTo(40, 10); ctx.lineTo(43, 14); ctx.lineTo(28, 25);
-        ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(19, 27); ctx.lineTo(4, 35); ctx.lineTo(6, 39); ctx.lineTo(23, 31);
-        ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(25, 31); ctx.lineTo(42, 39); ctx.lineTo(44, 35); ctx.lineTo(29, 27);
-        ctx.closePath(); ctx.fill();
+        // Shared straight-arm anatomy; each form adds another pair of limbs.
+        const armSets = {
+            2: [[20, 25, 5, 13], [28, 25, 43, 13]],
+            4: [[20, 25, 5, 13], [28, 25, 43, 13], [20, 29, 4, 37], [28, 29, 44, 37]],
+            6: [[20, 25, 5, 13], [28, 25, 43, 13], [19, 27, 2, 27], [29, 27, 46, 27], [20, 30, 9, 44], [28, 30, 39, 44]]
+        };
+        const arms = armSets[armCount] || armSets[4];
+        ctx.strokeStyle = flesh;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'butt';
+        for (const [sx, sy, ex, ey] of arms) {
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+        }
 
-        // Four sharp cream-bone claws cap the ends of the straight arms.
+        // Individual pointed bone claws at every arm tip.
         ctx.fillStyle = bone;
-        ctx.beginPath();
-        ctx.moveTo(5, 10); ctx.lineTo(0, 24); ctx.lineTo(9, 14); ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(43, 10); ctx.lineTo(48, 24); ctx.lineTo(39, 14); ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(4, 32); ctx.lineTo(11, 46); ctx.lineTo(8, 35); ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(44, 32); ctx.lineTo(37, 46); ctx.lineTo(40, 35); ctx.closePath(); ctx.fill();
+        for (const [sx, sy, ex, ey] of arms) {
+            const dx = ex - sx, dy = ey - sy;
+            const len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len, uy = dy / len;
+            const px = -uy * 2.1, py = ux * 2.1;
+            ctx.beginPath();
+            ctx.moveTo(ex + ux * 5, ey + uy * 5);
+            ctx.lineTo(ex - ux * 1 + px, ey - uy * 1 + py);
+            ctx.lineTo(ex - ux * 1 - px, ey - uy * 1 - py);
+            ctx.closePath();
+            ctx.fill();
+        }
 
         // Compact central body, kept visually subordinate to the carapace.
         ctx.fillStyle = flesh;
@@ -1174,7 +1180,7 @@
             ctx.fillRect(20, 29, 2, 3); ctx.fillRect(26, 29, 2, 3);
         } else if (val === 4) {
             // 4 Drone: classic Xenomorph silhouette, scaled down at the sprite call site
-            drawClassicXenomorph(ctx, suit);
+            drawClassicXenomorph(ctx, suit, 2);
         } else if (val === 5) {
             // 5 Stinger: low, horizontal scorpion-like hunter with a raised hooked tail
             ctx.fillStyle = clawColor;
@@ -1313,7 +1319,7 @@
             ctx.fillRect(23, 26, 2, 2); ctx.fillRect(28, 26, 2, 2);
         } else if (val === 10) {
             // 10 Warrior: classic Xenomorph silhouette, scaled up at the sprite call site
-            drawClassicXenomorph(ctx, suit);
+            drawClassicXenomorph(ctx, suit, 4);
         } else if (val === 11) {
             // J Crusher: massive hulking juggernaut with huge crushing claws & thick bone carapace
             ctx.fillStyle = boneMain;
@@ -1373,7 +1379,7 @@
                 ctx.fillRect(18, 15, 3, 2); ctx.fillRect(27, 15, 3, 2);
             } else {
                 // Broodlord: classic Xenomorph silhouette, enlarged at the sprite call site
-                drawClassicXenomorph(ctx, suit);
+                drawClassicXenomorph(ctx, suit, 6);
             }
         }
     }
