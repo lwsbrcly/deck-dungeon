@@ -2175,6 +2175,14 @@
             state.fledLastTurn = true;
             dealRoom(false, false);
         } else {
+            // Normal room advance: compact surviving cards in their existing
+            // relative order so the carry-over card starts in slot 1.
+            const survivors = state.room.filter(card => card !== null);
+            state.room = [null, null, null, null];
+            survivors.forEach((card, index) => {
+                state.room[index] = card;
+            });
+            // Deal into the remaining slots (2–4 when one card survives).
             dealRoom(false);
         }
     }
@@ -2185,7 +2193,7 @@
         if (state.resolvedThisRoom > 0) return false;
         if (state.deck.length === 0) return false;
         const activeCards = state.room.filter(c => c !== null).length;
-        return activeCards > 0;
+        return activeCards === 4;
     }
 
     function fleeRoom() {
