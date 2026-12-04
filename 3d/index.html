@@ -1810,9 +1810,13 @@
         heroName: 'HERO',
         appearance: {
             gender: 0,
-            archetype: 0,
+            skinColor: 0,
+            hairStyle: 1,
             hairColor: 0,
-            armorColor: 5
+            faceAccessory: 0,
+            clothing: 2,
+            clothingColor: 5,
+            headwear: 6
         },
 
         // Smooth 3D Room Walk-Through Transition State
@@ -3244,7 +3248,7 @@
         targetCtx.fillRect(0, 0, 64, 64);
 
         const isFemale = state.appearance.gender === 1;
-        const arch = PORTRAIT_OPTIONS.archetype[state.appearance.archetype];
+        const arch = PORTRAIT_OPTIONS.archetype[0];
         const archId = arch.id;
         const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
         const hair = PORTRAIT_OPTIONS.hairColor[state.appearance.hairColor];
