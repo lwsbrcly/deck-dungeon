@@ -2113,15 +2113,6 @@
             }
         }
 
-        const foodEl = document.getElementById('hud-food-status');
-        if (state.healedThisRoom) {
-            foodEl.textContent = "BIO-MED: SATURATED (NO HEAL)";
-            foodEl.className = "font-bold text-stone-400 truncate";
-        } else {
-            foodEl.textContent = "BIO-MED: READY (CAN HEAL)";
-            foodEl.className = "font-bold text-emerald-400 truncate";
-        }
-
         const wNameEl = document.getElementById('hud-weapon-name');
         const wAtkEl = document.getElementById('hud-weapon-atk');
         const wCapEl = document.getElementById('hud-weapon-cap-badge');
