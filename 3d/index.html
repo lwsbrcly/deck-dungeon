@@ -1758,6 +1758,7 @@
         pendingFoodSlot: -1,
         gameOver: false,
         victory: false,
+        lastActionOverkillDamage: 0,
 
         // Animation & Visual Feedback Timers
         time: 0,
@@ -2083,6 +2084,7 @@
 
         state.gameOver = false;
         state.victory = false;
+        state.lastActionOverkillDamage = 0;
         state.roomTransition.active = false;
         state.roomTransition.timer = 0;
         state.roomTransition.swapped = false;
@@ -2347,7 +2349,9 @@
             sfx.sfxPunch();
         }
 
+        state.lastActionOverkillDamage = 0;
         if (damageTaken > 0) {
+            state.lastActionOverkillDamage = Math.max(0, damageTaken - state.hp);
             state.hp = Math.max(0, state.hp - damageTaken);
             state.hurtFlash = 0.45;
             state.cameraShake = 10;
@@ -2373,6 +2377,10 @@
         }
 
         const remainingInRoom = state.room.filter(c => c !== null).length;
+        if (!hasRemainingMonsters()) {
+            triggerGameOver(true, lastCard);
+            return;
+        }
         if (state.deck.length === 0 && remainingInRoom === 0) {
             triggerGameOver(true, lastCard);
             return;
@@ -2392,10 +2400,19 @@
             triggerGameOver(false, null);
             return;
         }
+        if (!hasRemainingMonsters()) {
+            triggerGameOver(true, null);
+            return;
+        }
         const remainingInRoom = state.room.filter(c => c !== null).length;
         if (state.deck.length === 0 && remainingInRoom === 0) {
             triggerGameOver(true, null);
         }
+    }
+
+    function hasRemainingMonsters() {
+        return state.deck.some(card => card.type === 'monster') ||
+            state.room.some(card => card && card.type === 'monster');
     }
 
     function triggerGameOver(isVictory, finalCard) {
@@ -2410,21 +2427,35 @@
         const scoreEl = document.getElementById('go-score');
         const breakdownEl = document.getElementById('go-score-breakdown');
 
-        if (isVictory) {
+        let monsterSum = 0;
+        let heartsRemaining = 0;
+        for (const c of state.deck.concat(state.room.filter(Boolean))) {
+            if (c.type === 'monster') monsterSum += c.value;
+            if (c.type === 'food') heartsRemaining += c.value;
+        }
+        const noMonstersRemain = monsterSum === 0;
+        const isPyrrhicVictory = !isVictory && noMonstersRemain;
+        const overkill = isPyrrhicVictory ? Math.max(0, state.lastActionOverkillDamage || 0) : 0;
+
+        if (isVictory && noMonstersRemain) {
             sfx.sfxVictory();
             banner.textContent = "DUNGEON CONQUERED!";
             banner.className = "font-pixel text-base sm:text-lg text-amber-400 mb-2 drop-shadow-[2px_2px_0_#000]";
-            sub.textContent = `${state.heroName} survived the Scoundrel dungeon on ${state.hardMode ? 'HARD' : 'NORMAL'} mode!`;
+            sub.textContent = `${state.heroName} defeated every monster on ${state.hardMode ? 'HARD' : 'NORMAL'} mode!`;
 
-            let score = state.hp;
-            let detail = `Remaining HP: ${state.hp}`;
-            if (state.hp === 20 && finalCard && finalCard.type === 'food') {
-                score += finalCard.value;
-                detail = `Full 20 HP + Final ${finalCard.name} (+${finalCard.value})!`;
-            }
+            const score = state.hp + heartsRemaining;
             scoreEl.textContent = `+${score}`;
             scoreEl.className = "font-pixel text-2xl sm:text-3xl text-emerald-400 py-1";
-            breakdownEl.textContent = detail;
+            breakdownEl.textContent = `Remaining HP: ${state.hp} + remaining food: ${heartsRemaining}`;
+        } else if (isPyrrhicVictory) {
+            sfx.sfxGameOver();
+            state.portraitMood = 'dead';
+            banner.textContent = "MONSTERS DEFEATED";
+            banner.className = "font-pixel text-base sm:text-lg text-amber-400 mb-2 drop-shadow-[2px_2px_0_#000]";
+            sub.textContent = `${state.heroName} defeated every monster, but fell in the final fight.`;
+            scoreEl.textContent = `-${overkill}`;
+            scoreEl.className = "font-pixel text-2xl sm:text-3xl text-red-500 py-1";
+            breakdownEl.textContent = `Overkill damage: ${overkill}`;
         } else {
             sfx.sfxGameOver();
             state.portraitMood = 'dead';
@@ -2432,17 +2463,11 @@
             banner.className = "font-pixel text-lg sm:text-xl text-red-500 mb-2 drop-shadow-[2px_2px_0_#000]";
             sub.textContent = `${state.heroName}'s bones join the dungeon floor.`;
 
-            let monsterSum = 0;
-            for (const c of state.deck) {
-                if (c.type === 'monster') monsterSum += c.value;
-            }
-            for (const c of state.room) {
-                if (c && c.type === 'monster') monsterSum += c.value;
-            }
-            const score = -monsterSum;
+            const overkillDamage = Math.max(0, state.lastActionOverkillDamage || 0);
+            const score = -(monsterSum + overkillDamage);
             scoreEl.textContent = `${score}`;
             scoreEl.className = "font-pixel text-2xl sm:text-3xl text-red-500 py-1";
-            breakdownEl.textContent = `0 minus ${monsterSum} total power of surviving monsters`;
+            breakdownEl.textContent = `0 minus ${monsterSum} total power of surviving monsters and ${overkillDamage} overkill damage`;
         }
 
         const goUndoBtn = document.getElementById('go-undo-btn');
