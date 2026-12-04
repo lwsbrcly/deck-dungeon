@@ -834,7 +834,7 @@
             ctx.fill();
 
             if (card.type === 'weapon') {
-                drawWeaponPedestalSprite(ctx, card.value);
+                drawWeaponPedestalSprite(ctx, card.value, card.suit);
             } else if (card.type === 'food') {
                 drawSupplySprite(ctx, card.value);
             } else {
@@ -855,7 +855,14 @@
     }
 
     // 3A. 9 SCI-FI WEAPON SPRITES ON ARMORY CRATE PEDESTALS
-    function drawWeaponPedestalSprite(ctx, val) {
+    function drawWeaponPedestalSprite(ctx, val, suit) {
+        const isSpade = suit === 'spades';
+        const boneMain = isSpade ? '#cbd5e1' : '#f8fafc';
+        const boneShade = isSpade ? '#64748b' : '#cbd5e1';
+        const fleshMain = isSpade ? '#991b1b' : '#581c87';
+        const fleshDark = isSpade ? '#450a0a' : '#3b0764';
+        const clawColor = isSpade ? '#dc2626' : '#9333ea';
+        const eyeColor = isSpade ? '#38bdf8' : '#facc15';
         // Industrial steel armory crate pedestal with hazard stripe
         ctx.fillStyle = '#334155';
         ctx.fillRect(13, 36, 22, 8);
