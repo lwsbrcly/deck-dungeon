@@ -2640,7 +2640,8 @@
 
             let bossScale = 1.0;
             if (card.type === 'monster') {
-                if (card.value === 13 || card.value === 14) bossScale = 1.24;
+                if ((card.value === 13 || card.value === 14) &&
+                    !(card.value === 14 && card.suit === 'spades')) bossScale = 1.24;
                 else if (card.value === 11 || card.value === 12) bossScale = 1.12;
             }
             const baseSize = Math.min(W * 0.21, H * 0.47);
