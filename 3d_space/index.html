@@ -1020,11 +1020,11 @@
         const isSpade = suit === 'spades';
         const boneMain  = isSpade ? '#cbd5e1' : '#f8fafc';
         const boneShade = isSpade ? '#64748b' : '#cbd5e1';
-        const fleshMain = isSpade ? '#581c87' : '#991b1b';
-        const fleshDark = isSpade ? '#3b0764' : '#450a0a';
-        const clawColor = isSpade ? '#e11d48' : '#dc2626';
+        const fleshMain = isSpade ? '#991b1b' : '#581c87';
+        const fleshDark = isSpade ? '#450a0a' : '#3b0764';
+        const clawColor = isSpade ? '#dc2626' : '#9333ea';
         const eyeColor  = isSpade ? '#38bdf8' : '#facc15';
-        const acidColor = isSpade ? '#a855f7' : '#84cc16';
+        const acidColor = isSpade ? '#fb7185' : '#a855f7';
 
         if (val === 2) {
             // 2 Sporeling: bubbling spore-pod cluster with glowing central eye & slime
@@ -1051,7 +1051,7 @@
             ctx.fillStyle = fleshMain;
             ctx.fillRect(15, 22, 18, 13);
             ctx.fillStyle = boneMain;
-            ctx.beginPath(); ctx.moveTo(24, 10); ctx.lineTo(14, 23); ctx.lineTo(34, 23); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(24, 14); ctx.lineTo(11, 23); ctx.lineTo(37, 23); ctx.closePath(); ctx.fill();
             ctx.fillStyle = eyeColor;
             ctx.fillRect(19, 23, 2, 2); ctx.fillRect(27, 23, 2, 2);
             ctx.fillStyle = '#ffffff';
