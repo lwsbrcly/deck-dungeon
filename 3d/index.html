@@ -2049,7 +2049,7 @@
         skinColor: [
             { name: 'Fair', face: '#f3d2c1', shade: '#d4a38c', neck: '#deb39e', eye: '#0284c7' },
             { name: 'Peach', face: '#e0a378', shade: '#b97a52', neck: '#c68b63', eye: '#1e293b' },
-            { name: 'Olive', face: '#c49a6c', shade: '#946b45', neck: '#ad8057', eye: '#1e293b' },
+            { name: 'Olive', face: '#c99b70', shade: '#9b704d', neck: '#b5835c', eye: '#1e293b' },
             { name: 'Brown', face: '#986342', shade: '#68412f', neck: '#805239', eye: '#1e293b' },
             { name: 'Deep Brown', face: '#593a32', shade: '#39251f', neck: '#4a3028', eye: '#d6b58c' },
             { name: 'Orc Green', face: '#6b8e3b', shade: '#3f5d27', neck: '#55732f', eye: '#ef4444' },
@@ -3346,6 +3346,30 @@
             targetCtx.fillRect(15, 15, 34, 23);
         }
 
+        // 2a. Hairstyle back layer (independent of gender and headwear).
+        const hairStyle = state.appearance.hairStyle;
+        targetCtx.fillStyle = hair.dark;
+        if (hairStyle === 3 || hairStyle === 4 || hairStyle === 8) {
+            // Long, shaggy and mullet styles extend behind the neck/shoulders.
+            targetCtx.fillRect(15, 17, 5, 30);
+            targetCtx.fillRect(44, 17, 5, 30);
+            if (hairStyle === 3) targetCtx.fillRect(20, 38, 24, 10);
+            if (hairStyle === 4) {
+                targetCtx.fillRect(12, 25, 5, 18);
+                targetCtx.fillRect(47, 25, 5, 18);
+            }
+            if (hairStyle === 8) {
+                targetCtx.fillRect(17, 40, 7, 12);
+                targetCtx.fillRect(40, 40, 7, 12);
+            }
+        } else if (hairStyle === 9) {
+            // Long twin braids hang down over the shoulders.
+            targetCtx.fillRect(14, 20, 5, 29);
+            targetCtx.fillRect(45, 20, 5, 29);
+            targetCtx.fillRect(13, 44, 7, 4);
+            targetCtx.fillRect(44, 44, 7, 4);
+        }
+
         // 3. Neck & Head Base (Subtly tailored per archetype & gender)
         targetCtx.fillStyle = skin.neck;
         targetCtx.fillRect(isNB ? 26 : (isFemale ? 27 : 25), 42, isNB ? 12 : (isFemale ? 10 : 14), 8);
@@ -3536,6 +3560,82 @@
             targetCtx.fillStyle = '#dc2626';
             targetCtx.fillRect(19, 29, 5, 2);
             targetCtx.fillRect(40, 29, 5, 2);
+        }
+
+        // 4a. Player-selected hairstyle. These layers override legacy archetype hair.
+        targetCtx.fillStyle = hair.main;
+        if (hairStyle === 1) {
+            // Short: close-cropped cap with neat side edges.
+            targetCtx.fillRect(18, 10, 28, 7);
+            targetCtx.fillRect(16, 14, 5, 10);
+            targetCtx.fillRect(43, 14, 5, 10);
+            targetCtx.fillRect(21, 16, 22, 2);
+        } else if (hairStyle === 2) {
+            // Medium: rounded top with locks ending around the jaw.
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillRect(15, 14, 5, 22);
+            targetCtx.fillRect(44, 14, 5, 22);
+            targetCtx.fillRect(19, 14, 26, 4);
+        } else if (hairStyle === 3) {
+            // Long: full crown, face-framing locks and flowing back layer.
+            targetCtx.fillRect(16, 8, 32, 9);
+            targetCtx.fillRect(14, 14, 6, 32);
+            targetCtx.fillRect(44, 14, 6, 32);
+            targetCtx.fillRect(20, 14, 24, 3);
+        } else if (hairStyle === 4) {
+            // Shaggy: uneven fringe and irregular side tufts.
+            targetCtx.fillRect(16, 8, 32, 9);
+            targetCtx.fillRect(13, 14, 7, 17);
+            targetCtx.fillRect(44, 14, 7, 17);
+            targetCtx.fillRect(18, 15, 7, 5);
+            targetCtx.fillRect(25, 13, 6, 7);
+            targetCtx.fillRect(32, 15, 7, 5);
+            targetCtx.fillRect(39, 13, 5, 7);
+            targetCtx.fillRect(12, 27, 4, 7);
+            targetCtx.fillRect(48, 25, 4, 9);
+        } else if (hairStyle === 5) {
+            // Curly: clustered pixel curls around the crown and temples.
+            targetCtx.fillRect(20, 9, 24, 8);
+            [[17,12],[22,7],[29,6],[36,7],[43,11],[15,18],[45,18],[18,22],[44,23]].forEach(([x,y]) => targetCtx.fillRect(x,y,6,6));
+            targetCtx.fillRect(23, 15, 18, 4);
+        } else if (hairStyle === 6) {
+            // Side shave: close-shaved left side with a swept top over the right.
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(16, 15, 3, 13);
+            targetCtx.fillStyle = hair.main;
+            targetCtx.fillRect(19, 8, 29, 8);
+            targetCtx.fillRect(25, 14, 23, 5);
+            targetCtx.fillRect(42, 17, 7, 20);
+            targetCtx.fillRect(20, 16, 12, 3);
+        } else if (hairStyle === 7) {
+            // Mohawk: narrow raised strip with close-shaved sides.
+            targetCtx.fillRect(27, 4, 10, 14);
+            targetCtx.fillRect(29, 2, 6, 4);
+            targetCtx.fillRect(18, 14, 4, 9);
+            targetCtx.fillRect(42, 14, 4, 9);
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(30, 4, 4, 9);
+        } else if (hairStyle === 8) {
+            // Mullet: short business at the front, longer back.
+            targetCtx.fillRect(18, 9, 28, 8);
+            targetCtx.fillRect(16, 14, 5, 16);
+            targetCtx.fillRect(43, 14, 5, 16);
+            targetCtx.fillRect(21, 15, 22, 3);
+        } else if (hairStyle === 9) {
+            // Braids: tidy crown, two distinct plaits at the temples.
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillRect(15, 14, 5, 13);
+            targetCtx.fillRect(44, 14, 5, 13);
+            targetCtx.fillRect(14, 26, 6, 19);
+            targetCtx.fillRect(44, 26, 6, 19);
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(15, 31, 4, 3);
+            targetCtx.fillRect(45, 36, 4, 3);
+            targetCtx.fillRect(15, 40, 4, 3);
+            targetCtx.fillRect(45, 31, 4, 3);
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(14, 43, 6, 2);
+            targetCtx.fillRect(44, 43, 6, 2);
         }
 
         // 5. Eyebrows (Always tinted with hair color)
