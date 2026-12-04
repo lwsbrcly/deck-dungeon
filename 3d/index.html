@@ -732,14 +732,22 @@
     }
 
     // Generate 3-9 character names with occasional paired sounds and weighted letters.
+    // Q is always followed by a silent-for-patterning U and then a real vowel (QUA/QUE/QUI/QUO).
     function generateAlternatingName() {
         const len = sampleNormalNameLength();
-        let result = pickFrom(ALPHABET_AZ);
+        let result = pickFrom(VOWELS + CONSONANTS.replace('Q', ''));
         let expectVowel = !VOWELS.includes(result);
         let pairCount = 0;
 
         while (result.length < len) {
             const remaining = len - result.length;
+
+            if (!expectVowel && remaining >= 3 && Math.random() < (CONSONANTS.includes('Q') ? 1 / CONSONANTS.length : 0)) {
+                result += 'QU' + pickFrom('AEIO');
+                expectVowel = false;
+                continue;
+            }
+
             const pairPool = expectVowel ? VOWEL_PAIRS : CONSONANT_PAIRS;
             const usePair = remaining >= 2 && pairCount < 2 && Math.random() < 0.14;
 
@@ -747,7 +755,7 @@
                 result += pickFrom(pairPool);
                 pairCount++;
             } else {
-                result += pickFrom(expectVowel ? VOWELS : CONSONANTS);
+                result += pickFrom(expectVowel ? VOWELS : CONSONANTS.replace('Q', ''));
             }
             expectVowel = !expectVowel;
         }
