@@ -3271,6 +3271,7 @@
         targetCtx.fillRect(0, 0, 64, 64);
 
         const isFemale = state.appearance.gender === 1;
+        const isNB = state.appearance.gender === 2;
         const arch = PORTRAIT_OPTIONS.archetype[0];
         const archId = arch.id;
         const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
@@ -3296,7 +3297,13 @@
 
         // 1. Clothes / Armor Shoulders + Collar Trim
         targetCtx.fillStyle = armor.main;
-        if (isFemale) {
+        if (isNB) {
+            const shX = isStocky ? 10 : 12;
+            const shW = isStocky ? 44 : 40;
+            targetCtx.fillRect(shX, 48, shW, 16);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shX + 4, 48, shW - 8, 3);
+        } else if (isFemale) {
             const shX = isStocky ? 12 : 14;
             const shW = isStocky ? 40 : 36;
             targetCtx.fillRect(shX, 48, shW, 16);
@@ -3341,10 +3348,23 @@
 
         // 3. Neck & Head Base (Subtly tailored per archetype & gender)
         targetCtx.fillStyle = skin.neck;
-        targetCtx.fillRect(isFemale ? 27 : 25, 42, isFemale ? 10 : 14, 8);
+        targetCtx.fillRect(isNB ? 26 : (isFemale ? 27 : 25), 42, isNB ? 12 : (isFemale ? 10 : 14), 8);
 
         targetCtx.fillStyle = skin.face;
-        if (isFemale) {
+        if (isNB) {
+            // Androgynous face: a softly squared jaw between the male and female silhouettes.
+            const headX = isStocky ? 18 : 19;
+            const headW = isStocky ? 28 : 26;
+            targetCtx.fillRect(headX, 14, headW, 25);
+            targetCtx.fillRect(headX + 2, 39, headW - 4, 3);
+            targetCtx.fillRect(25, 42, 14, 1);
+            // Keep the lower face in the base skin tone: no beard shadow or stubble.
+            targetCtx.fillStyle = (archId === 'orc' || archId === 'dark_elf')
+                ? 'rgba(15, 23, 42, 0.18)'
+                : 'rgba(220, 38, 38, 0.16)';
+            targetCtx.fillRect(headX + 1, 30, 4, 3);
+            targetCtx.fillRect(headX + headW - 5, 30, 4, 3);
+        } else if (isFemale) {
             const headX = isStocky ? 18 : 19;
             const headW = isStocky ? 28 : 26;
             targetCtx.fillRect(headX, 14, headW, 24);
