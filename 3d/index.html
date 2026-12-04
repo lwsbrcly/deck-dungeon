@@ -324,41 +324,70 @@
                             class="w-full bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1.5 font-pixel text-xs sm:text-sm text-white uppercase rounded" />
                     </div>
 
-                    <!-- Portrait Part Cyclers -->
+                    <!-- Eight independent portrait customisation categories -->
                     <div class="doom-inset p-2.5 rounded space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm sm:text-base text-stone-400 uppercase">Gender</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" data-part="gender" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
-                                <span id="opt-gender" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-stone-100 truncate">Male</span>
-                                <button type="button" data-part="gender" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Gender</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="gender" data-dir="-1" aria-label="Previous Gender" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-gender" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="gender" data-dir="1" aria-label="Next Gender" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
                             </div>
                         </div>
-
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm sm:text-base text-stone-400 uppercase">Type</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" data-part="archetype" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
-                                <span id="opt-archetype" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-amber-300 truncate">Wizard</span>
-                                <button type="button" data-part="archetype" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Skin Colour</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="skinColor" data-dir="-1" aria-label="Previous Skin Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-skinColor" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="skinColor" data-dir="1" aria-label="Next Skin Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
                             </div>
                         </div>
-
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm sm:text-base text-stone-400 uppercase">Hair Colour</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" data-part="hairColor" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
-                                <span id="opt-hairColor" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-stone-100 truncate">Chestnut</span>
-                                <button type="button" data-part="hairColor" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Hair Style</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="hairStyle" data-dir="-1" aria-label="Previous Hair Style" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-hairStyle" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="hairStyle" data-dir="1" aria-label="Next Hair Style" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
                             </div>
                         </div>
-
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm sm:text-base text-stone-400 uppercase">Clothes / Armour</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" data-part="armorColor" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
-                                <span id="opt-armorColor" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-stone-100 truncate">Arcane Robe</span>
-                                <button type="button" data-part="armorColor" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Hair Colour</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="hairColor" data-dir="-1" aria-label="Previous Hair Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-hairColor" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="hairColor" data-dir="1" aria-label="Next Hair Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Face Details</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="faceAccessory" data-dir="-1" aria-label="Previous Face Details" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-faceAccessory" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="faceAccessory" data-dir="1" aria-label="Next Face Details" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Clothing</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="clothing" data-dir="-1" aria-label="Previous Clothing" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-clothing" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="clothing" data-dir="1" aria-label="Next Clothing" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Clothing Colour</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="clothingColor" data-dir="-1" aria-label="Previous Clothing Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-clothingColor" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="clothingColor" data-dir="1" aria-label="Next Clothing Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Headwear</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="headwear" data-dir="-1" aria-label="Previous Headwear" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-headwear" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="headwear" data-dir="1" aria-label="Next Headwear" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
                             </div>
                         </div>
                     </div>
@@ -1988,72 +2017,36 @@
     }
 
     const PORTRAIT_OPTIONS = {
-        gender: [
-            { name: 'Male' },
-            { name: 'Female' }
+        archetype: [{ id: 'wizard', name: 'Adventurer', defaultArmor: 5, skin: { face: '#f3d2c1', shade: '#d4a38c', neck: '#deb39e', eye: '#0284c7' } }],
+        gender: [{ name: 'Male' }, { name: 'Female' }, { name: 'NB' }],
+        skinColor: [
+            { name: 'Fair', face: '#f3d2c1', shade: '#d4a38c', neck: '#deb39e', eye: '#0284c7' },
+            { name: 'Peach', face: '#e0a378', shade: '#b97a52', neck: '#c68b63', eye: '#1e293b' },
+            { name: 'Olive', face: '#c49a6c', shade: '#946b45', neck: '#ad8057', eye: '#1e293b' },
+            { name: 'Brown', face: '#986342', shade: '#68412f', neck: '#805239', eye: '#1e293b' },
+            { name: 'Deep Brown', face: '#593a32', shade: '#39251f', neck: '#4a3028', eye: '#d6b58c' },
+            { name: 'Orc Green', face: '#6b8e3b', shade: '#3f5d27', neck: '#55732f', eye: '#ef4444' },
+            { name: 'Drow Violet', face: '#625477', shade: '#40364f', neck: '#514464', eye: '#f43f5e' },
+            { name: 'Ice Blue', face: '#8fc9df', shade: '#548da8', neck: '#72abc2', eye: '#164e63' },
+            { name: 'Demon Red', face: '#b9473e', shade: '#7f2928', neck: '#9b3732', eye: '#fef08a' }
         ],
-        archetype: [
-            {
-                id: 'wizard',
-                name: 'Wizard',
-                defaultArmor: 5,
-                skin: { face: '#f3d2c1', shade: '#d4a38c', neck: '#deb39e', eye: '#0284c7' }
-            },
-            {
-                id: 'fighter',
-                name: 'Fighter',
-                defaultArmor: 0,
-                skin: { face: '#e0a378', shade: '#b97a52', neck: '#c68b63', eye: '#1e293b' }
-            },
-            {
-                id: 'elf',
-                name: 'Elf',
-                defaultArmor: 2,
-                skin: { face: '#fae5d3', shade: '#dfb89c', neck: '#ebd0bc', eye: '#10b981' }
-            },
-            {
-                id: 'dwarf',
-                name: 'Dwarf',
-                defaultArmor: 4,
-                skin: { face: '#d99b6c', shade: '#ad7144', neck: '#bf8254', eye: '#1e293b' }
-            },
-            {
-                id: 'orc',
-                name: 'Orc',
-                defaultArmor: 1,
-                skin: { face: '#4d7c0f', shade: '#365314', neck: '#3f6212', eye: '#ef4444' }
-            },
-            {
-                id: 'dark_elf',
-                name: 'Dark Elf',
-                defaultArmor: 3,
-                skin: { face: '#5b5675', shade: '#3c3852', neck: '#4a4563', eye: '#f43f5e' }
-            },
-            {
-                id: 'berserker',
-                name: 'Berserker',
-                defaultArmor: 1,
-                skin: { face: '#d6976c', shade: '#a86b43', neck: '#bd7e54', eye: '#1e293b' }
-            }
-        ],
+        hairStyle: ['Bald','Short','Medium','Long','Shaggy','Curly','Side Shave','Mohawk','Mullet','Braids'].map(name => ({ name })),
         hairColor: [
-            { name: 'Chestnut', main: '#5c3a21', dark: '#3d2412' },
-            { name: 'Blonde',   main: '#eab308', dark: '#a16207' },
-            { name: 'Raven',    main: '#1e293b', dark: '#09090b' },
-            { name: 'Crimson',  main: '#b91c1c', dark: '#7f1d1d' },
-            { name: 'Silver',   main: '#e2e8f0', dark: '#64748b' },
-            { name: 'Emerald',  main: '#15803d', dark: '#052e16' }
+            { name: 'Chestnut', main: '#5c3a21', dark: '#3d2412' }, { name: 'Blonde', main: '#eab308', dark: '#a16207' },
+            { name: 'Raven', main: '#1e293b', dark: '#09090b' }, { name: 'Crimson', main: '#b91c1c', dark: '#7f1d1d' },
+            { name: 'Silver', main: '#e2e8f0', dark: '#64748b' }, { name: 'Emerald', main: '#15803d', dark: '#052e16' },
+            { name: 'White', main: '#f5f5f4', dark: '#a8a29e' }, { name: 'Violet', main: '#9333ea', dark: '#581c87' }
         ],
-        armorColor: [
-            { name: 'UAC Olive',    main: '#3f4e3c', trim: '#657a61' },
-            { name: 'Blood Plate',  main: '#7f1d1d', trim: '#b91c1c' },
-            { name: 'Royal Blue',   main: '#1e3a8a', trim: '#3b82f6' },
-            { name: 'Shadow Cloak', main: '#27272a', trim: '#52525b' },
-            { name: 'Gold Mail',    main: '#a16207', trim: '#eab308' },
-            { name: 'Arcane Robe',  main: '#581c87', trim: '#9333ea' }
-        ]
+        faceAccessory: ['None','Moustache','Full Beard','Goatee','Stubble','War Paint','Makeup','Eye Patch'].map(name => ({ name })),
+        clothing: ['Tunic','Leather Armour','Plate Armour','Spiked Pauldrons','Cloak','Furs','Robes','Chainmail'].map(name => ({ name })),
+        clothingColor: [
+            { name: 'UAC Olive', main: '#3f4e3c', trim: '#657a61' }, { name: 'Blood Red', main: '#7f1d1d', trim: '#b91c1c' },
+            { name: 'Royal Blue', main: '#1e3a8a', trim: '#3b82f6' }, { name: 'Shadow Black', main: '#27272a', trim: '#52525b' },
+            { name: 'Gold', main: '#a16207', trim: '#eab308' }, { name: 'Arcane Purple', main: '#581c87', trim: '#9333ea' },
+            { name: 'Forest Green', main: '#166534', trim: '#4ade80' }, { name: 'Ivory', main: '#d6d3d1', trim: '#f5f5f4' }
+        ],
+        headwear: ['None','Full Helmet','Half Helmet','Open Helm','Horned Helm','Hood','Mage Hat','Ranger Cap','Feathered Cap','Circlet'].map(name => ({ name }))
     };
-
     function saveUndoSnapshot() {
         state.history.push({
             deck: state.deck.map(c => ({ ...c })),
@@ -3253,9 +3246,9 @@
         const isFemale = state.appearance.gender === 1;
         const arch = PORTRAIT_OPTIONS.archetype[state.appearance.archetype];
         const archId = arch.id;
-        const skin = arch.skin;
+        const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
         const hair = PORTRAIT_OPTIONS.hairColor[state.appearance.hairColor];
-        const armor = PORTRAIT_OPTIONS.armorColor[state.appearance.armorColor];
+        const armor = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
 
         if (!previewMode && (state.hp <= 0 || state.portraitMood === 'dead')) {
             targetCtx.fillStyle = '#d4d4d8';
@@ -3614,10 +3607,10 @@
     }
 
     function syncSplashUI() {
-        document.getElementById('opt-gender').textContent = PORTRAIT_OPTIONS.gender[state.appearance.gender].name;
-        document.getElementById('opt-archetype').textContent = PORTRAIT_OPTIONS.archetype[state.appearance.archetype].name;
-        document.getElementById('opt-hairColor').textContent = PORTRAIT_OPTIONS.hairColor[state.appearance.hairColor].name;
-        document.getElementById('opt-armorColor').textContent = PORTRAIT_OPTIONS.armorColor[state.appearance.armorColor].name;
+        ['gender','skinColor','hairStyle','hairColor','faceAccessory','clothing','clothingColor','headwear'].forEach(part => {
+            const label = document.getElementById('opt-' + part);
+            if (label) label.textContent = PORTRAIT_OPTIONS[part][state.appearance[part]].name;
+        });
 
         const splashModeBtn = document.getElementById('splash-mode-btn');
         if (state.hardMode) {
@@ -3746,9 +3739,6 @@
             const dir = parseInt(btn.getAttribute('data-dir'), 10);
             const len = PORTRAIT_OPTIONS[part].length;
             state.appearance[part] = (state.appearance[part] + dir + len) % len;
-            if (part === 'archetype') {
-                state.appearance.armorColor = PORTRAIT_OPTIONS.archetype[state.appearance.archetype].defaultArmor;
-            }
             state.portraitMood = 'grin';
             state.portraitMoodTimer = 0.6;
             syncSplashUI();
