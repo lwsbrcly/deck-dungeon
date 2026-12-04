@@ -304,6 +304,9 @@
                 <div class="w-full h-4 sm:h-5 bg-black/90 border border-emerald-900 p-0.5 rounded-sm my-1 flex gap-[2px]" id="hp-bar-segments">
                     <!-- Populated via JS (20 segments) -->
                 </div>
+                <div class="flex items-center justify-start text-xs sm:text-sm">
+                    <span id="hud-food-status" class="font-bold text-emerald-400 truncate">READY (CAN HEAL)</span>
+                </div>
             </div>
 
             <!-- Center Section: Animated 1993 Space Marine Portrait -->
@@ -315,6 +318,7 @@
             <!-- Right Section: Equipped Weapon & Targeting Calibration -->
             <div class="flex-1 min-w-0 crt-screen p-2 rounded flex flex-col justify-between">
                 <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-pixel text-[10px] sm:text-xs text-emerald-400 shrink-0">GEAR</span>
                     <span id="hud-weapon-atk" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">PWR 2</span>
                 </div>
                 <div id="hud-weapon-name" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight my-1">Combat Knife</div>
@@ -2111,6 +2115,15 @@
             } else {
                 segs[i].className = 'flex-1 h-full bg-emerald-950/60';
             }
+        }
+
+        const foodEl = document.getElementById('hud-food-status');
+        if (state.healedThisRoom) {
+            foodEl.textContent = "SATURATED (NO HEAL)";
+            foodEl.className = "font-bold text-stone-400 truncate";
+        } else {
+            foodEl.textContent = "READY (CAN HEAL)";
+            foodEl.className = "font-bold text-emerald-400 truncate";
         }
 
         const wNameEl = document.getElementById('hud-weapon-name');
