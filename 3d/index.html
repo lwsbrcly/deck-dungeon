@@ -3748,7 +3748,7 @@
     document.getElementById('splash-random-btn').addEventListener('click', () => {
         sfx.init();
         sfx.sfxEquip();
-        for (const key of Object.keys(PORTRAIT_OPTIONS)) {
+        for (const key of ['gender','skinColor','hairStyle','hairColor','faceAccessory','clothing','clothingColor','headwear']) {
             state.appearance[key] = Math.floor(Math.random() * PORTRAIT_OPTIONS[key].length);
         }
         state.portraitMood = 'grin';
