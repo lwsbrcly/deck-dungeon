@@ -2377,11 +2377,19 @@
             return;
         }
 
-        const remainingInRoom = state.room.filter(c => c !== null).length;
-        if (!hasRemainingMonsters()) {
-            triggerGameOver(true, lastCard);
-            return;
+        // Only evaluate monster-clear victory immediately after resolving a monster.
+        // This mirrors the proven 3D implementation: ordinary food/weapon actions
+        // must not decide whether the final monster has been defeated.
+        if (lastCard && lastCard.type === 'monster') {
+            const monstersRemain = state.deck.some(c => c.type === 'monster') ||
+                state.room.some(c => c !== null && c.type === 'monster');
+            if (!monstersRemain) {
+                triggerGameOver(true, null);
+                return;
+            }
         }
+
+        const remainingInRoom = state.room.filter(c => c !== null).length;
         if (state.deck.length === 0 && remainingInRoom === 0) {
             triggerGameOver(true, lastCard);
             return;
@@ -2399,10 +2407,6 @@
     function checkEndConditions() {
         if (state.hp <= 0) {
             triggerGameOver(false, null);
-            return;
-        }
-        if (!hasRemainingMonsters()) {
-            triggerGameOver(true, null);
             return;
         }
         const remainingInRoom = state.room.filter(c => c !== null).length;
