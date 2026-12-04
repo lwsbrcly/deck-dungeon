@@ -910,11 +910,55 @@
             ctx.fillStyle = '#a5f3fc'; ctx.fillRect(-2, -2, 7, 3); // bright cyan core
             ctx.fillStyle = '#38bdf8'; ctx.fillRect(13, -4, 3, 8);
         } else if (val === 7) {
-            // 7♦ Grav Hammer (Two-handed thunder hammer with glowing blue kinetic field)
-            ctx.fillStyle = '#78350f'; ctx.fillRect(-15, -1, 22, 3);
-            ctx.fillStyle = '#64748b'; ctx.fillRect(5, -8, 9, 16);
-            ctx.fillStyle = '#38bdf8'; ctx.fillRect(4, -8, 2, 16); ctx.fillRect(13, -8, 2, 16);
-            ctx.fillStyle = '#eab308'; ctx.fillRect(7, -9, 5, 2); ctx.fillRect(7, 7, 5, 2);
+            // 7 Ravager: airborne frontal hunter with broad wings and a hanging claw-rack
+            ctx.save();
+            ctx.translate(0, -7); // lift the flyer clear of its ground shadow
+            // Keep the existing broad insect wings
+            ctx.fillStyle = fleshDark;
+            ctx.beginPath();
+            ctx.moveTo(17, 20); ctx.lineTo(3, 8); ctx.lineTo(6, 25); ctx.lineTo(17, 30);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(31, 20); ctx.lineTo(45, 8); ctx.lineTo(42, 25); ctx.lineTo(31, 30);
+            ctx.closePath(); ctx.fill();
+            // Pale wing spars
+            ctx.strokeStyle = boneShade; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(17, 22); ctx.lineTo(5, 10); ctx.moveTo(15, 25); ctx.lineTo(7, 23);
+            ctx.moveTo(31, 22); ctx.lineTo(43, 10); ctx.moveTo(33, 25); ctx.lineTo(41, 23);
+            ctx.stroke();
+
+            // Compact, narrow flying body
+            ctx.fillStyle = fleshMain;
+            ctx.beginPath(); ctx.ellipse(24, 27, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+            // Front-facing downward-pointed head carapace
+            ctx.fillStyle = boneMain;
+            ctx.beginPath();
+            ctx.moveTo(24, 12); ctx.lineTo(33, 19); ctx.lineTo(24, 27); ctx.lineTo(15, 19);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = boneShade;
+            ctx.beginPath(); ctx.moveTo(24, 15); ctx.lineTo(29, 19); ctx.lineTo(24, 24); ctx.lineTo(19, 19);
+            ctx.closePath(); ctx.fill();
+            // Symmetrical forward-facing eyes
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(19, 19, 3, 2); ctx.fillRect(26, 19, 3, 2);
+
+            // Dangling arcade-claw grabber: several tapered hooked spikes beneath the body
+            ctx.fillStyle = clawColor;
+            ctx.beginPath(); ctx.moveTo(16, 31); ctx.lineTo(13, 39); ctx.lineTo(18, 36); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(20, 33); ctx.lineTo(19, 42); ctx.lineTo(23, 38); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(24, 33); ctx.lineTo(24, 43); ctx.lineTo(27, 38); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(28, 33); ctx.lineTo(31, 42); ctx.lineTo(31, 36); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(32, 31); ctx.lineTo(35, 39); ctx.lineTo(30, 36); ctx.closePath(); ctx.fill();
+            // Pale inner edges sharpen the hanging talons
+            ctx.strokeStyle = boneMain; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(16, 33); ctx.lineTo(14, 37);
+            ctx.moveTo(21, 35); ctx.lineTo(20, 40);
+            ctx.moveTo(27, 35); ctx.lineTo(29, 40);
+            ctx.moveTo(32, 33); ctx.lineTo(34, 37);
+            ctx.stroke();
+            ctx.restore();
         } else if (val === 8) {
             // 8♦ Arc Cannon (Coil-wrapped Tesla gun crackling with blue electricity)
             ctx.fillStyle = '#334155'; ctx.fillRect(-15, -4, 28, 8);
