@@ -1,0 +1,3487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPACE DECK // 1993 Freighter Crawler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bevel-light: #7c8594;
+            --bevel-mid: #434954;
+            --bevel-dark: #1d2026;
+            --blood-red: #dc2626;
+            --gold-amber: #f59e0b;
+            --crt-green: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #07090d;
+            color: #e4e4e7;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* 1993 Industrial Riveted Gunmetal Beveled UI */
+        .doom-panel {
+            background: linear-gradient(180deg, #3b404a 0%, #2b2f37 50%, #1f2228 100%);
+            border-top: 3px solid var(--bevel-light);
+            border-left: 3px solid var(--bevel-light);
+            border-right: 3px solid var(--bevel-dark);
+            border-bottom: 3px solid var(--bevel-dark);
+            box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+        }
+
+        .doom-inset {
+            background-color: #111419;
+            border-top: 3px solid #090b0e;
+            border-left: 3px solid #090b0e;
+            border-right: 3px solid #555d6b;
+            border-bottom: 3px solid #555d6b;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.92);
+        }
+
+        .crt-screen {
+            background: radial-gradient(circle at center, #082615 0%, #031209 100%);
+            border-top: 3px solid #040906;
+            border-left: 3px solid #040906;
+            border-right: 3px solid #3f4d45;
+            border-bottom: 3px solid #3f4d45;
+            box-shadow: inset 0 0 12px rgba(34, 197, 94, 0.22);
+        }
+
+        .hazard-bar {
+            height: 6px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #eab308,
+                #eab308 8px,
+                #18181b 8px,
+                #18181b 16px
+            );
+            border-top: 1px solid #09090b;
+            border-bottom: 1px solid #09090b;
+        }
+
+        .status-led {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: #ef4444;
+            box-shadow: 0 0 6px #ef4444;
+            border: 1px solid #450a0a;
+            display: inline-block;
+        }
+
+        .doom-btn {
+            background: linear-gradient(180deg, #525966 0%, #363b45 100%);
+            border-top: 3px solid #8a94a6;
+            border-left: 3px solid #8a94a6;
+            border-right: 3px solid #181b20;
+            border-bottom: 3px solid #181b20;
+            color: #f4f4f5;
+            text-shadow: 2px 2px 0px #090b0e;
+            transition: transform 0.05s, filter 0.1s;
+            cursor: pointer;
+        }
+
+        .doom-btn:hover:not(:disabled) {
+            filter: brightness(1.16);
+        }
+
+        .doom-btn:active:not(:disabled) {
+            border-top: 3px solid #181b20;
+            border-left: 3px solid #181b20;
+            border-right: 3px solid #8a94a6;
+            border-bottom: 3px solid #8a94a6;
+            transform: translateY(1px);
+        }
+
+        .doom-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            filter: grayscale(0.75);
+        }
+
+        .doom-btn-danger {
+            background: linear-gradient(180deg, #991b1b 0%, #631111 100%);
+            border-top: 3px solid #dc2626;
+            border-left: 3px solid #dc2626;
+            border-right: 3px solid #300606;
+            border-bottom: 3px solid #300606;
+        }
+
+        .doom-btn-gold {
+            background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+            border-top: 3px solid #f59e0b;
+            border-left: 3px solid #f59e0b;
+            border-right: 3px solid #361604;
+            border-bottom: 3px solid #361604;
+        }
+
+        .doom-btn-emerald {
+            background: linear-gradient(180deg, #15803d 0%, #0f5132 100%);
+            border-top: 3px solid #4ade80;
+            border-left: 3px solid #4ade80;
+            border-right: 3px solid #052e16;
+            border-bottom: 3px solid #052e16;
+        }
+
+        /* Subtle CRT Scanline Overlay */
+        .crt-scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: #eab308; }
+            50% { border-color: #fef08a; }
+        }
+        .target-highlight {
+            animation: pulse-border 1s infinite;
+        }
+
+        /* Cap aspect ratio so the 3D freighter corridor never stretches ultra-wide or squashes flat */
+        #game-shell {
+            width: min(100%, calc((100dvh - 1.5rem) * 4 / 3), 1024px);
+            height: min(100%, calc((100vw - 1.5rem) * 3 / 4), 768px);
+        }
+
+        @media (orientation: portrait) {
+            #game-shell {
+                width: min(100%, calc((100dvh - 0.75rem) * 3 / 4), 640px);
+                height: min(100%, calc((100vw - 0.75rem) * 4 / 3), 854px);
+            }
+        }
+    </style>
+</head>
+<body class="p-1 sm:p-2 md:p-3">
+
+    <!-- Main Game Frame -->
+    <div id="game-shell" class="flex flex-col doom-panel rounded-md overflow-hidden shadow-2xl">
+        
+        <!-- Top Industrial Bulkhead Header Bar -->
+        <div class="flex items-center justify-between px-3 py-1.5 bg-[#161920] border-b-2 border-[#090b0e] shrink-0">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span class="status-led hidden sm:inline-block"></span>
+                <div class="flex flex-col leading-none">
+                    <span class="font-pixel text-[11px] sm:text-sm text-stone-100 tracking-wider drop-shadow-[2px_2px_0_#000]">SPACE <span class="text-red-500">DECK</span></span>
+                    <span class="hidden md:inline-block text-[11px] text-amber-400 tracking-widest mt-0.5">USCSS NOSTROMO-IX // 43-CARD DECK</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="mode-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded" title="Toggle Weapon Degradation Rule: Normal (<= Last Kill) vs Hard (< Last Kill)">MODE: NORMAL (≤)</button>
+                <button id="sound-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm rounded" title="Toggle Retro Synth Audio">SFX: ON</button>
+                <button id="copy-deck-id-btn" class="doom-btn h-14 w-14 flex-none flex items-center justify-center text-center leading-tight px-1 py-1 text-xs sm:text-sm text-amber-300 rounded" title="Copy Current 11-Character Deck ID to Clipboard">COPY DECK ID</button>
+                <button id="rules-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2.5 py-1 text-xs sm:text-sm text-amber-300 rounded">MANUAL</button>
+                <button id="restart-top-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight doom-btn-danger px-2.5 py-1 text-xs sm:text-sm rounded">NEW RUN</button>
+            </div>
+        </div>
+        <div class="hazard-bar shrink-0"></div>
+
+        <!-- 3D Derelict Freighter Viewport Container -->
+        <div id="viewport-wrapper" class="relative flex-1 w-full bg-black overflow-hidden cursor-crosshair">
+            <canvas id="dungeon-canvas" class="w-full h-full block"></canvas>
+            <div class="crt-scanlines absolute inset-0"></div>
+
+            <!-- Single Non-Wrapping Top HUD Row inside 3D Viewport -->
+            <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 pointer-events-none">
+                <div class="doom-panel px-2 py-1 sm:px-2.5 sm:py-1.5 rounded pointer-events-auto flex items-center gap-2 sm:gap-3 shrink-0">
+                    <div>
+                        <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-stone-400 leading-none">CLEARED</div>
+                        <div id="room-progress-text" class="text-base sm:text-xl font-bold text-amber-300 leading-tight">0/3</div>
+                    </div>
+                    <div class="h-6 sm:h-7 w-[2px] bg-stone-600"></div>
+                    <button id="flee-btn" class="doom-btn doom-btn-gold px-4 sm:px-6 min-w-[6.75rem] sm:min-w-[8.25rem] py-1 text-xs sm:text-base font-bold rounded flex items-center justify-center gap-1 whitespace-nowrap">
+                        <span>🚨 RETREAT</span>
+                    </button>
+                    <button id="undo-btn" class="doom-btn px-2.5 sm:px-3 py-1 text-xs sm:text-base font-bold text-cyan-300 rounded flex items-center justify-center gap-1 whitespace-nowrap" title="Undo Last Action [U / Ctrl+Z]" disabled>
+                        <span>↶ UNDO</span>
+                    </button>
+                </div>
+
+                <!-- Deck & Sector Counter Pill -->
+                <div class="doom-panel px-2 py-1 sm:px-3 sm:py-1.5 rounded pointer-events-auto flex items-center gap-2 sm:gap-3 text-right shrink-0">
+                    <div>
+                        <div class="text-[10px] sm:text-[11px] uppercase text-stone-400 leading-none">BAY</div>
+                        <div id="hud-room-num" class="text-base sm:text-xl font-bold text-stone-100 leading-tight">1/14</div>
+                    </div>
+                    <div class="h-6 sm:h-7 w-[2px] bg-stone-600"></div>
+                    <div>
+                        <div class="text-[10px] sm:text-[11px] uppercase text-stone-400 leading-none">DECK</div>
+                        <div id="hud-deck-count" class="text-base sm:text-xl font-bold text-cyan-300 leading-tight">39/43</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact Target Inspector Banner (Handles Hover Info + Inline Xenomorph/Weapon/Supply Actions) -->
+            <div id="target-inspector" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto sm:min-w-[350px] max-w-md doom-panel px-3.5 py-2 rounded pointer-events-auto z-20 border-2 border-amber-400">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="insp-card-badge" class="font-pixel text-xs px-2 py-1 bg-black/80 rounded text-amber-300 border border-stone-600 shrink-0">4♣</span>
+                        <span id="insp-name" class="text-xl sm:text-2xl font-bold text-white tracking-wide truncate">DRONE</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span id="insp-type" class="text-xs uppercase px-1.5 py-0.5 rounded bg-red-950 text-red-300 border border-red-700">XENO</span>
+                        <button type="button" id="insp-btn-close" class="hidden doom-btn px-2.5 py-1 text-sm font-bold rounded text-stone-200 leading-none" title="Cancel selection [ESC]">✕</button>
+                    </div>
+                </div>
+                <div id="insp-desc" class="text-base sm:text-lg text-stone-200 mt-0.5 leading-snug">
+                    Click to engage!
+                </div>
+                <!-- Inline Action Strip for Xenomorphs (Weapon vs Fists, or Barehanded Only when Overheated/Unarmed) -->
+                <div id="insp-monster-actions" class="hidden mt-2 pt-2 border-t border-stone-600 flex items-center gap-2">
+                    <button type="button" id="insp-btn-weapon" class="doom-btn doom-btn-gold flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded truncate">
+                        🔫 WEAPON (-0 HP) [1]
+                    </button>
+                    <button type="button" id="insp-btn-fists" class="doom-btn doom-btn-danger flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded truncate">
+                        👊 FISTS (-4 HP) [2]
+                    </button>
+                </div>
+                <!-- Inline Action Strip for Weapons (Equip vs Jettison) -->
+                <div id="insp-weapon-actions" class="hidden mt-2 pt-2 border-t border-stone-600 flex items-center gap-2">
+                    <button type="button" id="insp-btn-equip" class="doom-btn doom-btn-gold flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded">
+                        🔫 EQUIP [1/E]
+                    </button>
+                    <button type="button" id="insp-btn-discard" class="doom-btn doom-btn-danger flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded">
+                        🗑️ JETTISON [2/X]
+                    </button>
+                </div>
+                <!-- Inline Action Strip for Medical / Rations / Armour (Use / Eat / Drink / Jettison) -->
+                <div id="insp-food-actions" class="hidden mt-2 pt-2 border-t border-stone-600 flex items-center gap-2">
+                    <button type="button" id="insp-btn-eat" class="doom-btn doom-btn-emerald flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded">
+                        💉 USE [1/E]
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hazard-bar shrink-0"></div>
+
+        <!-- Bottom Classic 90s Sci-Fi Tactical Console Status Bar -->
+        <div class="doom-panel shrink-0 p-2 sm:p-2.5 flex items-stretch gap-2">
+            
+            <!-- Left Section: Suit Integrity (HP) & Bio-Med Status -->
+            <div class="flex-1 min-w-0 crt-screen p-2 rounded flex flex-col justify-between">
+                <div class="flex items-baseline justify-between">
+                    <span class="font-pixel text-[10px] sm:text-xs text-emerald-400">SUIT HP</span>
+                    <span id="hud-hp-num" class="font-pixel text-base sm:text-xl text-emerald-400 drop-shadow-[1px_1px_0_#000]">20/20</span>
+                </div>
+                <!-- Segmented Retro Bio-Monitor Bar -->
+                <div class="w-full h-4 sm:h-5 bg-black/90 border border-emerald-900 p-0.5 rounded-sm my-1 flex gap-[2px]" id="hp-bar-segments">
+                    <!-- Populated via JS (20 segments) -->
+                </div>
+                <div class="flex items-center justify-start text-xs sm:text-sm">
+                    <span id="hud-food-status" class="font-bold text-emerald-400 truncate">BIO-MED: READY (CAN HEAL)</span>
+                </div>
+            </div>
+
+            <!-- Center Section: Animated 1993 Space Marine Portrait -->
+            <div class="shrink-0 w-20 sm:w-24 doom-inset p-1.5 rounded flex flex-col items-center justify-center relative">
+                <canvas id="portrait-canvas" width="64" height="64" class="w-14 h-14 sm:w-16 sm:h-16 object-contain"></canvas>
+                <div id="portrait-label" class="font-pixel text-[8px] sm:text-[9px] text-amber-300 mt-1 tracking-tighter w-full text-center whitespace-nowrap overflow-hidden">VANCE</div>
+            </div>
+
+            <!-- Right Section: Equipped Weapon & Targeting Calibration -->
+            <div class="flex-1 min-w-0 crt-screen p-2 rounded flex flex-col justify-between">
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-pixel text-[10px] sm:text-xs text-emerald-400 shrink-0">ARMAMENT</span>
+                    <span id="hud-weapon-atk" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">PWR 2</span>
+                </div>
+                <div id="hud-weapon-name" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight my-1">Combat Knife</div>
+                <div id="hud-weapon-cap-badge" class="text-base sm:text-xl font-bold text-emerald-300 truncate leading-tight">MAX TARGET: ANY</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TITLE / MARINE CREATOR SPLASH SCREEN -->
+    <div id="splash-modal" class="fixed inset-0 bg-black/90 flex items-center justify-center p-2 sm:p-4 z-40">
+        <div class="doom-panel max-w-2xl w-full max-h-[94dvh] flex flex-col rounded-md shadow-2xl overflow-hidden">
+            <!-- Splash Header -->
+            <div class="p-3 sm:p-4 bg-[#14171e] border-b-2 border-stone-700 text-center">
+                <div class="font-pixel text-base sm:text-2xl text-stone-100 tracking-wider drop-shadow-[3px_3px_0_#000]">SPACE <span class="text-red-500">DECK</span></div>
+                <div class="text-sm sm:text-lg text-amber-400 mt-1 tracking-wide">1993 DERELICT FREIGHTER CRAWLER // DEPLOY YOUR MARINE</div>
+            </div>
+            <div class="hazard-bar shrink-0"></div>
+
+            <!-- Splash Body: Portrait Customizer + Name & Run Options -->
+            <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                
+                <!-- Left Column: Live Animated Marine Portrait & Cycle Controls -->
+                <div class="md:col-span-5 doom-inset p-3 rounded flex flex-col items-center justify-between gap-2.5">
+                    <div class="relative p-1.5 bg-stone-950 border-2 border-stone-600 rounded shadow-inner">
+                        <canvas id="splash-portrait-canvas" width="64" height="64" class="w-28 h-28 sm:w-32 sm:h-32 object-contain block"></canvas>
+                    </div>
+                    <button type="button" id="splash-random-btn" class="doom-btn w-full py-1 px-2 text-sm sm:text-base font-bold text-amber-300 rounded">
+                        🎲 RANDOMIZE MARINE
+                    </button>
+                </div>
+
+                <!-- Right Column: Callsign, Appearance Cyclers, Difficulty & Audio -->
+                <div class="md:col-span-7 flex flex-col justify-between gap-2.5">
+                    <!-- Marine Callsign Input -->
+                    <div class="doom-inset p-2.5 rounded">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label for="hero-name-input" class="font-pixel text-[9px] sm:text-[10px] text-amber-400">MARINE CALLSIGN</label>
+                            <button type="button" id="random-name-btn" class="doom-btn px-2 py-0.5 text-xs sm:text-sm font-bold text-amber-300 rounded" title="Generate a random callsign (length 3–9, mean 6)">
+                                🎲 RANDOM CALLSIGN
+                            </button>
+                        </div>
+                        <input id="hero-name-input" type="text" maxlength="9" value="VANCE" placeholder="VANCE"
+                            class="w-full bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1.5 font-pixel text-xs sm:text-sm text-white uppercase rounded" />
+                    </div>
+
+                    <!-- Portrait Part Cyclers -->
+                    <div class="doom-inset p-2.5 rounded space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm sm:text-base text-stone-400 uppercase">Gender</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-part="gender" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-gender" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-stone-100 truncate">Male</span>
+                                <button type="button" data-part="gender" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm sm:text-base text-stone-400 uppercase">Division</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-part="archetype" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-archetype" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-amber-300 truncate">Marine</span>
+                                <button type="button" data-part="archetype" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm sm:text-base text-stone-400 uppercase">Hair / Optic</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-part="hairColor" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-hairColor" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-stone-100 truncate">Chestnut</span>
+                                <button type="button" data-part="hairColor" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm sm:text-base text-stone-400 uppercase">Armour Livery</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-part="armorColor" data-dir="-1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-armorColor" class="w-28 sm:w-32 text-center text-base sm:text-lg font-bold text-stone-100 truncate">Colonial Olive</span>
+                                <button type="button" data-part="armorColor" data-dir="1" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mode, Audio & Manual Row -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="splash-mode-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-emerald-300 rounded">
+                            NORMAL (≤)
+                        </button>
+                        <button type="button" id="splash-sfx-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-stone-100 rounded">
+                            SFX: ON
+                        </button>
+                        <button type="button" id="splash-rules-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-amber-300 rounded">
+                            📟 MANUAL
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Splash Footer: Big Board Freighter Button + Optional 11-Char Deck ID Input -->
+            <div class="p-3 sm:p-4 bg-[#14171e] border-t-2 border-stone-700 space-y-2">
+                <button type="button" id="enter-dungeon-btn" class="doom-btn doom-btn-gold w-full py-3 sm:py-3.5 font-pixel text-xs sm:text-base text-amber-100 tracking-wider rounded shadow-lg">
+                    🚀 BOARD FREIGHTER
+                </button>
+                <div class="flex items-center gap-2">
+                    <label for="deck-id-input" class="font-pixel text-[9px] sm:text-[10px] text-stone-400 shrink-0">DECK ID</label>
+                    <input id="deck-id-input" type="text" maxlength="11" placeholder="ENTER DECK ID (OPTIONAL)"
+                        class="flex-1 min-w-0 bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1 font-mono text-xs sm:text-sm text-amber-200 rounded" />
+                </div>
+                <div id="deck-id-error" class="hidden text-xs sm:text-sm text-red-400 font-bold text-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIELD MANUAL / HOW TO PLAY MODAL -->
+    <div id="rules-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-3 z-50">
+        <div class="doom-panel max-w-xl w-full max-h-[88dvh] flex flex-col rounded-md shadow-2xl">
+            <div class="flex items-center justify-between p-3 border-b-2 border-stone-700 bg-[#14171e]">
+                <h2 class="font-pixel text-xs sm:text-sm text-amber-400">SPACE DECK // TACTICAL FIELD MANUAL</h2>
+                <button id="close-rules-btn" class="doom-btn px-2.5 py-1 text-sm font-bold rounded">X</button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-lg sm:text-xl text-stone-200 leading-snug">
+                <p><strong class="text-amber-300">MISSION OBJECTIVE:</strong> Purge all <span class="text-cyan-300">43 freighter deck cards</span> (starting equipped with the <span class="text-amber-300">2♦ Combat Knife</span>) with at least <span class="text-emerald-400">1 Suit HP</span> remaining.</p>
+                
+                <div class="doom-inset p-2.5 rounded space-y-1.5">
+                    <div class="text-amber-300 font-bold">CARGO BAYS &amp; TURNS:</div>
+                    <ul class="list-disc pl-5 space-y-1 text-base sm:text-lg">
+                        <li>Each cargo bay reveals <strong class="text-white">4 contacts</strong> ahead of you.</li>
+                        <li>You must resolve <strong class="text-white">3 of the 4 contacts</strong> in any order. The 4th contact remains in the corridor as you advance to the next bay!</li>
+                        <li><strong class="text-amber-300">Tactical Retreat:</strong> Before engaging any contact in a bay, you may retreat to shuffle those 4 cards back into the remaining deck. You <em>cannot</em> retreat twice in a row, nor retreat from the final bay.</li>
+                    </ul>
+                </div>
+
+                <div class="doom-inset p-2.5 rounded space-y-1.5">
+                    <div class="text-amber-300 font-bold">FREIGHTER CONTACTS:</div>
+                    <ul class="list-disc pl-5 space-y-1 text-base sm:text-lg">
+                        <li><strong class="text-red-400">Xenomorphs (♣ &amp; ♠, 2–14):</strong> Inflict damage equal to their threat rank (J=11 Crusher, Q=12 Matriarch, K=13 Overmind, A=14 Hive Queen / Broodlord).</li>
+                        <li><strong class="text-cyan-300">Armaments (♦, 3–10):</strong> Choose to <strong>Equip</strong> (replacing your current weapon) or <strong>Jettison</strong> (clearing a bay slot without losing your calibrated weapon).</li>
+                        <li><strong class="text-emerald-400">Med-Supplies &amp; Armour (♥, 2–10):</strong> Restores Suit HP up to 20. <strong>Only 1 supply item can heal per bay!</strong> A second medical/armour item in the same bay is wasted.</li>
+                    </ul>
+                </div>
+
+                <div class="doom-inset p-2.5 rounded space-y-1.5">
+                    <div class="text-amber-300 font-bold">TARGETING CALIBRATION &amp; DIFFICULTY MODES:</div>
+                    <p class="text-base sm:text-lg">
+                        A fresh weapon can engage any xenomorph. Once your weapon kills a xenomorph, its targeting lock calibrates to that threat level:
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-base sm:text-lg">
+                        <li><strong class="text-emerald-300">NORMAL MODE (Default):</strong> Weapon can engage xenomorphs with rank <strong class="text-white">less than or equal to (&le;)</strong> its last kill.</li>
+                        <li><strong class="text-red-300">HARD MODE (Classic):</strong> Weapon can <strong class="text-white">ONLY engage xenomorphs strictly weaker (&lt;)</strong> than its last kill.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="p-3 border-t-2 border-stone-700 bg-[#14171e] text-right">
+                <button id="close-rules-footer-btn" class="doom-btn doom-btn-gold px-4 py-1.5 text-lg font-bold rounded">ACKNOWLEDGED</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER / VICTORY MODAL -->
+    <div id="gameover-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-3 z-50">
+        <div class="doom-panel max-w-md w-full p-5 rounded-md text-center shadow-2xl">
+            <div id="go-banner" class="font-pixel text-lg sm:text-xl text-red-500 mb-2 drop-shadow-[2px_2px_0_#000]">K.I.A.</div>
+            <p id="go-subtitle" class="text-xl text-stone-300 mb-4">Overrun in the dark corridors of the freighter.</p>
+            
+            <div class="doom-inset p-3 rounded mb-4 space-y-1">
+                <div class="text-sm uppercase text-stone-400">Final Mission Rating</div>
+                <div id="go-score" class="font-pixel text-2xl sm:text-3xl text-amber-400 py-1">-42</div>
+                <div id="go-score-breakdown" class="text-base text-stone-300">Surviving xenomorphs subtracted from 0</div>
+                <div class="pt-1.5 mt-1.5 border-t border-stone-700/80 text-xs sm:text-sm text-stone-400 font-mono">
+                    DECK ID: <span id="go-deck-id" class="text-amber-300 select-all">-----------</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button id="go-undo-btn" class="doom-btn px-4 py-2.5 text-xl font-bold text-cyan-300 rounded sm:w-1/3">
+                    ↶ UNDO
+                </button>
+                <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 py-2.5 text-xl font-bold rounded">
+                    🚀 NEW DEPLOYMENT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * SPACE DECK - 1993 First-Person Derelict Freighter Crawler (Scoundrel Engine)
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. RETRO SCI-FI WEB AUDIO SYNTHESIZER
+    // ----------------------------------------------------------------------------
+    class RetroAudio {
+        constructor() {
+            this.ctx = null;
+            this.enabled = true;
+        }
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
+
+        playTone(freqStart, freqEnd, duration, type = 'sawtooth', gainVal = 0.15, delay = 0) {
+            if (!this.enabled) return;
+            this.init();
+            if (!this.ctx) return;
+
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freqStart, now);
+            if (freqEnd !== freqStart) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+            }
+
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        playNoise(duration, filterFreq = 800, gainVal = 0.2) {
+            if (!this.enabled) return;
+            this.init();
+            if (!this.ctx) return;
+
+            const bufferSize = this.ctx.sampleRate * duration;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = filterFreq;
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            noise.start();
+        }
+
+        sfxMelee(weaponVal = 2) {
+            if (weaponVal === 3) {
+                // Shock Baton electric crackle
+                this.playNoise(0.14, 3400, 0.22);
+                this.playTone(920, 180, 0.14, 'square', 0.16);
+                this.playTone(1350, 260, 0.10, 'sawtooth', 0.12, 0.03);
+            } else if (weaponVal === 7) {
+                // Grav Hammer kinetic slam
+                this.playNoise(0.22, 650, 0.28);
+                this.playTone(180, 38, 0.24, 'sawtooth', 0.22);
+                this.playTone(620, 140, 0.15, 'sine', 0.14);
+            } else {
+                // Combat Knife vibro-slash
+                this.playNoise(0.15, 2500, 0.22);
+                this.playTone(640, 130, 0.15, 'sawtooth', 0.16);
+            }
+        }
+
+        sfxRanged(weaponVal = 4) {
+            if (weaponVal === 4) {
+                // Scattergun heavy blast + pump click
+                this.playNoise(0.22, 1100, 0.30);
+                this.playTone(150, 40, 0.18, 'sawtooth', 0.22);
+                this.playTone(420, 620, 0.05, 'square', 0.09, 0.17);
+            } else if (weaponVal === 5) {
+                // Pulse Rifle crisp sci-fi burst
+                this.playTone(880, 160, 0.09, 'sawtooth', 0.15);
+                this.playTone(940, 180, 0.09, 'square', 0.13, 0.06);
+                this.playNoise(0.12, 2200, 0.14);
+            } else if (weaponVal === 6 || weaponVal === 8) {
+                // Plasma Launcher / Arc Cannon heavy energy discharge
+                this.playTone(1100, 95, 0.24, 'sawtooth', 0.18);
+                this.playTone(540, 65, 0.26, 'square', 0.16, 0.02);
+                this.playNoise(0.18, 2800, 0.18);
+            } else {
+                // Sonic Railgun / Disruptor MkII hyper-velocity beam
+                this.playTone(1760, 110, 0.26, 'sine', 0.20);
+                this.playTone(1320, 75, 0.28, 'sawtooth', 0.18, 0.01);
+                this.playNoise(0.20, 3600, 0.20);
+            }
+        }
+
+        sfxPunch() {
+            this.playNoise(0.12, 650, 0.25);
+            this.playTone(165, 45, 0.14, 'square', 0.2);
+        }
+
+        sfxHurt() {
+            this.playTone(190, 55, 0.28, 'sawtooth', 0.24);
+            this.playTone(130, 42, 0.30, 'square', 0.18, 0.04);
+        }
+
+        sfxEquip() {
+            // Pneumatic weapon lock-and-load chime
+            this.playTone(280, 420, 0.07, 'square', 0.12);
+            this.playTone(520, 780, 0.12, 'sawtooth', 0.13, 0.06);
+        }
+
+        sfxEat() {
+            this.playNoise(0.06, 1400, 0.14);
+            this.playTone(280, 420, 0.1, 'triangle', 0.15, 0.05);
+            this.playTone(360, 580, 0.14, 'triangle', 0.15, 0.12);
+        }
+
+        sfxDrink() {
+            this.playTone(340, 540, 0.09, 'sine', 0.16, 0.0);
+            this.playTone(440, 720, 0.11, 'sine', 0.16, 0.08);
+            this.playTone(560, 880, 0.14, 'triangle', 0.14, 0.16);
+        }
+
+        sfxUseMed() {
+            // Hypo-spray hiss + suit recharge chime
+            this.playNoise(0.10, 3200, 0.14);
+            this.playTone(440, 660, 0.09, 'sine', 0.15, 0.04);
+            this.playTone(660, 990, 0.14, 'triangle', 0.15, 0.11);
+        }
+
+        sfxWasteFood() {
+            this.playTone(220, 140, 0.18, 'sawtooth', 0.12);
+        }
+
+        sfxDiscard() {
+            this.playTone(190, 95, 0.14, 'square', 0.12);
+        }
+
+        sfxFlee() {
+            // Emergency retreat klaxon blips
+            this.playTone(520, 380, 0.09, 'square', 0.12);
+            this.playTone(520, 380, 0.09, 'square', 0.12, 0.12);
+            this.playTone(440, 290, 0.12, 'square', 0.12, 0.24);
+        }
+
+        sfxAdvanceRoom() {
+            // Heavy pneumatic airlock bulkhead unsealing & sliding open
+            this.playNoise(0.24, 900, 0.18);
+            this.playTone(110, 75, 0.22, 'sawtooth', 0.13);
+            this.playTone(95, 68, 0.12, 'square', 0.11, 0.18);
+            this.playTone(240, 360, 0.18, 'triangle', 0.11, 0.46);
+        }
+
+        sfxVictory() {
+            const notes = [261.63, 329.63, 392.00, 523.25];
+            notes.forEach((n, idx) => {
+                this.playTone(n, n, 0.22, 'square', 0.14, idx * 0.11);
+            });
+        }
+
+        sfxGameOver() {
+            const notes = [220, 196, 174.61, 130.81];
+            notes.forEach((n, idx) => {
+                this.playTone(n, n * 0.92, 0.32, 'sawtooth', 0.16, idx * 0.18);
+            });
+        }
+    }
+
+    const sfx = new RetroAudio();
+
+    // ----------------------------------------------------------------------------
+    // 2. COMPLETE 44-CARD SCI-FI ROSTER (26 XENOMORPHS, 9 WEAPONS, 9 MED/ARMOUR)
+    // ----------------------------------------------------------------------------
+    const WEAPON_DATA = {
+        2:  { name: 'Combat Knife',     animation: 'melee',  color: '#cbd5e1', accent: '#38bdf8', bolt: '#e2e8f0' },
+        3:  { name: 'Shock Baton',      animation: 'melee',  color: '#38bdf8', accent: '#eab308', bolt: '#7dd3fc' },
+        4:  { name: 'Scattergun',       animation: 'ranged', color: '#94a3b8', accent: '#ef4444', bolt: '#fbbf24' },
+        5:  { name: 'Pulse Rifle',      animation: 'ranged', color: '#e2e8f0', accent: '#38bdf8', bolt: '#38bdf8' },
+        6:  { name: 'Plasma Launcher',  animation: 'ranged', color: '#38bdf8', accent: '#f59e0b', bolt: '#22d3ee' },
+        7:  { name: 'Grav Hammer',      animation: 'melee',  color: '#94a3b8', accent: '#3b82f6', bolt: '#60a5fa' },
+        8:  { name: 'Arc Cannon',       animation: 'ranged', color: '#38bdf8', accent: '#22c55e', bolt: '#7dd3fc' },
+        9:  { name: 'Sonic Railgun',    animation: 'ranged', color: '#a855f7', accent: '#22c55e', bolt: '#c084fc' },
+        10: { name: 'Disruptor™ MkII',  animation: 'ranged', color: '#ef4444', accent: '#f59e0b', bolt: '#f87171' }
+    };
+
+    const FOOD_DATA = {
+        2:  { name: 'Nutrient Gel',     animation: 'drink', sub: 'High-calorie synthetic paste tube' },
+        3:  { name: 'Field Rations',    animation: 'eat',   sub: 'Vacuum-sealed colonial MRE pack' },
+        4:  { name: 'Med-Kit',          animation: 'use',   sub: 'Armored trauma case & bio-scanner' },
+        5:  { name: 'Adrenal Shot',     animation: 'use',   sub: 'Pressurized combat epi-injector' },
+        6:  { name: 'Pulse Battery',    animation: 'use',   sub: 'High-output suit shield cell' },
+        7:  { name: 'Armour Plate',     animation: 'use',   sub: 'Ceramite-steel chest reinforcement' },
+        8:  { name: 'Nanobot Tube',     animation: 'use',   sub: 'Bio-repairing cellular micro-machines' },
+        9:  { name: 'Combat Stimulant', animation: 'use',   sub: 'Hyper-metabolic regeneration canister' },
+        10: { name: 'MechSuit™',        animation: 'use',   sub: 'Heavy powered exo-frame plating' }
+    };
+
+    const MONSTER_ROSTER = {
+        clubs: {
+            2:  { name: 'Sporeling',  tier: 'sporeling' },
+            3:  { name: 'Scuttler',   tier: 'scuttler' },
+            4:  { name: 'Drone',      tier: 'drone' },
+            5:  { name: 'Stinger',    tier: 'stinger' },
+            6:  { name: 'Skitterer',  tier: 'skitterer' },
+            7:  { name: 'Ravager',    tier: 'ravager' },
+            8:  { name: 'Stalker',    tier: 'stalker' },
+            9:  { name: 'Broodguard', tier: 'broodguard' },
+            10: { name: 'Warrior',    tier: 'warrior' },
+            11: { name: 'Crusher',    tier: 'crusher' },
+            12: { name: 'Matriarch',  tier: 'matriarch' },
+            13: { name: 'Overmind',   tier: 'overmind' },
+            14: { name: 'Hive Queen', tier: 'hive_queen' }
+        },
+        spades: {
+            2:  { name: 'Sporeling',  tier: 'sporeling' },
+            3:  { name: 'Scuttler',   tier: 'scuttler' },
+            4:  { name: 'Drone',      tier: 'drone' },
+            5:  { name: 'Stinger',    tier: 'stinger' },
+            6:  { name: 'Skitterer',  tier: 'skitterer' },
+            7:  { name: 'Ravager',    tier: 'ravager' },
+            8:  { name: 'Stalker',    tier: 'stalker' },
+            9:  { name: 'Broodguard', tier: 'broodguard' },
+            10: { name: 'Warrior',    tier: 'warrior' },
+            11: { name: 'Crusher',    tier: 'crusher' },
+            12: { name: 'Matriarch',  tier: 'matriarch' },
+            13: { name: 'Overmind',   tier: 'overmind' },
+            14: { name: 'Broodlord',  tier: 'broodlord' }
+        }
+    };
+
+    function getMonsterInfo(value, suit) {
+        return MONSTER_ROSTER[suit]?.[value] || { name: 'Xenomorph', tier: 'sporeling' };
+    }
+
+    const VOWELS = 'AEIOU';
+    const CONSONANTS = 'BCDFGHJKLMNPQRSTVWXYZ';
+    const ALPHABET_AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    function sampleNormalNameLength() {
+        let u1 = 0;
+        let u2 = 0;
+        while (u1 === 0) u1 = Math.random();
+        while (u2 === 0) u2 = Math.random();
+        const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        const raw = Math.round(6 + z * 1.35);
+        return Math.max(3, Math.min(9, raw));
+    }
+
+    function generateAlternatingName() {
+        const len = sampleNormalNameLength();
+        const firstChar = ALPHABET_AZ[Math.floor(Math.random() * ALPHABET_AZ.length)];
+        let expectVowel = !VOWELS.includes(firstChar);
+        let result = firstChar;
+
+        for (let i = 1; i < len; i++) {
+            const pool = expectVowel ? VOWELS : CONSONANTS;
+            result += pool[Math.floor(Math.random() * pool.length)];
+            expectVowel = !expectVowel;
+        }
+
+        return result;
+    }
+
+    function formatRank(val) {
+        if (val === 11) return 'J';
+        if (val === 12) return 'Q';
+        if (val === 13) return 'K';
+        if (val === 14) return 'A';
+        return String(val);
+    }
+
+    function suitSymbol(suit) {
+        return { clubs: '♣', spades: '♠', diamonds: '♦', hearts: '♥' }[suit];
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. PROCEDURAL PIXEL-ART SPRITE GENERATOR (All 44 Sci-Fi Entities)
+    // ----------------------------------------------------------------------------
+    const spriteCache = {};
+
+    function createPixelCanvas(w, h, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        drawFn(ctx, w, h);
+        return c;
+    }
+
+    function getEntitySprite(card) {
+        const key = `${card.suit}_${card.value}`;
+        if (spriteCache[key]) return spriteCache[key];
+
+        const sprite = createPixelCanvas(48, 48, (ctx) => {
+            // Ground contact shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.62)';
+            ctx.beginPath();
+            ctx.ellipse(24, 44, 15, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (card.type === 'weapon') {
+                drawWeaponPedestalSprite(ctx, card.value);
+            } else if (card.type === 'food') {
+                drawSupplySprite(ctx, card.value);
+            } else {
+                drawXenomorphSprite(ctx, card.value, card.suit);
+            }
+        });
+
+        spriteCache[key] = sprite;
+        return sprite;
+    }
+
+    // 3A. 9 SCI-FI WEAPON SPRITES ON ARMORY CRATE PEDESTALS
+    function drawWeaponPedestalSprite(ctx, val) {
+        // Industrial steel armory crate pedestal with hazard stripe
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(13, 36, 22, 8);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(14, 36, 20, 2);
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(15, 39, 3, 2); ctx.fillRect(21, 39, 3, 2); ctx.fillRect(27, 39, 3, 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(13, 42, 22, 2);
+
+        // Tactical hologram glow behind weapon
+        const glowColor = val >= 8 ? 'rgba(239, 68, 68, 0.18)' : 'rgba(56, 189, 248, 0.18)';
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        ctx.arc(24, 22, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(24, 22);
+        ctx.rotate(-Math.PI / 6);
+
+        if (val === 2) {
+            // 2♦ Combat Knife (Serrated tactical knife with bloodied edge & blue pommel)
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(-13, -2, 8, 4);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(-14, -1, 2, 2);
+            ctx.fillStyle = '#64748b'; ctx.fillRect(-5, -5, 2, 10);
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-3, -3, 15, 5);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(2, 1, 10, 2); // bloodied edge
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, -4, 2, 1); ctx.fillRect(4, -4, 2, 1); // serrations
+        } else if (val === 3) {
+            // 3♦ Shock Baton (Black/hazard stun baton with blue lightning arcs)
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(-14, -2, 28, 4);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(-7, -1, 4, 2);
+            ctx.fillStyle = '#eab308'; ctx.fillRect(1, -2, 3, 4);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(2, -4); ctx.lineTo(7, -7); ctx.lineTo(11, -3); ctx.lineTo(15, -6);
+            ctx.moveTo(4, 4); ctx.lineTo(9, 7); ctx.lineTo(14, 4);
+            ctx.stroke();
+        } else if (val === 4) {
+            // 4♦ Scattergun (Heavy pump-action combat shotgun with red shells)
+            ctx.fillStyle = '#78350f'; ctx.fillRect(-15, 0, 6, 6);
+            ctx.fillStyle = '#475569'; ctx.fillRect(-10, -4, 25, 5);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(-2, 1, 12, 3);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(-6, -2, 2, 2); ctx.fillRect(-3, -2, 2, 2); // red shells
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(6, -5, 9, 2);
+        } else if (val === 5) {
+            // 5♦ Pulse Rifle (White/gunmetal assault rifle with blue scope & glowing barrel vents)
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(-16, -2, 7, 5);
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-9, -4, 20, 6);
+            ctx.fillStyle = '#334155'; ctx.fillRect(-3, 2, 4, 6); // magazine
+            ctx.fillStyle = '#475569'; ctx.fillRect(-5, -8, 9, 3); // scope
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(-4, -7, 2, 2); ctx.fillRect(11, -3, 4, 3); // blue vents
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(-7, -3, 3, 1);
+        } else if (val === 6) {
+            // 6♦ Plasma Launcher (Heavy cannon with glowing cyan plasma core & hazard stripes)
+            ctx.fillStyle = '#334155'; ctx.fillRect(-15, -5, 30, 10);
+            ctx.fillStyle = '#eab308'; ctx.fillRect(-8, -5, 3, 10); ctx.fillRect(7, -5, 3, 10);
+            ctx.fillStyle = '#06b6d4'; ctx.fillRect(-3, -3, 9, 6);
+            ctx.fillStyle = '#a5f3fc'; ctx.fillRect(-2, -2, 7, 3); // bright cyan core
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(13, -4, 3, 8);
+        } else if (val === 7) {
+            // 7♦ Grav Hammer (Two-handed thunder hammer with glowing blue kinetic field)
+            ctx.fillStyle = '#78350f'; ctx.fillRect(-15, -1, 22, 3);
+            ctx.fillStyle = '#64748b'; ctx.fillRect(5, -8, 9, 16);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(4, -8, 2, 16); ctx.fillRect(13, -8, 2, 16);
+            ctx.fillStyle = '#eab308'; ctx.fillRect(7, -9, 5, 2); ctx.fillRect(7, 7, 5, 2);
+        } else if (val === 8) {
+            // 8♦ Arc Cannon (Coil-wrapped Tesla gun crackling with blue electricity)
+            ctx.fillStyle = '#334155'; ctx.fillRect(-15, -4, 28, 8);
+            ctx.fillStyle = '#475569'; ctx.fillRect(-7, -8, 8, 3);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(-5, -7, 4, 2); // green waveform scope
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(2, -5, 2, 10); ctx.fillRect(6, -5, 2, 10); ctx.fillRect(10, -5, 2, 10);
+        } else if (val === 9) {
+            // 9♦ Sonic Railgun (Long-barreled railgun with glowing violet coils & green scope)
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(-16, -3, 33, 6);
+            ctx.fillStyle = '#475569'; ctx.fillRect(-6, -7, 11, 3);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(-4, -6, 3, 2);
+            ctx.fillStyle = '#a855f7';
+            ctx.fillRect(-2, -2, 4, 3); ctx.fillRect(5, -2, 8, 3); ctx.fillRect(15, -2, 3, 3);
+        } else {
+            // 10♦ Disruptor™ MkII (Massive heavy prototype beam rifle with glowing crimson core)
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(-17, -4, 35, 8);
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-8, -4, 14, 7);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-3, -2, 5, 4); ctx.fillRect(7, -2, 9, 3); ctx.fillRect(16, -3, 3, 5);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(-7, -2, 3, 3);
+        }
+        ctx.restore();
+    }
+
+    // 3B. 9 SCI-FI MEDICAL / RATION / ARMOUR PICKUP SPRITES
+    function drawSupplySprite(ctx, val) {
+        // Steel supply tray
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(11, 37, 26, 4);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(13, 36, 22, 2);
+
+        if (val === 2) {
+            // 2♥ Nutrient Gel (White/red-capped squeeze tube with blue meter)
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(18, 22, 12, 14);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(21, 18, 6, 4); // red cap
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(21, 29, 6, 4); // blue gauge
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(21, 24, 6, 3); // wing emblem
+        } else if (val === 3) {
+            // 3♥ Field Rations (Olive-drab MRE ration pouch with bowl icon)
+            ctx.fillStyle = '#4d5d3c'; ctx.fillRect(15, 20, 18, 16);
+            ctx.fillStyle = '#364229'; ctx.fillRect(15, 20, 18, 2); ctx.fillRect(15, 34, 18, 2);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath(); ctx.arc(24, 26, 4, 0, Math.PI); ctx.fill(); // bowl icon
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(18, 31, 6, 2);
+        } else if (val === 4) {
+            // 4♥ Med-Kit (White/red armored medical case with red cross & green ECG monitor)
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(13, 21, 22, 15);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(19, 18, 10, 3); // handle
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(13, 21, 3, 15); ctx.fillRect(32, 21, 3, 15);
+            ctx.fillRect(22, 23, 4, 8); ctx.fillRect(20, 25, 8, 4); // red cross
+            ctx.fillStyle = '#052e16'; ctx.fillRect(21, 32, 6, 3);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(22, 33, 4, 1); // green ECG
+        } else if (val === 5) {
+            // 5♥ Adrenal Shot (Red-filled metallic auto-injector syringe)
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(20, 16, 8, 14);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(21, 18, 6, 10); // red serum
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(19, 28, 10, 2);
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(23, 30, 2, 7); // needle
+        } else if (val === 6) {
+            // 6♥ Pulse Battery (Cylindrical hazard-striped blue energy cell)
+            ctx.fillStyle = '#334155'; ctx.fillRect(17, 18, 14, 18);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(17, 18, 2, 18); ctx.fillRect(29, 18, 2, 18);
+            ctx.fillStyle = '#0284c7'; ctx.fillRect(20, 20, 8, 14);
+            ctx.fillStyle = '#7dd3fc'; ctx.fillRect(22, 22, 4, 10);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(20, 16, 8, 2);
+        } else if (val === 7) {
+            // 7♥ Armour Plate (Octagonal steel chestplate with skull emblem & red LEDs)
+            ctx.fillStyle = '#64748b'; ctx.fillRect(15, 19, 18, 17);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(17, 18, 14, 2);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(18, 20, 2, 2); ctx.fillRect(28, 20, 2, 2); // red LEDs
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(21, 25, 6, 5); // skull emblem
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(16, 30, 16, 2);
+        } else if (val === 8) {
+            // 8♥ Nanobot Tube (Heavy canister glowing with bright green nanite core)
+            ctx.fillStyle = '#334155'; ctx.fillRect(17, 17, 14, 19);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(17, 20, 14, 2); ctx.fillRect(17, 31, 14, 2);
+            ctx.fillStyle = '#15803d'; ctx.fillRect(20, 22, 8, 9);
+            ctx.fillStyle = '#4ade80'; ctx.fillRect(22, 23, 4, 7);
+        } else if (val === 9) {
+            // 9♥ Combat Stimulant (Glowing orange/amber canister with runner chevron)
+            ctx.fillStyle = '#334155'; ctx.fillRect(18, 17, 12, 19);
+            ctx.fillStyle = '#ea580c'; ctx.fillRect(20, 20, 8, 14);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(21, 22, 6, 10);
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(22, 24, 4, 6);
+        } else {
+            // 10♥ MechSuit™ (Heavy olive-and-gold powered exo-armor rig with glowing orange visor)
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+            ctx.beginPath(); ctx.arc(24, 26, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#4b5563'; ctx.fillRect(11, 18, 26, 18); // heavy pauldrons & torso
+            ctx.fillStyle = '#6b7280'; ctx.fillRect(15, 16, 18, 18);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(11, 20, 4, 3); ctx.fillRect(33, 20, 4, 3);
+            ctx.fillRect(19, 19, 10, 3); // glowing orange visor
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(21, 26, 6, 4); // chest emblem
+        }
+    }
+
+    // 3C. ALL 14 BIOMECHANICAL XENOMORPH SPRITES (Clubs = Bone/Crimson, Spades = Void/Violet-Crimson)
+    function drawXenomorphSprite(ctx, val, suit) {
+        const isSpade = suit === 'spades';
+        const boneMain  = isSpade ? '#cbd5e1' : '#f8fafc';
+        const boneShade = isSpade ? '#64748b' : '#cbd5e1';
+        const fleshMain = isSpade ? '#581c87' : '#991b1b';
+        const fleshDark = isSpade ? '#3b0764' : '#450a0a';
+        const clawColor = isSpade ? '#e11d48' : '#dc2626';
+        const eyeColor  = isSpade ? '#38bdf8' : '#facc15';
+        const acidColor = isSpade ? '#a855f7' : '#84cc16';
+
+        if (val === 2) {
+            // 2 Sporeling: bubbling spore-pod cluster with glowing central eye & slime
+            ctx.fillStyle = fleshMain;
+            ctx.beginPath(); ctx.arc(17, 33, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(31, 33, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.arc(24, 27, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = boneShade;
+            ctx.beginPath(); ctx.arc(24, 29, 8, 0, Math.PI); ctx.fill();
+            // Central glowing alien eye
+            ctx.fillStyle = clawColor;
+            ctx.beginPath(); ctx.arc(24, 26, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(23, 25, 2, 2);
+            // Dripping acid slime
+            ctx.fillStyle = acidColor;
+            ctx.fillRect(16, 25, 2, 7); ctx.fillRect(30, 26, 2, 8); ctx.fillRect(23, 34, 2, 5);
+        } else if (val === 3) {
+            // 3 Scuttler: multi-legged chitin crawler with bone crest & fierce jaws
+            ctx.fillStyle = clawColor;
+            ctx.fillRect(10, 28, 3, 12); ctx.fillRect(14, 30, 3, 12);
+            ctx.fillRect(35, 28, 3, 12); ctx.fillRect(31, 30, 3, 12);
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(15, 22, 18, 13);
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.moveTo(24, 10); ctx.lineTo(14, 23); ctx.lineTo(34, 23); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(19, 23, 2, 2); ctx.fillRect(27, 23, 2, 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(20, 29, 2, 3); ctx.fillRect(26, 29, 2, 3);
+        } else if (val === 4) {
+            // 4 Drone: sleek xenomorph drone with swept bone crest & dorsal spines
+            ctx.fillStyle = clawColor;
+            ctx.fillRect(14, 14, 4, 6); ctx.fillRect(12, 20, 4, 6);
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(16, 18, 16, 22);
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.moveTo(13, 11); ctx.lineTo(35, 16); ctx.lineTo(25, 23); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(26, 19, 3, 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(27, 24, 6, 2); ctx.fillRect(27, 28, 5, 2);
+        } else if (val === 5) {
+            // 5 Stinger: agile horned hunter with elongated bone crest & lashing tongue
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(15, 18, 16, 23);
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.moveTo(11, 8); ctx.lineTo(36, 17); ctx.lineTo(22, 23); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(25, 18, 3, 2);
+            ctx.fillStyle = clawColor;
+            ctx.fillRect(29, 24, 7, 2); ctx.fillRect(34, 26, 3, 6); // lashing tongue
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(26, 22, 6, 2);
+        } else if (val === 6) {
+            // 6 Skitterer: spiked-back multi-limbed stalker with wide fang-filled maw
+            ctx.fillStyle = clawColor;
+            ctx.fillRect(11, 13, 3, 6); ctx.fillRect(16, 10, 3, 6); ctx.fillRect(22, 9, 3, 6);
+            ctx.fillRect(10, 29, 3, 12); ctx.fillRect(35, 29, 3, 12);
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(14, 18, 20, 18);
+            ctx.fillStyle = boneMain;
+            ctx.fillRect(16, 15, 16, 6);
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(18, 22, 3, 2); ctx.fillRect(27, 22, 3, 2);
+            ctx.fillStyle = fleshDark;
+            ctx.fillRect(19, 26, 10, 7);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(20, 26, 2, 2); ctx.fillRect(26, 26, 2, 2);
+            ctx.fillRect(21, 31, 2, 2); ctx.fillRect(25, 31, 2, 2);
+        } else if (val === 7) {
+            // 7 Ravager: heavy bone-plated slasher with scythe-like forelimbs
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(14, 18, 20, 22);
+            ctx.fillStyle = boneMain;
+            ctx.fillRect(13, 13, 22, 8);
+            ctx.fillRect(11, 20, 10, 7);
+            // Massive scythe forelimb
+            ctx.fillStyle = clawColor;
+            ctx.beginPath(); ctx.moveTo(18, 27); ctx.lineTo(6, 41); ctx.lineTo(14, 41); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(27, 19, 3, 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(26, 24, 7, 2);
+        } else if (val === 8) {
+            // 8 Stalker: tentacle-mawed bone-crested infiltrator
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(15, 15, 18, 18);
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.moveTo(24, 8); ctx.lineTo(13, 21); ctx.lineTo(35, 21); ctx.closePath(); ctx.fill();
+            // Writhing face tentacles
+            ctx.fillStyle = clawColor;
+            for (let tx = 13; tx <= 33; tx += 4) {
+                ctx.fillRect(tx, 27, 2, 14);
+            }
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(20, 21, 2, 2); ctx.fillRect(26, 21, 2, 2);
+        } else if (val === 9) {
+            // 9 Broodguard: heavily armored dome-shelled living tank with crimson claws
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(12, 22, 24, 17);
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.arc(24, 21, 13, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = boneShade;
+            ctx.fillRect(13, 19, 22, 3);
+            ctx.fillStyle = clawColor;
+            ctx.fillRect(13, 31, 4, 11); ctx.fillRect(20, 32, 4, 11); ctx.fillRect(27, 32, 4, 11); ctx.fillRect(32, 31, 4, 11);
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(23, 26, 2, 2); ctx.fillRect(28, 26, 2, 2);
+        } else if (val === 10) {
+            // 10 Warrior: tall razor-crested xenomorph warrior
+            ctx.fillStyle = clawColor;
+            ctx.fillRect(13, 10, 4, 8); ctx.fillRect(10, 18, 4, 8);
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(16, 16, 16, 26);
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.moveTo(14, 7); ctx.lineTo(36, 15); ctx.lineTo(24, 22); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(26, 18, 3, 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(26, 23, 7, 2); ctx.fillRect(26, 27, 6, 2);
+        } else if (val === 11) {
+            // J Crusher: massive hulking juggernaut with huge crushing claws & thick bone carapace
+            ctx.fillStyle = boneMain;
+            ctx.fillRect(11, 10, 26, 16);
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(13, 22, 22, 18);
+            // Massive crushing claws
+            ctx.fillStyle = clawColor;
+            ctx.beginPath(); ctx.arc(13, 34, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(35, 34, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(19, 23, 3, 2); ctx.fillRect(26, 23, 3, 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(20, 27, 8, 3);
+        } else if (val === 12) {
+            // Q Matriarch: grotesque brood mother surrounded by glowing amber/green egg sacs
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath(); ctx.arc(13, 34, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(35, 34, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(14, 23, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = fleshMain;
+            ctx.fillRect(16, 14, 16, 26);
+            ctx.fillStyle = boneMain;
+            ctx.fillRect(17, 11, 14, 9);
+            ctx.fillStyle = acidColor;
+            ctx.fillRect(19, 25, 2, 10); ctx.fillRect(28, 25, 2, 10);
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(20, 16, 2, 2); ctx.fillRect(26, 16, 2, 2);
+        } else if (val === 13) {
+            // K Overmind: exposed pulsing psychic brain creature with beak maw & writhing tentacles
+            ctx.fillStyle = clawColor;
+            for (let tx = 10; tx <= 36; tx += 4) {
+                ctx.fillRect(tx, 24, 2, 18);
+            }
+            ctx.fillStyle = isSpade ? '#c026d3' : '#ec4899';
+            ctx.beginPath(); ctx.arc(24, 15, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = fleshDark;
+            ctx.fillRect(23, 6, 2, 14);
+            ctx.fillStyle = boneMain;
+            ctx.beginPath(); ctx.moveTo(20, 22); ctx.lineTo(28, 22); ctx.lineTo(24, 38); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = eyeColor;
+            ctx.fillRect(19, 19, 3, 2); ctx.fillRect(26, 19, 3, 2);
+        } else {
+            // A Hive Queen (Clubs) & Broodlord (Spades): towering apex bosses
+            if (!isSpade) {
+                // Hive Queen: triple-horned crowned bone tiara
+                ctx.fillStyle = boneMain;
+                ctx.fillRect(10, 8, 28, 12);
+                ctx.fillRect(11, 3, 3, 6); ctx.fillRect(22, 2, 4, 7); ctx.fillRect(34, 3, 3, 6);
+                ctx.fillStyle = fleshMain;
+                ctx.fillRect(14, 18, 20, 24);
+                ctx.fillStyle = clawColor;
+                ctx.fillRect(11, 24, 4, 15); ctx.fillRect(33, 24, 4, 15);
+                ctx.fillStyle = boneMain;
+                ctx.beginPath(); ctx.moveTo(19, 20); ctx.lineTo(29, 20); ctx.lineTo(24, 38); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = eyeColor;
+                ctx.fillRect(18, 15, 3, 2); ctx.fillRect(27, 15, 3, 2);
+            } else {
+                // Broodlord: apex void-crimson alpha horror with massive bone crest & lashing tongue
+                ctx.fillStyle = clawColor;
+                ctx.fillRect(10, 8, 5, 10); ctx.fillRect(7, 18, 5, 10);
+                ctx.fillStyle = fleshMain;
+                ctx.fillRect(14, 15, 20, 27);
+                ctx.fillStyle = boneMain;
+                ctx.beginPath(); ctx.moveTo(11, 5); ctx.lineTo(39, 14); ctx.lineTo(23, 22); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = eyeColor;
+                ctx.fillRect(26, 16, 3, 2);
+                ctx.fillStyle = clawColor;
+                ctx.fillRect(30, 23, 9, 2); ctx.fillRect(37, 25, 3, 8);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(26, 21, 8, 2);
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. CORE GAME STATE, UNDO HISTORY & SCOUNDREL ENGINE (100% PRESERVED)
+    // ----------------------------------------------------------------------------
+    const state = {
+        deck: [],
+        room: [null, null, null, null],
+        resolvedThisRoom: 0,
+        healedThisRoom: false,
+        fledLastTurn: false,
+        roomNumber: 1,
+        hp: 20,
+        maxHp: 20,
+        weapon: null,
+        hardMode: false,
+        hoveredSlot: -1,
+        selectedSlot: -1,
+        pendingMonsterSlot: -1,
+        pendingWeaponSlot: -1,
+        pendingFoodSlot: -1,
+        gameOver: false,
+        victory: false,
+        lastActionOverkillDamage: 0,
+
+        // Animation & Visual Feedback Timers
+        time: 0,
+        attackAnim: 0,
+        attackType: 'fists',
+        attackWeaponVal: 2,
+        hurtFlash: 0,
+        healFlash: 0,
+        cameraShake: 0,
+        portraitMood: 'normal',
+        portraitMoodTimer: 0,
+        lookDir: 0,
+
+        // Undo History Stack
+        history: [],
+
+        // Deterministic 11-Character Deck ID
+        deckId: '',
+
+        // Marine Appearance & Callsign
+        heroName: 'VANCE',
+        appearance: {
+            gender: 0,
+            archetype: 0,
+            hairColor: 0,
+            armorColor: 0
+        },
+
+        // Smooth 3D Airlock Walk-Through Transition State
+        roomTransition: {
+            active: false,
+            mode: 'advance',
+            timer: 0,
+            duration: 0.94,
+            swapped: false
+        }
+    };
+
+    const DECK_ID_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+    const PERFECT_DECK_ORDER = [
+        'hearts3', 'hearts5', 'hearts7', 'hearts9', 'hearts10',
+        'spades2', 'clubs2',
+        'spades3', 'clubs3', 'diamonds3',
+        'spades4', 'clubs4', 'diamonds4',
+        'spades5', 'clubs5', 'diamonds5',
+        'spades6', 'clubs6', 'diamonds6',
+        'spades7', 'clubs7', 'diamonds7',
+        'spades8', 'clubs8', 'diamonds8',
+        'spades9', 'clubs9', 'diamonds9',
+        'spades10', 'clubs10', 'hearts2',
+        'spadesJ', 'clubsJ', 'hearts4',
+        'spadesQ', 'clubsQ', 'hearts6',
+        'spadesK', 'clubsK', 'hearts8',
+        'spadesA', 'clubsA', 'diamonds10'
+    ];
+
+    function generateDeckId() {
+        const bytes = new Uint8Array(8);
+        crypto.getRandomValues(bytes);
+
+        let seed = 0n;
+        for (let i = 0; i < bytes.length; i++) {
+            seed = (seed << 8n) | BigInt(bytes[i]);
+        }
+
+        return encodeDeckIdSeed(seed);
+    }
+
+    function encodeDeckIdSeed(seed) {
+        seed = BigInt(seed);
+
+        if (seed < 0n || seed > 0xffffffffffffffffn) {
+            throw new Error('Deck ID seed must be a 64-bit unsigned integer.');
+        }
+
+        let output = '';
+        for (let i = 0; i < 11; i++) {
+            const shift = BigInt((10 - i) * 6);
+            output += DECK_ID_ALPHABET[Number((seed >> shift) & 63n)];
+        }
+
+        return output;
+    }
+
+    function decodeDeckId(deckId) {
+        if (typeof deckId !== 'string' || deckId.length !== 11) {
+            throw new Error('Deck ID must be 11 characters.');
+        }
+
+        let seed = 0n;
+        for (let i = 0; i < deckId.length; i++) {
+            const value = DECK_ID_ALPHABET.indexOf(deckId[i]);
+            if (value < 0) {
+                throw new Error('Invalid Deck ID character.');
+            }
+            seed = (seed << 6n) | BigInt(value);
+        }
+
+        if (seed > 0xffffffffffffffffn) {
+            throw new Error('Invalid Deck ID.');
+        }
+
+        return seed;
+    }
+
+    function createSeededRandom(seed) {
+        let prngState = BigInt(seed) & 0xffffffffffffffffn;
+        if (prngState === 0n) prngState = 0x9e3779b97f4a7c15n;
+
+        return function () {
+            prngState ^= prngState >> 12n;
+            prngState ^= (prngState << 25n) & 0xffffffffffffffffn;
+            prngState ^= prngState >> 27n;
+            prngState &= 0xffffffffffffffffn;
+
+            const result = (prngState * 0x2545f4914f6cdd1dn) & 0xffffffffffffffffn;
+            return Number(result >> 11n) / 9007199254740992;
+        };
+    }
+
+    function shuffleSeeded(array, seed) {
+        const random = createSeededRandom(seed);
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(random() * (i + 1));
+            const temp = array[i];
+            array[i] = array[j];
+            array[j] = temp;
+        }
+        return array;
+    }
+
+    async function seedFromDeck(deck) {
+        if (!Array.isArray(deck)) {
+            throw new Error('Deck seed requires a deck array.');
+        }
+
+        const canonical = deck.map(card => typeof card === 'string' ? card : card.id).join('|');
+        const bytes = new TextEncoder().encode(canonical);
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        const hash = new Uint8Array(digest);
+
+        let seed = 0n;
+        for (let i = 0; i < 8; i++) {
+            seed = (seed << 8n) | BigInt(hash[i]);
+        }
+
+        return seed;
+    }
+
+    function insertSeeded(array, cards, seed) {
+        const random = createSeededRandom(seed);
+        const inserted = cards.slice();
+
+        for (let i = inserted.length - 1; i > 0; i--) {
+            const j = Math.floor(random() * (i + 1));
+            const temp = inserted[i];
+            inserted[i] = inserted[j];
+            inserted[j] = temp;
+        }
+
+        for (let k = 0; k < inserted.length; k++) {
+            const position = Math.floor(random() * (array.length + 1));
+            array.splice(position, 0, inserted[k]);
+        }
+
+        return array;
+    }
+
+    function buildAndShuffleDeck(customDeckId = '') {
+        const suits = ['spades', 'clubs', 'diamonds', 'hearts'];
+        const cards = [];
+        for (const suit of suits) {
+            const maxVal = (suit === 'clubs' || suit === 'spades') ? 14 : 10;
+            for (let v = 2; v <= maxVal; v++) {
+                if (suit === 'diamonds' && v === 2) continue;
+
+                let type = 'monster';
+                let name = '';
+                if (suit === 'diamonds') {
+                    type = 'weapon';
+                    name = WEAPON_DATA[v].name;
+                } else if (suit === 'hearts') {
+                    type = 'food';
+                    name = FOOD_DATA[v].name;
+                } else {
+                    name = getMonsterInfo(v, suit).name;
+                }
+                const rankStr = formatRank(v);
+                cards.push({
+                    id: `${suit}${rankStr}`,
+                    suit,
+                    value: v,
+                    type,
+                    name,
+                    rankLabel: rankStr + suitSymbol(suit)
+                });
+            }
+        }
+
+        const trimmedId = (customDeckId || '').trim();
+        if (trimmedId.toUpperCase() === 'PERFECT') {
+            state.deckId = 'PERFECT';
+            const byId = {};
+            for (const c of cards) {
+                byId[c.id] = c;
+            }
+            return PERFECT_DECK_ORDER.slice().reverse().map(id => byId[id]);
+        }
+
+        const resolvedId = trimmedId || generateDeckId();
+        const seed = decodeDeckId(resolvedId);
+        state.deckId = resolvedId;
+        return shuffleSeeded(cards, seed);
+    }
+
+    const PORTRAIT_OPTIONS = {
+        gender: [
+            { name: 'Male' },
+            { name: 'Female' }
+        ],
+        archetype: [
+            {
+                id: 'marine',
+                name: 'Marine',
+                defaultArmor: 0,
+                skin: { face: '#e0a378', shade: '#b97a52', neck: '#c68b63', eye: '#0284c7' }
+            },
+            {
+                id: 'scout',
+                name: 'Scout',
+                defaultArmor: 3,
+                skin: { face: '#f3d2c1', shade: '#d4a38c', neck: '#deb39e', eye: '#10b981' }
+            },
+            {
+                id: 'tech_priest',
+                name: 'Tech-Priest',
+                defaultArmor: 1,
+                skin: { face: '#cbd5e1', shade: '#94a3b8', neck: '#64748b', eye: '#ef4444' }
+            },
+            {
+                id: 'cyborg',
+                name: 'Cyborg',
+                defaultArmor: 2,
+                skin: { face: '#d6976c', shade: '#a86b43', neck: '#bd7e54', eye: '#38bdf8' }
+            },
+            {
+                id: 'psyker',
+                name: 'Psyker',
+                defaultArmor: 5,
+                skin: { face: '#fae5d3', shade: '#dfb89c', neck: '#ebd0bc', eye: '#a855f7' }
+            },
+            {
+                id: 'heavy',
+                name: 'Heavy',
+                defaultArmor: 4,
+                skin: { face: '#d99b6c', shade: '#ad7144', neck: '#bf8254', eye: '#f59e0b' }
+            },
+            {
+                id: 'voidborn',
+                name: 'Voidborn',
+                defaultArmor: 3,
+                skin: { face: '#94a3b8', shade: '#64748b', neck: '#475569', eye: '#f43f5e' }
+            }
+        ],
+        hairColor: [
+            { name: 'Chestnut',  main: '#5c3a21', dark: '#3d2412' },
+            { name: 'Blonde',    main: '#eab308', dark: '#a16207' },
+            { name: 'Raven',     main: '#1e293b', dark: '#09090b' },
+            { name: 'Crimson',   main: '#b91c1c', dark: '#7f1d1d' },
+            { name: 'Silver',    main: '#e2e8f0', dark: '#64748b' },
+            { name: 'Bio-Green', main: '#16a34a', dark: '#052e16' }
+        ],
+        armorColor: [
+            { name: 'Colonial Olive', main: '#3f4e3c', trim: '#eab308' },
+            { name: 'Blood Marine',   main: '#7f1d1d', trim: '#dc2626' },
+            { name: 'Ultramarine',    main: '#1e3a8a', trim: '#38bdf8' },
+            { name: 'Spec-Ops Black', main: '#1e293b', trim: '#64748b' },
+            { name: 'Hazard Gold',    main: '#a16207', trim: '#facc15' },
+            { name: 'Void Violet',    main: '#581c87', trim: '#c084fc' }
+        ]
+    };
+
+    function saveUndoSnapshot() {
+        state.history.push({
+            deck: state.deck.map(c => ({ ...c })),
+            room: state.room.map(c => (c ? { ...c } : null)),
+            resolvedThisRoom: state.resolvedThisRoom,
+            healedThisRoom: state.healedThisRoom,
+            fledLastTurn: state.fledLastTurn,
+            roomNumber: state.roomNumber,
+            hp: state.hp,
+            weapon: state.weapon ? { ...state.weapon } : null
+        });
+    }
+
+    function undoLastAction() {
+        if (state.history.length === 0) return;
+        const snap = state.history.pop();
+        sfx.init();
+        sfx.sfxEquip();
+
+        state.deck = snap.deck;
+        state.room = snap.room;
+        state.resolvedThisRoom = snap.resolvedThisRoom;
+        state.healedThisRoom = snap.healedThisRoom;
+        state.fledLastTurn = snap.fledLastTurn;
+        state.roomNumber = snap.roomNumber;
+        state.hp = snap.hp;
+        state.weapon = snap.weapon;
+
+        state.gameOver = false;
+        state.victory = false;
+        state.lastActionOverkillDamage = 0;
+        state.roomTransition.active = false;
+        state.roomTransition.timer = 0;
+        state.roomTransition.swapped = false;
+        state.attackAnim = 0;
+        state.hurtFlash = 0;
+        state.healFlash = 0;
+        state.cameraShake = 0;
+        state.portraitMood = 'normal';
+        state.hoveredSlot = -1;
+        clearSelection();
+
+        document.getElementById('gameover-modal').classList.add('hidden');
+        updateHUD();
+    }
+
+    function startNewGame(customDeckId = '') {
+        state.deck = buildAndShuffleDeck(customDeckId);
+        state.room = [null, null, null, null];
+        state.resolvedThisRoom = 0;
+        state.healedThisRoom = false;
+        state.fledLastTurn = false;
+        state.roomNumber = 1;
+        state.hp = 20;
+        state.weapon = {
+            value: 2,
+            suit: 'diamonds',
+            name: WEAPON_DATA[2].name,
+            lastKillValue: null
+        };
+        state.hoveredSlot = -1;
+        state.selectedSlot = -1;
+        state.pendingMonsterSlot = -1;
+        state.pendingWeaponSlot = -1;
+        state.pendingFoodSlot = -1;
+        state.gameOver = false;
+        state.victory = false;
+        state.lastActionOverkillDamage = 0;
+        state.hurtFlash = 0;
+        state.healFlash = 0;
+        state.attackAnim = 0;
+        state.portraitMood = 'normal';
+        state.history = [];
+        state.roomTransition.active = false;
+        state.roomTransition.timer = 0;
+        state.roomTransition.swapped = false;
+
+        document.getElementById('gameover-modal').classList.add('hidden');
+
+        dealRoom(true);
+        updateHUD();
+    }
+
+    function dealRoom(isInitial = false, advanceRoom = !isInitial) {
+        if (advanceRoom) {
+            state.roomNumber++;
+        }
+        state.resolvedThisRoom = 0;
+        state.healedThisRoom = false;
+
+        for (let i = 0; i < 4; i++) {
+            if (state.room[i] === null && state.deck.length > 0) {
+                state.room[i] = state.deck.pop();
+            }
+        }
+        checkEndConditions();
+        updateHUD();
+    }
+
+    function startRoomTransition(mode) {
+        state.roomTransition.active = true;
+        state.roomTransition.mode = mode;
+        state.roomTransition.timer = 0;
+        state.roomTransition.duration = mode === 'flee' ? 0.78 : 0.94;
+        state.roomTransition.swapped = false;
+        state.hoveredSlot = -1;
+        clearSelection();
+        updateHUD();
+    }
+
+    async function performTransitionSwap() {
+        if (state.roomTransition.mode === 'flee') {
+            const scooped = [];
+            for (let i = 0; i < 4; i++) {
+                if (state.room[i] !== null) {
+                    scooped.push(state.room[i]);
+                    state.room[i] = null;
+                }
+            }
+            dealRoom(false, false);
+
+            const seed = await seedFromDeck(state.deck);
+            insertSeeded(state.deck, scooped, seed);
+
+            for (let i = 0; i < 4; i++) {
+                if (state.room[i] === null && state.deck.length > 0) {
+                    state.room[i] = state.deck.pop();
+                }
+            }
+            state.fledLastTurn = true;
+            checkEndConditions();
+            updateHUD();
+        } else {
+            const survivors = state.room.filter(card => card !== null);
+            state.room = [null, null, null, null];
+            survivors.forEach((card, index) => {
+                state.room[index] = card;
+            });
+            dealRoom(false);
+        }
+    }
+
+    function canFleeRoom() {
+        if (state.gameOver || state.roomTransition.active) return false;
+        if (state.fledLastTurn) return false;
+        if (state.resolvedThisRoom > 0) return false;
+        if (state.deck.length === 0) return false;
+        const activeCards = state.room.filter(c => c !== null).length;
+        return activeCards === 4;
+    }
+
+    function fleeRoom() {
+        if (!canFleeRoom()) return;
+        saveUndoSnapshot();
+        sfx.sfxFlee();
+        startRoomTransition('flee');
+    }
+
+    function isWeaponValidAgainst(monsterVal) {
+        if (!state.weapon) return false;
+        if (state.weapon.lastKillValue === null) return true;
+        return state.hardMode
+            ? monsterVal < state.weapon.lastKillValue
+            : monsterVal <= state.weapon.lastKillValue;
+    }
+
+    function equipWeaponFromSlot(slotIndex) {
+        const card = state.room[slotIndex];
+        if (!card || card.type !== 'weapon') return;
+        saveUndoSnapshot();
+        sfx.sfxEquip();
+        state.weapon = {
+            value: card.value,
+            suit: card.suit,
+            name: card.name,
+            lastKillValue: null
+        };
+        state.portraitMood = 'grin';
+        state.portraitMoodTimer = 1.4;
+        consumeRoomSlot(slotIndex);
+    }
+
+    function discardWeaponFromSlot(slotIndex) {
+        const card = state.room[slotIndex];
+        if (!card || card.type !== 'weapon') return;
+        saveUndoSnapshot();
+        sfx.sfxDiscard();
+        consumeRoomSlot(slotIndex);
+    }
+
+    function eatFoodFromSlot(slotIndex) {
+        const card = state.room[slotIndex];
+        if (!card || card.type !== 'food') return;
+        saveUndoSnapshot();
+        if (state.healedThisRoom) {
+            sfx.sfxWasteFood();
+            consumeRoomSlot(slotIndex);
+        } else {
+            const anim = FOOD_DATA[card.value]?.animation;
+            if (anim === 'drink') {
+                sfx.sfxDrink();
+            } else if (anim === 'eat') {
+                sfx.sfxEat();
+            } else {
+                sfx.sfxUseMed();
+            }
+            state.hp = Math.min(state.maxHp, state.hp + card.value);
+            state.healedThisRoom = true;
+            state.healFlash = 0.35;
+            state.portraitMood = 'grin';
+            state.portraitMoodTimer = 1.2;
+            consumeRoomSlot(slotIndex);
+        }
+    }
+
+    function clearSelection() {
+        state.selectedSlot = -1;
+        state.pendingMonsterSlot = -1;
+        state.pendingWeaponSlot = -1;
+        state.pendingFoodSlot = -1;
+        updateTargetInspector();
+    }
+
+    function selectWeaponSlot(slotIndex) {
+        const wCard = state.room[slotIndex];
+        if (!wCard || wCard.type !== 'weapon') return;
+        state.selectedSlot = slotIndex;
+        state.pendingWeaponSlot = slotIndex;
+        state.pendingMonsterSlot = -1;
+        state.pendingFoodSlot = -1;
+        updateTargetInspector();
+    }
+
+    function selectMonsterSlot(slotIndex) {
+        const monster = state.room[slotIndex];
+        if (!monster || monster.type !== 'monster') return;
+        state.selectedSlot = slotIndex;
+        state.pendingMonsterSlot = slotIndex;
+        state.pendingWeaponSlot = -1;
+        state.pendingFoodSlot = -1;
+        updateTargetInspector();
+    }
+
+    function selectFoodSlot(slotIndex) {
+        const food = state.room[slotIndex];
+        if (!food || food.type !== 'food') return;
+        state.selectedSlot = slotIndex;
+        state.pendingFoodSlot = slotIndex;
+        state.pendingMonsterSlot = -1;
+        state.pendingWeaponSlot = -1;
+        updateTargetInspector();
+    }
+
+    function interactWithSlot(slotIndex, forceDiscard = false) {
+        if (state.gameOver || state.roomTransition.active) return;
+        const card = state.room[slotIndex];
+        if (!card) return;
+
+        if (card.type === 'weapon') {
+            if (forceDiscard) {
+                clearSelection();
+                discardWeaponFromSlot(slotIndex);
+            } else {
+                selectWeaponSlot(slotIndex);
+            }
+        } else if (card.type === 'food') {
+            selectFoodSlot(slotIndex);
+        } else if (card.type === 'monster') {
+            selectMonsterSlot(slotIndex);
+        }
+    }
+
+    function resolveMonsterCombat(slotIndex, useWeapon) {
+        const monster = state.room[slotIndex];
+        if (!monster) return;
+        saveUndoSnapshot();
+
+        let damageTaken = monster.value;
+        state.attackAnim = 0.01;
+
+        if (useWeapon && state.weapon && isWeaponValidAgainst(monster.value)) {
+            const wAnim = WEAPON_DATA[state.weapon.value]?.animation || 'melee';
+            state.attackType = wAnim;
+            state.attackWeaponVal = state.weapon.value;
+            if (wAnim === 'ranged') {
+                sfx.sfxRanged(state.weapon.value);
+            } else {
+                sfx.sfxMelee(state.weapon.value);
+            }
+            damageTaken = Math.max(0, monster.value - state.weapon.value);
+            state.weapon.lastKillValue = monster.value;
+        } else {
+            state.attackType = 'fists';
+            sfx.sfxPunch();
+        }
+
+        state.lastActionOverkillDamage = 0;
+        if (damageTaken > 0) {
+            state.lastActionOverkillDamage = Math.max(0, damageTaken - state.hp);
+            state.hp = Math.max(0, state.hp - damageTaken);
+            state.hurtFlash = 0.45;
+            state.cameraShake = 10;
+            state.portraitMood = 'ouch';
+            state.portraitMoodTimer = 1.3;
+            setTimeout(() => sfx.sfxHurt(), 60);
+        }
+
+        consumeRoomSlot(slotIndex);
+    }
+
+    function consumeRoomSlot(slotIndex) {
+        const lastCard = state.room[slotIndex];
+        state.room[slotIndex] = null;
+        state.resolvedThisRoom++;
+        state.fledLastTurn = false;
+        state.hoveredSlot = -1;
+        clearSelection();
+
+        if (state.hp <= 0) {
+            triggerGameOver(false, lastCard);
+            return;
+        }
+
+        if (lastCard && lastCard.type === 'monster') {
+            const monstersRemain = state.deck.some(c => c.type === 'monster') ||
+                state.room.some(c => c !== null && c.type === 'monster');
+            if (!monstersRemain) {
+                triggerGameOver(true, null);
+                return;
+            }
+        }
+
+        const remainingInRoom = state.room.filter(c => c !== null).length;
+        if (state.deck.length === 0 && remainingInRoom === 0) {
+            triggerGameOver(true, lastCard);
+            return;
+        }
+
+        if (state.resolvedThisRoom >= 3 && state.deck.length > 0) {
+            sfx.sfxAdvanceRoom();
+            startRoomTransition('advance');
+            return;
+        }
+
+        updateHUD();
+    }
+
+    function checkEndConditions() {
+        if (state.hp <= 0) {
+            triggerGameOver(false, null);
+            return;
+        }
+        const remainingInRoom = state.room.filter(c => c !== null).length;
+        if (state.deck.length === 0 && remainingInRoom === 0) {
+            triggerGameOver(true, null);
+        }
+    }
+
+    function triggerGameOver(isVictory, finalCard) {
+        state.gameOver = true;
+        state.victory = isVictory;
+        clearSelection();
+        updateHUD();
+
+        const modal = document.getElementById('gameover-modal');
+        const banner = document.getElementById('go-banner');
+        const sub = document.getElementById('go-subtitle');
+        const scoreEl = document.getElementById('go-score');
+        const breakdownEl = document.getElementById('go-score-breakdown');
+
+        let monsterSum = 0;
+        let heartsRemaining = 0;
+        for (const c of state.deck.concat(state.room.filter(Boolean))) {
+            if (c.type === 'monster') monsterSum += c.value;
+            if (c.type === 'food') heartsRemaining += c.value;
+        }
+        const noMonstersRemain = monsterSum === 0;
+        const isPyrrhicVictory = !isVictory && noMonstersRemain;
+        const overkill = isPyrrhicVictory ? Math.max(0, state.lastActionOverkillDamage || 0) : 0;
+
+        if (isVictory && noMonstersRemain) {
+            sfx.sfxVictory();
+            banner.textContent = "FREIGHTER PURGED!";
+            banner.className = "font-pixel text-base sm:text-lg text-amber-400 mb-2 drop-shadow-[2px_2px_0_#000]";
+            sub.textContent = `${state.heroName} exterminated every xenomorph on ${state.hardMode ? 'HARD' : 'NORMAL'} mode!`;
+
+            const score = state.hp + heartsRemaining;
+            scoreEl.textContent = `+${score}`;
+            scoreEl.className = "font-pixel text-2xl sm:text-3xl text-emerald-400 py-1";
+            breakdownEl.textContent = `Remaining Suit HP: ${state.hp} + remaining supplies: ${heartsRemaining}`;
+        } else if (isPyrrhicVictory) {
+            sfx.sfxGameOver();
+            state.portraitMood = 'dead';
+            banner.textContent = "BROOD EXTERMINATED";
+            banner.className = "font-pixel text-base sm:text-lg text-amber-400 mb-2 drop-shadow-[2px_2px_0_#000]";
+            sub.textContent = `${state.heroName} purged the final xenomorph, but fell in the breach.`;
+            scoreEl.textContent = `-${overkill}`;
+            scoreEl.className = "font-pixel text-2xl sm:text-3xl text-red-500 py-1";
+            breakdownEl.textContent = `Overkill damage: ${overkill}`;
+        } else {
+            sfx.sfxGameOver();
+            state.portraitMood = 'dead';
+            banner.textContent = "MARINE K.I.A.";
+            banner.className = "font-pixel text-lg sm:text-xl text-red-500 mb-2 drop-shadow-[2px_2px_0_#000]";
+            sub.textContent = `${state.heroName}'s vitals flatlined in the cargo bay.`;
+
+            const overkillDamage = Math.max(0, state.lastActionOverkillDamage || 0);
+            const score = -(monsterSum + overkillDamage);
+            scoreEl.textContent = `${score}`;
+            scoreEl.className = "font-pixel text-2xl sm:text-3xl text-red-500 py-1";
+            breakdownEl.textContent = `0 minus ${monsterSum} total threat of surviving xenos and ${overkillDamage} overkill damage`;
+        }
+
+        const goUndoBtn = document.getElementById('go-undo-btn');
+        if (goUndoBtn) {
+            goUndoBtn.disabled = state.history.length === 0;
+        }
+
+        const goDeckIdEl = document.getElementById('go-deck-id');
+        if (goDeckIdEl) {
+            goDeckIdEl.textContent = state.deckId || '-----------';
+        }
+
+        modal.classList.remove('hidden');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. HUD & INLINE TARGET INSPECTOR SYNCHRONIZATION
+    // ----------------------------------------------------------------------------
+    function initHealthBarSegments() {
+        const container = document.getElementById('hp-bar-segments');
+        container.innerHTML = '';
+        for (let i = 0; i < 20; i++) {
+            const seg = document.createElement('div');
+            seg.className = 'flex-1 h-full bg-emerald-500 transition-colors duration-150';
+            container.appendChild(seg);
+        }
+    }
+
+    function updateHUD() {
+        const hpNum = document.getElementById('hud-hp-num');
+        hpNum.textContent = `${state.hp}/${state.maxHp}`;
+        hpNum.className = `font-pixel text-base sm:text-xl drop-shadow-[1px_1px_0_#000] ${
+            state.hp <= 5 ? 'text-red-500 animate-pulse' : (state.hp <= 11 ? 'text-amber-400' : 'text-emerald-400')
+        }`;
+
+        const segs = document.getElementById('hp-bar-segments').children;
+        for (let i = 0; i < 20; i++) {
+            if (i < state.hp) {
+                segs[i].className = `flex-1 h-full ${
+                    state.hp <= 5 ? 'bg-red-500' : (state.hp <= 11 ? 'bg-amber-400' : 'bg-emerald-500')
+                }`;
+            } else {
+                segs[i].className = 'flex-1 h-full bg-emerald-950/60';
+            }
+        }
+
+        const foodEl = document.getElementById('hud-food-status');
+        if (state.healedThisRoom) {
+            foodEl.textContent = "BIO-MED: SATURATED (NO HEAL)";
+            foodEl.className = "font-bold text-stone-400 truncate";
+        } else {
+            foodEl.textContent = "BIO-MED: READY (CAN HEAL)";
+            foodEl.className = "font-bold text-emerald-400 truncate";
+        }
+
+        const wNameEl = document.getElementById('hud-weapon-name');
+        const wAtkEl = document.getElementById('hud-weapon-atk');
+        const wCapEl = document.getElementById('hud-weapon-cap-badge');
+
+        if (!state.weapon) {
+            wNameEl.textContent = "Power Gauntlets";
+            wNameEl.className = "text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
+            wAtkEl.textContent = "PWR 0";
+            wAtkEl.className = "text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
+            wCapEl.textContent = "MAX TARGET: NONE";
+            wCapEl.className = "text-base sm:text-xl font-bold text-stone-500 truncate leading-tight";
+        } else {
+            wNameEl.textContent = state.weapon.name;
+            wNameEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
+            wAtkEl.textContent = `PWR ${state.weapon.value}`;
+            wAtkEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
+
+            if (state.weapon.lastKillValue === null) {
+                wCapEl.textContent = "MAX TARGET: ANY";
+                wCapEl.className = "text-base sm:text-xl font-bold text-emerald-300 truncate leading-tight";
+            } else {
+                const op = state.hardMode ? '<' : '≤';
+                wCapEl.textContent = `MAX TARGET ${op} ${state.weapon.lastKillValue}`;
+                wCapEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
+            }
+        }
+
+        const modeBtn = document.getElementById('mode-toggle-btn');
+        if (state.hardMode) {
+            modeBtn.textContent = 'MODE: HARD (<)';
+            modeBtn.className = 'doom-btn doom-btn-danger px-2 py-1 text-xs sm:text-sm rounded';
+        } else {
+            modeBtn.textContent = 'MODE: NORMAL (≤)';
+            modeBtn.className = 'doom-btn px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded';
+        }
+
+        const targetNeeded = Math.min(3, state.resolvedThisRoom + state.room.filter(c => c !== null).length);
+        document.getElementById('room-progress-text').textContent = `${state.resolvedThisRoom}/${targetNeeded}`;
+        document.getElementById('hud-room-num').textContent = `${state.roomNumber}/14`;
+        document.getElementById('hud-deck-count').textContent = `${state.deck.length}/43`;
+
+        const undoBtn = document.getElementById('undo-btn');
+        if (undoBtn) {
+            undoBtn.disabled = state.history.length === 0 || state.roomTransition.active;
+        }
+
+        const copyDeckIdBtn = document.getElementById('copy-deck-id-btn');
+        if (copyDeckIdBtn && state.deckId) {
+            copyDeckIdBtn.title = `Copy Deck ID (${state.deckId}) to Clipboard`;
+        }
+
+        const fleeBtn = document.getElementById('flee-btn');
+        fleeBtn.disabled = !canFleeRoom();
+        if (state.fledLastTurn) {
+            fleeBtn.title = "Cannot retreat two bays in a row!";
+        } else if (state.resolvedThisRoom > 0) {
+            fleeBtn.title = "Cannot retreat after engaging a bay contact!";
+        } else if (state.deck.length === 0) {
+            fleeBtn.title = "Cannot retreat from the final cargo bay!";
+        } else {
+            fleeBtn.title = "Shuffle all 4 contacts back into the remaining freighter deck";
+        }
+
+        updateTargetInspector();
+    }
+
+    function updateTargetInspector() {
+        const box = document.getElementById('target-inspector');
+        const monsterActions = document.getElementById('insp-monster-actions');
+        const weaponActions = document.getElementById('insp-weapon-actions');
+        const foodActions = document.getElementById('insp-food-actions');
+        const closeBtn = document.getElementById('insp-btn-close');
+
+        const activeIdx = state.selectedSlot !== -1 ? state.selectedSlot : state.hoveredSlot;
+
+        if (activeIdx < 0 || activeIdx > 3 || !state.room[activeIdx] || state.gameOver || state.roomTransition.active) {
+            box.classList.add('hidden');
+            monsterActions.classList.add('hidden');
+            weaponActions.classList.add('hidden');
+            foodActions.classList.add('hidden');
+            closeBtn.classList.add('hidden');
+            return;
+        }
+
+        const c = state.room[activeIdx];
+        const isPinned = state.selectedSlot === activeIdx;
+        box.classList.remove('hidden');
+
+        if (isPinned) {
+            closeBtn.classList.remove('hidden');
+        } else {
+            closeBtn.classList.add('hidden');
+        }
+
+        const badge = document.getElementById('insp-card-badge');
+        const name = document.getElementById('insp-name');
+        const type = document.getElementById('insp-type');
+        const desc = document.getElementById('insp-desc');
+
+        badge.textContent = c.rankLabel;
+        name.textContent = c.name.toUpperCase();
+
+        monsterActions.classList.add('hidden');
+        weaponActions.classList.add('hidden');
+        foodActions.classList.add('hidden');
+
+        if (c.type === 'monster') {
+            type.textContent = `XENO • ${c.value} THREAT`;
+            type.className = "text-xs uppercase px-1.5 py-0.5 rounded bg-red-950 text-red-300 border border-red-700";
+
+            const isMonsterPinned = state.pendingMonsterSlot === activeIdx;
+            const canUseWeapon = Boolean(state.weapon && isWeaponValidAgainst(c.value));
+            const weaponBtn = document.getElementById('insp-btn-weapon');
+            const fistsBtn = document.getElementById('insp-btn-fists');
+            const fDmg = c.value;
+            const postFistHp = Math.max(0, state.hp - fDmg);
+            const lethalTag = postFistHp === 0 ? ' <strong class="text-red-500">(LETHAL!)</strong>' : '';
+
+            if (isMonsterPinned) {
+                monsterActions.classList.remove('hidden');
+                if (canUseWeapon) {
+                    const wDmg = Math.max(0, c.value - state.weapon.value);
+                    const op = state.hardMode ? '&lt;' : '&le;';
+                    const wIcon = WEAPON_DATA[state.weapon.value]?.animation === 'ranged' ? '🔫' : '⚔️';
+                    weaponBtn.classList.remove('hidden');
+                    weaponBtn.textContent = `${wIcon} WEAPON (-${wDmg} HP) [1]`;
+                    fistsBtn.textContent = `👊 FISTS (-${fDmg} HP) [2]`;
+                    desc.innerHTML = `Engage target: <strong class="text-amber-300">${state.weapon.name}</strong> locks cap ${op} ${c.value}, or <strong class="text-stone-100">Fists</strong> preserves lock.`;
+                } else {
+                    weaponBtn.classList.add('hidden');
+                    fistsBtn.textContent = `👊 MELEE BAREHANDED (-${fDmg} HP) [1]`;
+                    if (state.weapon) {
+                        const op = state.hardMode ? '&lt;' : '&le;';
+                        desc.innerHTML = `<span class="text-red-400 font-bold">Target lock exceeded (cap ${op} ${state.weapon.lastKillValue})</span> — Melee only! Take <strong class="text-red-400">${fDmg} DMG</strong> (${postFistHp} HP left)${lethalTag}.`;
+                    } else {
+                        desc.innerHTML = `<span class="text-red-400 font-bold">Unarmed</span> — Melee only! Take <strong class="text-red-400">${fDmg} DMG</strong> (${postFistHp} HP left)${lethalTag}.`;
+                    }
+                }
+            } else {
+                if (state.weapon) {
+                    if (canUseWeapon) {
+                        const dmg = Math.max(0, c.value - state.weapon.value);
+                        desc.innerHTML = `Click to engage! <span class="text-amber-300">${state.weapon.name}</span> takes <strong class="text-red-400">${dmg} DMG</strong> (or <strong class="text-red-400">${c.value} DMG</strong> barehanded).`;
+                    } else {
+                        const op = state.hardMode ? '&lt;' : '&le;';
+                        desc.innerHTML = `<span class="text-red-400 font-bold">Lock exceeded (cap ${op} ${state.weapon.lastKillValue}) — Melee only!</span> Click to review (<strong class="text-red-400">${c.value} DMG</strong>).`;
+                    }
+                } else {
+                    desc.innerHTML = `<span class="text-red-400 font-bold">Unarmed — Melee only!</span> Click to review (<strong class="text-red-400">${c.value} DMG</strong>).`;
+                }
+            }
+        } else if (c.type === 'weapon') {
+            type.textContent = `ARMAMENT • PWR ${c.value}`;
+            type.className = "text-xs uppercase px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600";
+            const replaceNote = state.weapon ? ` Current: ${state.weapon.name} (PWR ${state.weapon.value}).` : '';
+
+            if (state.pendingWeaponSlot === activeIdx) {
+                weaponActions.classList.remove('hidden');
+                desc.innerHTML = `Equip <strong class="text-amber-300">${c.name}</strong> or jettison from cargo bay?${replaceNote}`;
+            } else {
+                desc.innerHTML = `Click to equip <strong class="text-amber-300">${c.name}</strong> or jettison it.${replaceNote}`;
+            }
+        } else {
+            const foodInfo = FOOD_DATA[c.value];
+            const anim = foodInfo?.animation || 'use';
+            const verb = anim === 'drink' ? 'consume' : (anim === 'eat' ? 'eat' : 'apply');
+            const actionLabel = anim === 'drink' ? '🧪 CONSUME [1/E]' : (anim === 'eat' ? '🥫 EAT [1/E]' : '💉 APPLY [1/E]');
+            type.textContent = `SUPPLY • +${c.value} HP`;
+            type.className = "text-xs uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600";
+            const eatBtn = document.getElementById('insp-btn-eat');
+
+            if (state.healedThisRoom) {
+                desc.innerHTML = `<span class="text-stone-400">Bio-med saturated in this bay!</span> ${foodInfo.sub} (<strong class="text-stone-300">+0 HP</strong>).`;
+                if (state.pendingFoodSlot === activeIdx) {
+                    foodActions.classList.remove('hidden');
+                    eatBtn.textContent = '🗑️ JETTISON (+0 HP) [1/E]';
+                    eatBtn.className = 'doom-btn doom-btn-danger flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded';
+                }
+            } else {
+                const actualHeal = Math.min(state.maxHp - state.hp, c.value);
+                desc.innerHTML = `${foodInfo.sub} — Restores <strong class="text-emerald-400">+${actualHeal} HP</strong>.`;
+                if (state.pendingFoodSlot === activeIdx) {
+                    foodActions.classList.remove('hidden');
+                    eatBtn.textContent = `${actionLabel} (+${actualHeal} HP)`;
+                    eatBtn.className = 'doom-btn doom-btn-emerald flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded';
+                } else {
+                    desc.innerHTML = `Click to ${verb} (<strong class="text-emerald-400">+${actualHeal} HP</strong> • ${foodInfo.sub}).`;
+                }
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. PSEUDO-3D DERELICT FREIGHTER RENDERER & SCI-FI FIRST-PERSON VIEWMODEL
+    // ----------------------------------------------------------------------------
+    const canvas = document.getElementById('dungeon-canvas');
+    const ctx = canvas.getContext('2d');
+    const portraitCanvas = document.getElementById('portrait-canvas');
+    const pCtx = portraitCanvas.getContext('2d');
+    const splashPortraitCanvas = document.getElementById('splash-portrait-canvas');
+    const spCtx = splashPortraitCanvas.getContext('2d');
+
+    let entityHitboxes = [null, null, null, null];
+
+    // Riveted Gunmetal Bulkhead Plate Texture with Hazard Trim
+    const wallTex = createPixelCanvas(64, 64, (wCtx) => {
+        wCtx.fillStyle = '#1b2028';
+        wCtx.fillRect(0, 0, 64, 64);
+
+        // Two vertical bulkhead hull panels
+        for (let col = 0; col < 2; col++) {
+            const px = col * 32;
+            wCtx.fillStyle = col === 0 ? '#272e3a' : '#232934';
+            wCtx.fillRect(px + 2, 2, 28, 52);
+
+            // Top specular metal bevel
+            wCtx.fillStyle = '#3f495a';
+            wCtx.fillRect(px + 2, 2, 28, 2);
+            wCtx.fillRect(px + 2, 2, 2, 52);
+
+            // Recessed vent slots
+            wCtx.fillStyle = '#11151c';
+            wCtx.fillRect(px + 7, 12, 18, 3);
+            wCtx.fillRect(px + 7, 18, 18, 3);
+            wCtx.fillRect(px + 7, 24, 18, 3);
+
+            // Corner industrial rivets
+            wCtx.fillStyle = '#64748b';
+            wCtx.fillRect(px + 4, 5, 2, 2);
+            wCtx.fillRect(px + 26, 5, 2, 2);
+            wCtx.fillRect(px + 4, 49, 2, 2);
+            wCtx.fillRect(px + 26, 49, 2, 2);
+        }
+
+        // Yellow-and-black hazard stripe baseboard along bottom
+        wCtx.fillStyle = '#111317';
+        wCtx.fillRect(0, 55, 64, 9);
+        wCtx.fillStyle = '#eab308';
+        for (let hx = -8; hx < 64; hx += 12) {
+            wCtx.beginPath();
+            wCtx.moveTo(hx, 64);
+            wCtx.lineTo(hx + 6, 64);
+            wCtx.lineTo(hx + 11, 56);
+            wCtx.lineTo(hx + 5, 56);
+            wCtx.closePath();
+            wCtx.fill();
+        }
+    });
+
+    function resizeCanvas() {
+        const wrapper = document.getElementById('viewport-wrapper');
+        const rect = wrapper.getBoundingClientRect();
+        const scale = 2;
+        canvas.width = Math.max(320, Math.floor(rect.width / scale));
+        canvas.height = Math.max(180, Math.floor(rect.height / scale));
+        ctx.imageSmoothingEnabled = false;
+    }
+
+    function renderDungeon3D() {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.imageSmoothingEnabled = false;
+
+        let transZoom = 1.0;
+        let gateLift = 0.0;
+        let roomLight = 1.0;
+        let walkStrideBob = 0.0;
+        let lateralPan = 0.0;
+
+        if (state.roomTransition.active) {
+            const p = Math.min(1, state.roomTransition.timer / state.roomTransition.duration);
+            if (state.roomTransition.mode === 'advance') {
+                if (p < 0.5) {
+                    const t = p / 0.5;
+                    const easeIn = t * t;
+                    gateLift = Math.min(1, t * 2.2);
+                    transZoom = 1.0 + easeIn * 0.68;
+                    roomLight = 1.0 - easeIn * 0.92;
+                    walkStrideBob = Math.abs(Math.sin(t * Math.PI * 3)) * 5.5;
+                } else {
+                    const t = (p - 0.5) / 0.5;
+                    const easeOut = 1 - Math.pow(1 - t, 2);
+                    gateLift = 0;
+                    transZoom = 0.88 + easeOut * 0.12;
+                    roomLight = 0.08 + easeOut * 0.92;
+                    walkStrideBob = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 4.0;
+                }
+            } else {
+                const dash = Math.sin(p * Math.PI);
+                lateralPan = dash * W * 0.09;
+                transZoom = 1.0 - dash * 0.14;
+                roomLight = 1.0 - dash * 0.85;
+                walkStrideBob = Math.abs(Math.sin(p * Math.PI * 5)) * 5.0;
+            }
+        }
+
+        const shakeX = state.cameraShake > 0 ? (Math.random() - 0.5) * state.cameraShake : 0;
+        const shakeY = state.cameraShake > 0 ? (Math.random() - 0.5) * state.cameraShake : 0;
+        const bobY = walkStrideBob;
+
+        ctx.save();
+        ctx.translate(shakeX + lateralPan, shakeY);
+
+        if (transZoom !== 1.0) {
+            ctx.translate(W * 0.5, H * 0.44);
+            ctx.scale(transZoom, transZoom);
+            ctx.translate(-W * 0.5, -H * 0.44);
+        }
+
+        const horizon = Math.floor(H * 0.39 + bobY);
+
+        // 1. Dark Starship Overhead Gantry Ceiling
+        const ceilGrad = ctx.createLinearGradient(0, 0, 0, horizon);
+        ceilGrad.addColorStop(0, '#05070a');
+        ceilGrad.addColorStop(1, '#131923');
+        ctx.fillStyle = ceilGrad;
+        ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, horizon + H * 0.2);
+
+        // Overhead structural girders & blue reactor light strips
+        ctx.fillStyle = '#0b0e14';
+        ctx.fillRect(0, Math.floor(horizon * 0.25), W, 6);
+        ctx.fillRect(0, Math.floor(horizon * 0.58), W, 4);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.fillRect(Math.floor(W * 0.22), Math.floor(horizon * 0.40), Math.floor(W * 0.56), 2);
+
+        // 2. Industrial Deck Grating Floor with Perspective Depth
+        const floorGrad = ctx.createLinearGradient(0, horizon, 0, H);
+        floorGrad.addColorStop(0, '#0d1117');
+        floorGrad.addColorStop(0.35, '#19202a');
+        floorGrad.addColorStop(1, '#262f3d');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(-W * 0.2, horizon, W * 1.4, H - horizon + H * 0.2);
+
+        // Perspective Deck Catwalk Grating Lines
+        ctx.strokeStyle = 'rgba(6, 9, 14, 0.72)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 7; i++) {
+            const t = Math.pow(i / 7, 1.8);
+            const y = Math.floor(horizon + t * (H - horizon));
+            ctx.beginPath();
+            ctx.moveTo(-W * 0.2, y);
+            ctx.lineTo(W * 1.2, y);
+            ctx.stroke();
+        }
+        for (let gx = -5; gx <= 5; gx++) {
+            ctx.beginPath();
+            ctx.moveTo(W * 0.5 + gx * (W * 0.06), horizon);
+            ctx.lineTo(W * 0.5 + gx * (W * 0.28), H);
+            ctx.stroke();
+        }
+
+        // 3. 3D Derelict Cargo Bay Bulkheads
+        const backW = Math.floor(W * 0.58);
+        const backH = Math.floor(H * 0.56);
+        const backX = Math.floor((W - backW) / 2);
+        const backY = Math.floor(horizon - backH * 0.44);
+
+        const tileSize = Math.max(24, Math.floor(backW / 6));
+        for (let wx = backX; wx < backX + backW; wx += tileSize) {
+            for (let wy = backY; wy < backY + backH; wy += tileSize) {
+                const dw = Math.min(tileSize, backX + backW - wx);
+                const dh = Math.min(tileSize, backY + backH - wy);
+                ctx.drawImage(wallTex, 0, 0, 64, 64, wx, wy, dw, dh);
+            }
+        }
+        ctx.fillStyle = 'rgba(4, 10, 20, 0.34)';
+        ctx.fillRect(backX, backY, backW, backH);
+
+        // Left & Right Perspective Steel Bulkhead Walls
+        drawPerspectiveSideWall(ctx, 0, 0, backX, backY, backX, backY + backH, 0, H, true);
+        drawPerspectiveSideWall(ctx, W, 0, backX + backW, backY, backX + backW, backY + backH, W, H, false);
+
+        // Hanging Industrial Hoist Chains (inspired by the SPACE DECK artwork)
+        drawHangingChain(ctx, backX + Math.floor(backW * 0.31), backY - 6, Math.floor(backH * 0.42), state.time);
+        drawHangingChain(ctx, backX + Math.floor(backW * 0.69), backY - 6, Math.floor(backH * 0.35), state.time + 1.4);
+
+        // Heavy Pneumatic Airlock Blast Door on Back Bulkhead
+        const archW = Math.floor(backW * 0.28);
+        const archH = Math.floor(backH * 0.70);
+        const archX = Math.floor(W / 2 - archW / 2);
+        const archY = backY + backH - archH;
+
+        // Hazard frame around airlock
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(archX - 4, archY - 4, archW + 8, archH + 4);
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(archX - 3, archY - 3, archW + 6, 2);
+
+        // Dark corridor beyond the blast door
+        ctx.fillStyle = '#03060a';
+        ctx.fillRect(archX, archY, archW, archH);
+
+        // Pneumatic Blast Door Leaves (Slide open vertically/horizontally when advancing!)
+        const visibleDoorH = Math.max(0, Math.floor(archH * (1 - gateLift)));
+        if (visibleDoorH > 0) {
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(archX, archY, archW, visibleDoorH);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(archX + Math.floor(archW / 2) - 1, archY, 2, visibleDoorH);
+            if (visibleDoorH > 8) {
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(archX + 3, archY + 3, archW - 6, 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(archX + Math.floor(archW / 2) - 3, archY + Math.floor(visibleDoorH / 2), 6, 2);
+            }
+        }
+
+        // Glowing Cyan Coolant Conduits & Red Emergency Warning Beacons
+        const beaconBoost = state.roomTransition.active && state.roomTransition.swapped ? 1.35 : 1.0;
+        drawReactorConduit(ctx, backX + Math.floor(backW * 0.13), backY + Math.floor(backH * 0.16), Math.floor(backH * 0.62), state.time, beaconBoost);
+        drawReactorConduit(ctx, backX + Math.floor(backW * 0.87), backY + Math.floor(backH * 0.16), Math.floor(backH * 0.62), state.time + 1.5, beaconBoost);
+
+        // 4. Render the 4 Billboarded Freighter Contacts
+        renderRoomSprites(ctx, W, H, backY + backH, archX + archW * 0.5, archY + archH);
+
+        // 5. Render Dual-Hand First-Person Marine Viewmodel (Left Power Gauntlet + Right Sci-Fi Weapon)
+        renderFirstPersonViewmodel(ctx, W, H, walkStrideBob);
+
+        // 6. Emergency Lighting / Darkness Vignette
+        if (roomLight < 0.99) {
+            ctx.fillStyle = `rgba(3, 6, 12, ${Math.min(0.95, 1 - roomLight)})`;
+            ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
+        }
+
+        // 7. Screen Flash Overlays
+        if (state.hurtFlash > 0) {
+            ctx.fillStyle = `rgba(220, 20, 20, ${Math.min(0.45, state.hurtFlash)})`;
+            ctx.fillRect(0, 0, W, H);
+        }
+        if (state.healFlash > 0) {
+            ctx.fillStyle = `rgba(34, 197, 94, ${Math.min(0.32, state.healFlash)})`;
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.restore();
+    }
+
+    function drawPerspectiveSideWall(ctx, xOuterTop, yOuterTop, xInnerTop, yInnerTop, xInnerBot, yInnerBot, xOuterBot, yOuterBot, isLeft) {
+        const slices = 14;
+        for (let i = 0; i < slices; i++) {
+            const t0 = i / slices;
+            const t1 = (i + 1) / slices;
+
+            const x0 = xOuterTop + (xInnerTop - xOuterTop) * t0;
+            const x1 = xOuterTop + (xInnerTop - xOuterTop) * t1;
+            const yTop0 = yOuterTop + (yInnerTop - yOuterTop) * t0;
+            const yBot0 = yOuterBot + (yInnerBot - yOuterBot) * t0;
+
+            const sliceW = Math.ceil(Math.abs(x1 - x0)) + 1;
+            const sliceH = Math.ceil(yBot0 - yTop0);
+            const drawX = Math.floor(Math.min(x0, x1));
+            const drawY = Math.floor(yTop0);
+
+            const texU = Math.floor((t0 * 128) % 64);
+            ctx.drawImage(wallTex, texU, 0, 8, 64, drawX, drawY, sliceW, sliceH);
+
+            const darkness = 0.16 + t0 * 0.44;
+            ctx.fillStyle = `rgba(2, 6, 14, ${darkness})`;
+            ctx.fillRect(drawX, drawY, sliceW, sliceH);
+        }
+    }
+
+    function drawHangingChain(ctx, x, y, len, t) {
+        const sway = Math.sin(t * 1.4) * 1.5;
+        ctx.fillStyle = '#090d14';
+        for (let cy = 0; cy < len; cy += 4) {
+            const offset = Math.floor((cy / len) * sway);
+            ctx.fillRect(x + offset, y + cy, 2, 3);
+        }
+    }
+
+    function drawReactorConduit(ctx, x, y, h, t, boost = 1.0) {
+        // Vertical steel coolant pipe with glowing cyan plasma core + red emergency beacon
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x - 3, y, 6, h);
+        const pulse = 0.75 + Math.sin(t * 6) * 0.25;
+        ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(0.95, 0.65 * pulse * boost)})`;
+        ctx.fillRect(x - 1, y + 4, 2, h - 8);
+
+        // Red strobe emergency beacon above conduit
+        const strobe = 0.5 + Math.abs(Math.sin(t * 4.5)) * 0.5;
+        const glowR = 24 * boost;
+        const grad = ctx.createRadialGradient(x, y - 3, 1, x, y - 3, glowR);
+        grad.addColorStop(0, `rgba(239, 68, 68, ${Math.min(0.6, 0.42 * strobe * boost)})`);
+        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y - 3, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(x - 2, y - 5, 4, 3);
+    }
+
+    function renderRoomSprites(ctx, W, H, floorBackY, doorCenterX, doorFootY) {
+        entityHitboxes = [null, null, null, null];
+
+        const isTransitioning = state.roomTransition.active;
+        const isEscapingThroughDoor = isTransitioning && state.roomTransition.mode === 'advance' && !state.roomTransition.swapped;
+
+        if (isTransitioning && !state.roomTransition.swapped && !isEscapingThroughDoor) {
+            return;
+        }
+
+        let emergeScale = 1.0;
+        let escapeT = 0.0;
+        if (isEscapingThroughDoor) {
+            const halfDur = state.roomTransition.duration * 0.5;
+            escapeT = Math.min(1, state.roomTransition.timer / halfDur);
+        } else if (isTransitioning && state.roomTransition.swapped) {
+            const halfDur = state.roomTransition.duration * 0.5;
+            const t = Math.min(1, (state.roomTransition.timer - halfDur) / halfDur);
+            emergeScale = 0.62 + (1 - Math.pow(1 - t, 2)) * 0.38;
+        }
+
+        const slotLayout = [
+            { xNorm: 0.21, depth: 0.90 },
+            { xNorm: 0.40, depth: 1.00 },
+            { xNorm: 0.60, depth: 1.00 },
+            { xNorm: 0.79, depth: 0.90 }
+        ];
+
+        const activeFocusSlot = state.selectedSlot !== -1 ? state.selectedSlot : state.hoveredSlot;
+
+        for (let i = 0; i < 4; i++) {
+            const card = state.room[i];
+            if (!card) continue;
+
+            const layout = slotLayout[i];
+            const isHighlighted = !isTransitioning && (activeFocusSlot === i);
+            const isPinned = !isTransitioning && (state.selectedSlot === i);
+            const sprite = getEntitySprite(card);
+
+            let bossScale = 1.0;
+            if (card.type === 'monster') {
+                if (card.value === 13 || card.value === 14) bossScale = 1.24;
+                else if (card.value === 11 || card.value === 12) bossScale = 1.12;
+            }
+            const baseSize = Math.min(W * 0.21, H * 0.47);
+            let size = Math.floor(baseSize * layout.depth * emergeScale * bossScale * (isHighlighted ? 1.08 : 1.0));
+            let centerX = Math.floor(W * layout.xNorm);
+            let footY = Math.floor(floorBackY + (H - floorBackY) * (layout.depth === 1 ? 0.24 : 0.31));
+
+            let idleHop = card.type === 'monster'
+                ? Math.abs(Math.sin(state.time * 4 + i * 1.4)) * 3
+                : Math.sin(state.time * 3 + i) * 1.5;
+
+            if (isEscapingThroughDoor) {
+                const ease = escapeT * escapeT;
+                centerX = Math.floor(centerX + (doorCenterX - centerX) * ease);
+                footY = Math.floor(footY + (doorFootY - footY) * ease);
+                size = Math.max(8, Math.floor(size * (1 - ease * 0.72)));
+                idleHop = card.type === 'monster'
+                    ? Math.abs(Math.sin(escapeT * Math.PI * 5)) * 5 * (1 - ease * 0.5)
+                    : 0;
+            }
+
+            const drawX = Math.floor(centerX - size / 2);
+            const drawY = Math.floor(footY - size - idleHop);
+
+            if (!isTransitioning) {
+                entityHitboxes[i] = {
+                    x: drawX - 4,
+                    y: drawY - 18,
+                    w: size + 8,
+                    h: size + 24
+                };
+            }
+
+            ctx.save();
+            if (isEscapingThroughDoor && escapeT > 0.65) {
+                ctx.globalAlpha = Math.max(0, 1 - (escapeT - 0.65) / 0.35);
+            }
+            ctx.drawImage(sprite, drawX, drawY, size, size);
+            ctx.restore();
+
+            if (!isEscapingThroughDoor) {
+                const tagW = Math.max(46, Math.floor(size * 0.85));
+                const tagH = 14;
+                const tagX = Math.floor(centerX - tagW / 2);
+                const tagY = drawY - 15;
+
+                ctx.fillStyle = isPinned ? '#78350f' : (isHighlighted ? '#451a03' : 'rgba(10, 14, 22, 0.88)');
+                ctx.fillRect(tagX, tagY, tagW, tagH);
+                ctx.strokeStyle = isHighlighted ? '#facc15' : (
+                    card.type === 'monster' ? '#dc2626' : (card.type === 'weapon' ? '#f59e0b' : '#10b981')
+                );
+                ctx.lineWidth = 1;
+                ctx.strokeRect(tagX + 0.5, tagY + 0.5, tagW - 1, tagH - 1);
+
+                ctx.font = 'bold 9px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = card.type === 'monster' ? '#fca5a5' : (card.type === 'weapon' ? '#fde047' : '#6ee7b7');
+                const tagText = card.value >= 11 ? `${card.rankLabel} ${card.value}` : card.rankLabel;
+                ctx.fillText(tagText, centerX, tagY + tagH / 2 + 0.5);
+
+                if (isHighlighted) {
+                    drawTargetingReticle(ctx, drawX - 2, drawY - 2, size + 4, size + 4);
+                }
+            }
+        }
+    }
+
+    function drawTargetingReticle(ctx, x, y, w, h) {
+        const len = Math.max(6, Math.floor(w * 0.18));
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
+        ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+        ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h);
+        ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
+        ctx.stroke();
+    }
+
+    function drawArmoredGauntlet(ctx, isLeft) {
+        // Armored Colonial Marine power gauntlet
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-12, -34, 24, 36);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(isLeft ? -12 : 6, -34, 6, 36);
+
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(-15, -50, 30, 18);
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(-13, -52, 26, 3);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-8, -52, 2, 7);
+        ctx.fillRect(-1, -52, 2, 7);
+        ctx.fillRect(6, -52, 2, 7);
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(isLeft ? 12 : -18, -44, 6, 10);
+    }
+
+    function renderFirstPersonViewmodel(ctx, W, H, extraBob = 0) {
+        const walkBobX = Math.cos(state.time * 2.5) * 2.5;
+        const walkBobY = Math.abs(Math.sin(state.time * 2.5)) * 2.5 + extraBob * 0.5;
+        const scale = Math.max(0.75, Math.min(W, H) / 235);
+
+        let leftPunchX = 0;
+        let leftPunchY = 0;
+        let leftPunchScale = 1.0;
+
+        let rightSlashX = 0;
+        let rightSlashY = 0;
+        let rightSlashAngle = 0;
+        let muzzleFlash = 0;
+
+        if (state.attackAnim > 0) {
+            const p = Math.sin(state.attackAnim * Math.PI);
+            if (state.attackType === 'fists') {
+                leftPunchX = p * (W * 0.24);
+                leftPunchY = -p * (H * 0.20);
+                leftPunchScale = 1.0 + p * 0.24;
+            } else if (state.attackType === 'ranged') {
+                // Ranged recoil kickback + bright muzzle flash & energy bolt
+                rightSlashX = p * (W * 0.05);
+                rightSlashY = p * (H * 0.08);
+                rightSlashAngle = p * 0.18;
+                muzzleFlash = p;
+            } else {
+                // Melee slash across screen
+                rightSlashX = -p * (W * 0.22);
+                rightSlashY = -p * (H * 0.14);
+                rightSlashAngle = -p * 0.85;
+            }
+        }
+
+        // 1. LEFT HAND (Armored Marine Gauntlet on Bottom-Left)
+        const leftAnchorX = Math.floor(W * 0.10 - walkBobX + leftPunchX);
+        const leftAnchorY = Math.floor(H + 14 + walkBobY + leftPunchY);
+
+        ctx.save();
+        ctx.translate(leftAnchorX, leftAnchorY);
+        ctx.scale(scale * leftPunchScale, scale * leftPunchScale);
+        drawArmoredGauntlet(ctx, true);
+        ctx.restore();
+
+        // 2. RIGHT HAND (Equipped Sci-Fi Weapon or Right Gauntlet on Bottom-Right)
+        const rightAnchorX = Math.floor(W * 0.90 + walkBobX + rightSlashX);
+        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY);
+
+        ctx.save();
+        ctx.translate(rightAnchorX, rightAnchorY);
+        ctx.rotate(rightSlashAngle);
+        ctx.scale(scale, scale);
+
+        if (!state.weapon) {
+            drawArmoredGauntlet(ctx, false);
+        } else {
+            const wVal = state.weapon.value;
+            const info = WEAPON_DATA[wVal];
+
+            ctx.save();
+            ctx.translate(0, -10);
+            ctx.rotate(-0.16);
+
+            if (wVal === 2) {
+                // 2♦ Combat Knife
+                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-4, -56, 8, 28);
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(2, -54, 2, 24);
+                ctx.fillStyle = '#64748b'; ctx.fillRect(-10, -28, 20, 4);
+            } else if (wVal === 3) {
+                // 3♦ Shock Baton
+                ctx.fillStyle = '#1e293b'; ctx.fillRect(-4, -64, 8, 40);
+                ctx.fillStyle = '#eab308'; ctx.fillRect(-4, -36, 8, 5);
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(-2, -62, 4, 22);
+                ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-6, -58); ctx.lineTo(7, -50); ctx.lineTo(-6, -42);
+                ctx.stroke();
+            } else if (wVal === 7) {
+                // 7♦ Grav Hammer
+                ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -68, 6, 52);
+                ctx.fillStyle = '#64748b'; ctx.fillRect(-16, -72, 32, 16);
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(-17, -72, 3, 16); ctx.fillRect(14, -72, 3, 16);
+                ctx.fillStyle = '#eab308'; ctx.fillRect(-14, -74, 28, 2);
+            } else {
+                // Ranged Sci-Fi Firearms (4 Scattergun, 5 Pulse Rifle, 6 Plasma, 8 Arc, 9 Railgun, 10 Disruptor)
+                const barrelLen = wVal >= 9 ? 66 : (wVal >= 6 ? 58 : 50);
+                const bodyW = wVal === 6 || wVal === 10 ? 16 : 12;
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-Math.floor(bodyW / 2) - 2, -20 - barrelLen, bodyW + 4, barrelLen);
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(-Math.floor(bodyW / 2), -20 - barrelLen, bodyW, barrelLen - 4);
+                // Glowing energy core / rails
+                ctx.fillStyle = info.color;
+                ctx.fillRect(-3, -16 - barrelLen, 6, barrelLen - 12);
+                ctx.fillStyle = info.accent;
+                ctx.fillRect(-Math.floor(bodyW / 2) - 2, -32, bodyW + 4, 4);
+
+                // Muzzle Flash & Projectile Beam on Ranged Fire
+                if (muzzleFlash > 0.05) {
+                    ctx.fillStyle = info.bolt;
+                    ctx.beginPath();
+                    ctx.arc(0, -24 - barrelLen, 14 * muzzleFlash, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, -24 - barrelLen, 7 * muzzleFlash, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Tracer beam streak toward center screen
+                    ctx.strokeStyle = info.bolt;
+                    ctx.lineWidth = 4 * muzzleFlash;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -24 - barrelLen);
+                    ctx.lineTo(-45, -140);
+                    ctx.stroke();
+                }
+            }
+            ctx.restore();
+
+            // Marine's Right Armored Gauntlet gripping the weapon
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(-10, -18, 22, 20);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(-13, -31, 26, 15);
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(-13, -29, 26, 3);
+        }
+
+        ctx.restore();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. ANIMATED 1993 SPACE MARINE PORTRAIT (64x64 Pixel Canvas)
+    // ----------------------------------------------------------------------------
+    function renderDoomPortraitTo(targetCtx, previewMode = false) {
+        targetCtx.imageSmoothingEnabled = false;
+        targetCtx.clearRect(0, 0, 64, 64);
+
+        targetCtx.fillStyle = '#0c1017';
+        targetCtx.fillRect(0, 0, 64, 64);
+
+        const isFemale = state.appearance.gender === 1;
+        const arch = PORTRAIT_OPTIONS.archetype[state.appearance.archetype];
+        const archId = arch.id;
+        const skin = arch.skin;
+        const hair = PORTRAIT_OPTIONS.hairColor[state.appearance.hairColor];
+        const armor = PORTRAIT_OPTIONS.armorColor[state.appearance.armorColor];
+
+        if (!previewMode && (state.hp <= 0 || state.portraitMood === 'dead')) {
+            // Cracked Marine Skull / Flatline
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(18, 12, 28, 24);
+            targetCtx.fillRect(22, 36, 20, 12);
+            targetCtx.fillStyle = '#09090b';
+            targetCtx.fillRect(22, 20, 7, 7);
+            targetCtx.fillRect(35, 20, 7, 7);
+            targetCtx.fillRect(30, 28, 4, 5);
+            targetCtx.fillRect(24, 41, 2, 6);
+            targetCtx.fillRect(29, 41, 2, 6);
+            targetCtx.fillRect(34, 41, 2, 6);
+            targetCtx.fillRect(39, 41, 2, 6);
+            return;
+        }
+
+        const isHeavy = (archId === 'heavy' || archId === 'cyborg');
+
+        // 1. Powered Marine Pauldrons & Chestplate
+        targetCtx.fillStyle = armor.main;
+        if (isFemale) {
+            const shX = isHeavy ? 11 : 13;
+            const shW = isHeavy ? 42 : 38;
+            targetCtx.fillRect(shX, 46, shW, 18);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shX + 2, 46, shW - 4, 3);
+            targetCtx.fillRect(24, 51, 16, 3);
+        } else {
+            const shX = isHeavy ? 7 : 9;
+            const shW = isHeavy ? 50 : 46;
+            targetCtx.fillRect(shX, 46, shW, 18);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shX + 3, 46, shW - 6, 3);
+        }
+
+        // 2. Back Hair Layer
+        if (isFemale && (archId === 'scout' || archId === 'psyker' || archId === 'voidborn')) {
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(14, 15, 36, 30);
+        }
+
+        // 3. Neck & Head Base
+        targetCtx.fillStyle = skin.neck;
+        targetCtx.fillRect(isFemale ? 27 : 25, 42, isFemale ? 10 : 14, 8);
+
+        targetCtx.fillStyle = skin.face;
+        if (isFemale) {
+            const headX = isHeavy ? 18 : 19;
+            const headW = isHeavy ? 28 : 26;
+            targetCtx.fillRect(headX, 14, headW, 24);
+            targetCtx.fillRect(headX + 2, 38, headW - 4, 4);
+            targetCtx.fillRect(24, 42, 16, 2);
+        } else {
+            const headX = isHeavy ? 17 : 18;
+            const headW = isHeavy ? 30 : 28;
+            targetCtx.fillRect(headX, 14, headW, 30);
+            targetCtx.fillStyle = skin.shade;
+            targetCtx.fillRect(headX, 36, headW, 8);
+        }
+
+        // 4. Sci-Fi Division Headgear, Implants & Hair
+        targetCtx.fillStyle = hair.main;
+        if (archId === 'marine') {
+            // Open-face Colonial Marine Helmet + headset mic
+            targetCtx.fillRect(17, 13, 30, 4);
+            if (isFemale) {
+                targetCtx.fillRect(15, 14, 4, 20);
+                targetCtx.fillRect(45, 14, 4, 20);
+            }
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(16, 7, 32, 7);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(20, 9, 24, 2);
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(36, 22, 8, 4); // tactical targeting eyepiece
+        } else if (archId === 'scout') {
+            // Recon headset & tactical hair
+            targetCtx.fillRect(17, 9, 30, 8);
+            if (isFemale) {
+                targetCtx.fillRect(15, 14, 4, 22);
+                targetCtx.fillRect(45, 14, 4, 22);
+            }
+            targetCtx.fillStyle = '#334155';
+            targetCtx.fillRect(15, 18, 3, 10);
+            targetCtx.fillRect(46, 18, 3, 10);
+            targetCtx.fillStyle = '#22c55e';
+            targetCtx.fillRect(18, 22, 12, 4); // green recon visor
+        } else if (archId === 'tech_priest') {
+            // Crimson Mechanicus hood & bionic optic implants
+            targetCtx.fillStyle = '#7f1d1d';
+            targetCtx.fillRect(15, 8, 34, 34);
+            targetCtx.fillStyle = skin.face;
+            targetCtx.fillRect(20, 15, 24, 24);
+            targetCtx.fillStyle = '#64748b';
+            targetCtx.fillRect(34, 21, 9, 8);
+            targetCtx.fillStyle = '#ef4444';
+            targetCtx.fillRect(36, 23, 5, 4); // glowing red bionic lens
+            targetCtx.fillStyle = hair.main;
+            targetCtx.fillRect(20, 14, 14, 3);
+        } else if (archId === 'cyborg') {
+            // Half-chrome cybernetic skull plate + mohawk/buzz
+            targetCtx.fillRect(22, 8, 20, 6);
+            targetCtx.fillStyle = '#64748b';
+            targetCtx.fillRect(32, 14, 15, 26);
+            targetCtx.fillStyle = '#94a3b8';
+            targetCtx.fillRect(34, 16, 11, 22);
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(36, 23, 6, 4); // glowing blue cyber-eye
+        } else if (archId === 'psyker') {
+            // Psychic neural dampener collar & glowing brow
+            targetCtx.fillRect(17, 10, 30, 7);
+            if (isFemale) {
+                targetCtx.fillRect(15, 14, 4, 25);
+                targetCtx.fillRect(45, 14, 4, 25);
+            }
+            targetCtx.fillStyle = '#a855f7';
+            targetCtx.fillRect(30, 16, 4, 4); // third-eye psychic mark
+            targetCtx.fillStyle = '#eab308';
+            targetCtx.fillRect(16, 42, 32, 4); // neural collar
+        } else if (archId === 'heavy') {
+            // Heavy blast helmet with amber visor & rugged hair
+            targetCtx.fillRect(18, 13, 28, 4);
+            targetCtx.fillStyle = '#475569';
+            targetCtx.fillRect(15, 6, 34, 8);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(15, 12, 34, 2);
+            targetCtx.fillStyle = '#f59e0b';
+            targetCtx.fillRect(20, 22, 24, 4); // wide amber tactical visor
+        } else {
+            // Voidborn spacer with breathing respirator & swept hair
+            targetCtx.fillRect(16, 9, 32, 8);
+            targetCtx.fillRect(18, 15, 12, 3);
+            targetCtx.fillStyle = '#334155';
+            targetCtx.fillRect(23, 34, 18, 9); // respirator mask
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(26, 37, 12, 2);
+        }
+
+        // 5. Eyebrows
+        targetCtx.fillStyle = hair.dark;
+        targetCtx.fillRect(21, 21, 7, 2);
+        targetCtx.fillRect(36, 21, 7, 2);
+
+        const focusIdx = !previewMode && (state.selectedSlot !== -1 ? state.selectedSlot : state.hoveredSlot);
+        const eyeShift = (focusIdx !== false && focusIdx !== -1)
+            ? (focusIdx < 2 ? -2 : 2)
+            : state.lookDir;
+
+        // 6. Eyes
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.fillRect(22, 24, 7, 4);
+        targetCtx.fillRect(35, 24, 7, 4);
+
+        targetCtx.fillStyle = (!previewMode && state.hp <= 5) ? '#dc2626' : skin.eye;
+        targetCtx.fillRect(24 + eyeShift, 24, 3, 4);
+        targetCtx.fillRect(37 + eyeShift, 24, 3, 4);
+
+        // 7. Nose
+        targetCtx.fillStyle = skin.shade;
+        targetCtx.fillRect(isFemale ? 31 : 30, 27, isFemale ? 2 : 4, 7);
+
+        // 8. Mouth (unless wearing Voidborn respirator)
+        if (archId !== 'voidborn') {
+            if (state.portraitMood === 'grin') {
+                targetCtx.fillStyle = '#451a03';
+                targetCtx.fillRect(23, 37, 18, 5);
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.fillRect(24, 38, 16, 3);
+            } else if (!previewMode && state.portraitMood === 'ouch') {
+                targetCtx.fillStyle = '#7f1d1d';
+                targetCtx.fillRect(25, 36, 14, 6);
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.fillRect(26, 36, 12, 2);
+            } else {
+                targetCtx.fillStyle = isFemale ? '#9f3a3a' : skin.shade;
+                targetCtx.fillRect(isFemale ? 26 : 25, 38, isFemale ? 12 : 14, 2);
+                if (!previewMode && state.hp <= 10) {
+                    targetCtx.fillStyle = '#ffffff';
+                    targetCtx.fillRect(26, 37, 12, 2);
+                }
+            }
+        }
+
+        // 9. Battle Damage Blood (only in active freighter deployment)
+        if (!previewMode) {
+            if (state.hp <= 15) {
+                targetCtx.fillStyle = '#b91c1c';
+                targetCtx.fillRect(20, 32, 3, 4);
+            }
+            if (state.hp <= 10) {
+                targetCtx.fillStyle = '#dc2626';
+                targetCtx.fillRect(40, 17, 3, 9);
+                targetCtx.fillRect(29, 40, 3, 5);
+            }
+            if (state.hp <= 5) {
+                targetCtx.fillStyle = '#991b1b';
+                targetCtx.fillRect(19, 25, 4, 14);
+                targetCtx.fillRect(37, 33, 6, 10);
+            }
+        }
+    }
+
+    function renderDoomPortrait() {
+        renderDoomPortraitTo(pCtx, false);
+        const splashModal = document.getElementById('splash-modal');
+        if (splashModal && !splashModal.classList.contains('hidden')) {
+            renderDoomPortraitTo(spCtx, true);
+        }
+    }
+
+    function fitPortraitName() {
+        const label = document.getElementById('portrait-label');
+        if (!label) return;
+        let size = window.matchMedia('(min-width: 640px)').matches ? 9 : 8;
+        const minSize = 5;
+        label.style.fontSize = `${size}px`;
+        while (label.scrollWidth > label.clientWidth && size > minSize) {
+            size = Math.max(minSize, size - 0.25);
+            label.style.fontSize = `${size}px`;
+        }
+    }
+
+    function syncSplashUI() {
+        document.getElementById('opt-gender').textContent = PORTRAIT_OPTIONS.gender[state.appearance.gender].name;
+        document.getElementById('opt-archetype').textContent = PORTRAIT_OPTIONS.archetype[state.appearance.archetype].name;
+        document.getElementById('opt-hairColor').textContent = PORTRAIT_OPTIONS.hairColor[state.appearance.hairColor].name;
+        document.getElementById('opt-armorColor').textContent = PORTRAIT_OPTIONS.armorColor[state.appearance.armorColor].name;
+
+        const splashModeBtn = document.getElementById('splash-mode-btn');
+        if (state.hardMode) {
+            splashModeBtn.textContent = 'HARD (<)';
+            splashModeBtn.className = 'doom-btn doom-btn-danger py-1.5 px-2 text-xs sm:text-sm font-bold rounded';
+        } else {
+            splashModeBtn.textContent = 'NORMAL (≤)';
+            splashModeBtn.className = 'doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-emerald-300 rounded';
+        }
+
+        const splashSfxBtn = document.getElementById('splash-sfx-btn');
+        splashSfxBtn.textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+        document.getElementById('sound-toggle-btn').textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+
+        const cleanName = (document.getElementById('hero-name-input').value || '').trim().toUpperCase() || 'VANCE';
+        state.heroName = cleanName;
+        document.getElementById('portrait-label').textContent = cleanName;
+        fitPortraitName();
+        renderDoomPortrait();
+    }
+
+    function openSplashScreen() {
+        document.getElementById('gameover-modal').classList.add('hidden');
+        document.getElementById('splash-modal').classList.remove('hidden');
+        const deckIdInput = document.getElementById('deck-id-input');
+        const deckIdError = document.getElementById('deck-id-error');
+        if (deckIdInput) deckIdInput.value = '';
+        if (deckIdError) {
+            deckIdError.textContent = '';
+            deckIdError.classList.add('hidden');
+        }
+        syncSplashUI();
+        updateHUD();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. INPUT HANDLERS & MAIN LOOP
+    // ----------------------------------------------------------------------------
+    function getCanvasCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((clientY - rect.top) / rect.height) * canvas.height;
+        return { x, y };
+    }
+
+    function findSlotAt(x, y) {
+        for (let i = 0; i < 4; i++) {
+            const hb = entityHitboxes[i];
+            if (hb && state.room[i] && x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    function isModalOpen() {
+        return !document.getElementById('splash-modal').classList.contains('hidden') ||
+               !document.getElementById('rules-modal').classList.contains('hidden') ||
+               !document.getElementById('gameover-modal').classList.contains('hidden');
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+        if (state.gameOver || state.roomTransition.active || isModalOpen()) return;
+        const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+        const hit = findSlotAt(x, y);
+        if (hit !== state.hoveredSlot) {
+            state.hoveredSlot = hit;
+            canvas.style.cursor = hit !== -1 ? 'pointer' : 'crosshair';
+            if (state.selectedSlot === -1) {
+                updateTargetInspector();
+            }
+        }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+        if (state.hoveredSlot !== -1) {
+            state.hoveredSlot = -1;
+            if (state.selectedSlot === -1) {
+                updateTargetInspector();
+            }
+        }
+    });
+
+    canvas.addEventListener('click', (e) => {
+        sfx.init();
+        if (state.gameOver || state.roomTransition.active || isModalOpen()) return;
+        const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+        const hit = findSlotAt(x, y);
+        if (hit !== -1) {
+            if (state.selectedSlot === hit && !e.shiftKey) {
+                clearSelection();
+            } else {
+                interactWithSlot(hit, e.shiftKey);
+            }
+        } else {
+            state.hoveredSlot = -1;
+            clearSelection();
+        }
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+        sfx.init();
+        if (state.gameOver || state.roomTransition.active || isModalOpen()) return;
+        if (e.touches.length > 0) {
+            const touch = e.touches[0];
+            const { x, y } = getCanvasCoords(touch.clientX, touch.clientY);
+            const hit = findSlotAt(x, y);
+            if (hit !== -1) {
+                e.preventDefault();
+                state.hoveredSlot = hit;
+                interactWithSlot(hit, false);
+            } else if (state.selectedSlot !== -1) {
+                e.preventDefault();
+                state.hoveredSlot = -1;
+                clearSelection();
+            }
+        }
+    }, { passive: false });
+
+    // Splash Screen & Marine Creator Wiring
+    document.querySelectorAll('[data-part]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            sfx.init();
+            sfx.sfxEquip();
+            const part = btn.getAttribute('data-part');
+            const dir = parseInt(btn.getAttribute('data-dir'), 10);
+            const len = PORTRAIT_OPTIONS[part].length;
+            state.appearance[part] = (state.appearance[part] + dir + len) % len;
+            if (part === 'archetype') {
+                state.appearance.armorColor = PORTRAIT_OPTIONS.archetype[state.appearance.archetype].defaultArmor;
+            }
+            state.portraitMood = 'grin';
+            state.portraitMoodTimer = 0.6;
+            syncSplashUI();
+        });
+    });
+
+    document.getElementById('splash-random-btn').addEventListener('click', () => {
+        sfx.init();
+        sfx.sfxEquip();
+        for (const key of Object.keys(PORTRAIT_OPTIONS)) {
+            state.appearance[key] = Math.floor(Math.random() * PORTRAIT_OPTIONS[key].length);
+        }
+        state.portraitMood = 'grin';
+        state.portraitMoodTimer = 0.8;
+        syncSplashUI();
+    });
+
+    document.getElementById('random-name-btn').addEventListener('click', () => {
+        sfx.init();
+        sfx.sfxEquip();
+        const generated = generateAlternatingName();
+        const nameInput = document.getElementById('hero-name-input');
+        nameInput.value = generated;
+        state.heroName = generated;
+        document.getElementById('portrait-label').textContent = generated;
+        fitPortraitName();
+        state.portraitMood = 'grin';
+        state.portraitMoodTimer = 0.6;
+        renderDoomPortrait();
+    });
+
+    document.getElementById('hero-name-input').addEventListener('input', () => {
+        const nameInput = document.getElementById('hero-name-input');
+        nameInput.value = nameInput.value.slice(0, 9);
+        const val = nameInput.value.trim().toUpperCase() || 'VANCE';
+        state.heroName = val;
+        document.getElementById('portrait-label').textContent = val;
+        fitPortraitName();
+    });
+
+    document.getElementById('splash-mode-btn').addEventListener('click', () => {
+        sfx.init();
+        state.hardMode = !state.hardMode;
+        sfx.sfxEquip();
+        syncSplashUI();
+        updateHUD();
+    });
+
+    document.getElementById('splash-sfx-btn').addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        if (sfx.enabled) {
+            sfx.init();
+            sfx.sfxEquip();
+        }
+        syncSplashUI();
+    });
+
+    const rulesModal = document.getElementById('rules-modal');
+
+    document.getElementById('splash-rules-btn').addEventListener('click', () => {
+        rulesModal.classList.remove('hidden');
+    });
+
+    document.getElementById('rules-btn').addEventListener('click', () => {
+        rulesModal.classList.remove('hidden');
+    });
+
+    document.getElementById('close-rules-btn').addEventListener('click', () => {
+        rulesModal.classList.add('hidden');
+    });
+
+    document.getElementById('close-rules-footer-btn').addEventListener('click', () => {
+        rulesModal.classList.add('hidden');
+    });
+
+    document.getElementById('undo-btn').addEventListener('click', () => {
+        undoLastAction();
+    });
+
+    document.getElementById('go-undo-btn').addEventListener('click', () => {
+        undoLastAction();
+    });
+
+    document.getElementById('mode-toggle-btn').addEventListener('click', () => {
+        sfx.init();
+        state.hardMode = !state.hardMode;
+        sfx.sfxEquip();
+        syncSplashUI();
+        updateHUD();
+    });
+
+    document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        if (sfx.enabled) {
+            sfx.init();
+            sfx.sfxEquip();
+        }
+        syncSplashUI();
+    });
+
+    document.getElementById('flee-btn').addEventListener('click', () => {
+        sfx.init();
+        fleeRoom();
+    });
+
+    document.getElementById('restart-top-btn').addEventListener('click', () => {
+        sfx.init();
+        openSplashScreen();
+    });
+
+    document.getElementById('play-again-btn').addEventListener('click', () => {
+        sfx.init();
+        openSplashScreen();
+    });
+
+    document.getElementById('insp-btn-close').addEventListener('click', () => {
+        clearSelection();
+    });
+
+    document.getElementById('insp-btn-weapon').addEventListener('click', () => {
+        sfx.init();
+        if (state.pendingMonsterSlot !== -1) {
+            resolveMonsterCombat(state.pendingMonsterSlot, true);
+        }
+    });
+
+    document.getElementById('insp-btn-fists').addEventListener('click', () => {
+        sfx.init();
+        if (state.pendingMonsterSlot !== -1) {
+            resolveMonsterCombat(state.pendingMonsterSlot, false);
+        }
+    });
+
+    document.getElementById('insp-btn-equip').addEventListener('click', () => {
+        sfx.init();
+        if (state.pendingWeaponSlot !== -1) {
+            equipWeaponFromSlot(state.pendingWeaponSlot);
+        }
+    });
+
+    document.getElementById('insp-btn-discard').addEventListener('click', () => {
+        sfx.init();
+        if (state.pendingWeaponSlot !== -1) {
+            discardWeaponFromSlot(state.pendingWeaponSlot);
+        }
+    });
+
+    document.getElementById('insp-btn-eat').addEventListener('click', () => {
+        sfx.init();
+        if (state.pendingFoodSlot !== -1) {
+            eatFoodFromSlot(state.pendingFoodSlot);
+        }
+    });
+
+    document.getElementById('enter-dungeon-btn').addEventListener('click', () => {
+        sfx.init();
+        const deckIdInput = document.getElementById('deck-id-input');
+        const deckIdError = document.getElementById('deck-id-error');
+        const enteredDeckId = deckIdInput ? deckIdInput.value.trim() : '';
+
+        if (deckIdError) {
+            deckIdError.textContent = '';
+            deckIdError.classList.add('hidden');
+        }
+
+        try {
+            startNewGame(enteredDeckId);
+        } catch (err) {
+            if (deckIdError) {
+                deckIdError.textContent = err.message || 'Invalid Deck ID.';
+                deckIdError.classList.remove('hidden');
+            }
+            return;
+        }
+
+        syncSplashUI();
+        document.getElementById('splash-modal').classList.add('hidden');
+        sfx.sfxAdvanceRoom();
+    });
+
+    document.getElementById('deck-id-input').addEventListener('input', () => {
+        const deckIdError = document.getElementById('deck-id-error');
+        if (deckIdError && !deckIdError.classList.contains('hidden')) {
+            deckIdError.textContent = '';
+            deckIdError.classList.add('hidden');
+        }
+    });
+
+    document.getElementById('copy-deck-id-btn').addEventListener('click', () => {
+        if (!state.deckId) return;
+        const btn = document.getElementById('copy-deck-id-btn');
+        const flashCopied = () => {
+            sfx.sfxEquip();
+            btn.textContent = `COPIED: ${state.deckId}`;
+            setTimeout(() => {
+                btn.textContent = 'COPY DECK ID';
+            }, 1500);
+        };
+
+        const fallbackCopy = () => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = state.deckId;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '0';
+                ta.style.left = '0';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) {
+                    flashCopied();
+                } else {
+                    btn.textContent = state.deckId;
+                }
+            } catch (_) {
+                btn.textContent = state.deckId;
+            }
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+            navigator.clipboard.writeText(state.deckId).then(flashCopied).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+    });
+
+    // Main Animation Loop
+    let lastTimestamp = 0;
+    let lookTimer = 0;
+
+    function gameLoop(timestamp) {
+        const dt = Math.min(0.1, (timestamp - lastTimestamp) / 1000 || 0.016);
+        lastTimestamp = timestamp;
+        state.time += dt;
+
+        if (state.roomTransition.active) {
+            state.roomTransition.timer += dt;
+            const halfDur = state.roomTransition.duration * 0.5;
+            if (!state.roomTransition.swapped && state.roomTransition.timer >= halfDur) {
+                state.roomTransition.swapped = true;
+                performTransitionSwap();
+            }
+            if (state.roomTransition.timer >= state.roomTransition.duration) {
+                state.roomTransition.active = false;
+                state.roomTransition.timer = 0;
+                updateHUD();
+            }
+        }
+
+        if (state.attackAnim > 0) {
+            state.attackAnim += dt * 4.2;
+            if (state.attackAnim >= 1) state.attackAnim = 0;
+        }
+        if (state.hurtFlash > 0) state.hurtFlash = Math.max(0, state.hurtFlash - dt * 1.6);
+        if (state.healFlash > 0) state.healFlash = Math.max(0, state.healFlash - dt * 1.4);
+        if (state.cameraShake > 0) state.cameraShake = Math.max(0, state.cameraShake - dt * 38);
+
+        if (state.portraitMoodTimer > 0) {
+            state.portraitMoodTimer -= dt;
+            if (state.portraitMoodTimer <= 0 && !state.gameOver) {
+                state.portraitMood = 'normal';
+            }
+        }
+
+        lookTimer -= dt;
+        if (lookTimer <= 0) {
+            lookTimer = 1.2 + Math.random() * 2.0;
+            const dirs = [-2, 0, 0, 2];
+            state.lookDir = dirs[Math.floor(Math.random() * dirs.length)];
+        }
+
+        renderDungeon3D();
+        renderDoomPortrait();
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (!rulesModal.classList.contains('hidden')) {
+            if (e.key === 'Escape') rulesModal.classList.add('hidden');
+            return;
+        }
+        if (!document.getElementById('splash-modal').classList.contains('hidden')) {
+            if (e.key === 'Enter' && document.activeElement?.id !== 'hero-name-input') {
+                document.getElementById('enter-dungeon-btn').click();
+            }
+            return;
+        }
+        if (state.gameOver || state.roomTransition.active) return;
+
+        if (e.key === 'Escape') {
+            clearSelection();
+            return;
+        }
+        if ((e.key === 'u' || e.key === 'U' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) && state.history.length > 0) {
+            e.preventDefault();
+            undoLastAction();
+            return;
+        }
+        if (e.key === 'f' || e.key === 'F') {
+            fleeRoom();
+            return;
+        }
+        if (state.pendingMonsterSlot !== -1) {
+            const c = state.room[state.pendingMonsterSlot];
+            const canUseWeapon = Boolean(c && state.weapon && isWeaponValidAgainst(c.value));
+            if (e.key === '1') {
+                resolveMonsterCombat(state.pendingMonsterSlot, canUseWeapon);
+            } else if (e.key === '2' && canUseWeapon) {
+                resolveMonsterCombat(state.pendingMonsterSlot, false);
+            }
+            return;
+        }
+        if (state.pendingWeaponSlot !== -1) {
+            if (e.key === '1' || e.key === 'e' || e.key === 'E') {
+                equipWeaponFromSlot(state.pendingWeaponSlot);
+            } else if (e.key === '2' || e.key === 'x' || e.key === 'X') {
+                discardWeaponFromSlot(state.pendingWeaponSlot);
+            }
+            return;
+        }
+        if (state.pendingFoodSlot !== -1) {
+            if (e.key === '1' || e.key === 'e' || e.key === 'E') {
+                eatFoodFromSlot(state.pendingFoodSlot);
+            }
+            return;
+        }
+        if (['1', '2', '3', '4'].includes(e.key)) {
+            const idx = parseInt(e.key, 10) - 1;
+            if (state.room[idx]) interactWithSlot(idx, e.shiftKey);
+        }
+    });
+
+    window.addEventListener('resize', () => { resizeCanvas(); fitPortraitName(); });
+    window.onload = function () {
+        initHealthBarSegments();
+        resizeCanvas();
+        startNewGame();
+        openSplashScreen();
+        requestAnimationFrame(gameLoop);
+    };
+    </script>
+</body>
+</html>
