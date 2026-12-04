@@ -709,9 +709,16 @@
         return MONSTER_ROSTER[suit]?.[value] || { name: "Monster", tier: "rat" };
     }
 
-    const VOWELS = 'AEIOU';
-    const CONSONANTS = 'BCDFGHJKLMNPQRSTVWXYZ';
-    const ALPHABET_AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    // Weighted pools favour familiar fantasy-name sounds while keeping rare letters possible.
+    const VOWELS = 'AAAAEEEEIIIIIOOOOUU';
+    const CONSONANTS = 'BBCCDDFFGGHHJKLLLMMNNNPPPRRRSSSSTTTTVVWYYZQX';
+    const VOWEL_PAIRS = ['AE', 'AI', 'EA', 'EI', 'IA', 'IO', 'OA', 'OU', 'UI'];
+    const CONSONANT_PAIRS = ['ST', 'CH', 'TH', 'SH', 'GR', 'KR', 'BR', 'DR', 'SK', 'WR'];
+    const ALPHABET_AZ = VOWELS + CONSONANTS;
+
+    function pickFrom(pool) {
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
 
     // Box-Muller normal sample clamped to [3, 9] with mean = 6
     function sampleNormalNameLength() {
@@ -724,16 +731,24 @@
         return Math.max(3, Math.min(9, raw));
     }
 
-    // Generate a name of length 3-9 starting with any A-Z letter and alternating vowel/consonant
+    // Generate 3-9 character names with occasional paired sounds and weighted letters.
     function generateAlternatingName() {
         const len = sampleNormalNameLength();
-        const firstChar = ALPHABET_AZ[Math.floor(Math.random() * ALPHABET_AZ.length)];
-        let expectVowel = !VOWELS.includes(firstChar);
-        let result = firstChar;
+        let result = pickFrom(ALPHABET_AZ);
+        let expectVowel = !VOWELS.includes(result);
+        let pairCount = 0;
 
-        for (let i = 1; i < len; i++) {
-            const pool = expectVowel ? VOWELS : CONSONANTS;
-            result += pool[Math.floor(Math.random() * pool.length)];
+        while (result.length < len) {
+            const remaining = len - result.length;
+            const pairPool = expectVowel ? VOWEL_PAIRS : CONSONANT_PAIRS;
+            const usePair = remaining >= 2 && pairCount < 2 && Math.random() < 0.14;
+
+            if (usePair) {
+                result += pickFrom(pairPool);
+                pairCount++;
+            } else {
+                result += pickFrom(expectVowel ? VOWELS : CONSONANTS);
+            }
             expectVowel = !expectVowel;
         }
 
