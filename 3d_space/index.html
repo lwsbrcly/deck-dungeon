@@ -838,7 +838,7 @@
             } else if (card.type === 'food') {
                 drawSupplySprite(ctx, card.value);
             } else {
-                const scale = card.value === 4 ? 0.88 : 1;
+                const scale = (card.value === 3 || card.value === 4) ? 0.88 : 1;
                 ctx.save();
                 ctx.translate(24, 24);
                 ctx.scale(scale, scale);
