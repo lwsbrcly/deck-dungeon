@@ -4290,6 +4290,7 @@
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
         const overWeapon = isHeldWeaponAt(x, y);
         const hit = findSlotAt(x, y);
+        canvas.style.cursor = hit !== -1 || overWeapon ? 'pointer' : 'crosshair';
         if (hit !== state.hoveredSlot) {
             state.hoveredSlot = hit;
             canvas.style.cursor = hit !== -1 || overWeapon ? 'pointer' : 'crosshair';
