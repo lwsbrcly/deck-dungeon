@@ -902,6 +902,8 @@
                 ctx.fillStyle = '#dc2626'; ctx.fillRect(-1, -10, 2, 12);
             }
         } else if (val === 5) {
+            ctx.save();
+            ctx.scale(0.72, 0.72);
             // 5♦ Flanged mace: simple steel head with two broad triangular side plates.
             ctx.fillStyle = '#78350f'; ctx.fillRect(-1, -4, 3, 17);
             ctx.fillStyle = '#475569';
@@ -916,6 +918,7 @@
             ctx.fillRect(-1, -14, 2, 11);
             ctx.fillStyle = '#94a3b8';
             ctx.fillRect(-2, -17, 4, 2);
+            ctx.restore();
         } else if (val === 7) {
             // 7♦ Battle Axe: plain rectangular shaft and half-size trapezium blade.
             ctx.fillStyle = '#78350f';
