@@ -2571,9 +2571,9 @@
         const foodEl = document.getElementById('hud-food-status');
         if (state.healedThisRoom) {
             foodEl.textContent = "FULL (NO HEAL)";
-            foodEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
+            foodEl.className = "text-base sm:text-xl font-bold text-slate-400 truncate leading-tight";
         } else {
-            foodEl.textContent = "HUNGRY (CAN HEAL)";
+            foodEl.textContent = "HUNGRY";
             foodEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
         }
 
