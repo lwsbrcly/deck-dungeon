@@ -3282,11 +3282,41 @@
                 ctx.fillStyle = '#e5e7eb';
                 ctx.fillRect(-11, -55, 4, 4); ctx.fillRect(7, -50, 4, 4); ctx.fillRect(-11, -44, 4, 4);
             } else if (wVal === 5) {
-                // Mace (Original Morning Star viewmodel)
+                // Flanged mace: compact steel head with distinct raised vanes.
                 ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -46, 6, 32);
-                ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(0, -54, 10, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#f59e0b';
-                ctx.fillRect(-14, -56, 4, 4); ctx.fillRect(10, -56, 4, 4); ctx.fillRect(-2, -68, 4, 4);
+                // Dark steel core and squared top/bottom collars.
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(-7, -68, 14, 25);
+                ctx.fillRect(-9, -67, 18, 4);
+                ctx.fillRect(-9, -47, 18, 4);
+                // Six flanges, alternating light and shadow for a crisp metal profile.
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(-6, -66); ctx.lineTo(-13, -70); ctx.lineTo(-11, -62);
+                ctx.lineTo(-7, -59); ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(6, -66); ctx.lineTo(13, -70); ctx.lineTo(11, -62);
+                ctx.lineTo(7, -59); ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(-7, -59); ctx.lineTo(-14, -57); ctx.lineTo(-11, -52);
+                ctx.lineTo(-7, -51); ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(7, -59); ctx.lineTo(14, -57); ctx.lineTo(11, -52);
+                ctx.lineTo(7, -51); ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(-7, -51); ctx.lineTo(-12, -45); ctx.lineTo(-5, -44);
+                ctx.lineTo(-5, -48); ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(7, -51); ctx.lineTo(12, -45); ctx.lineTo(5, -44);
+                ctx.lineTo(5, -48); ctx.closePath(); ctx.fill();
+                // Bright central ridge and dark inset lines give the head depth.
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(-2, -64, 4, 16);
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(-6, -63, 2, 14);
+                ctx.fillRect(4, -63, 2, 14);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(-5, -69, 10, 3);
             } else if (wVal === 7) {
                 // Battle Axe (Original Hand Axe viewmodel)
                 ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -62, 6, 48);
