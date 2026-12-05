@@ -917,25 +917,25 @@
             ctx.fillStyle = '#94a3b8';
             ctx.fillRect(-2, -17, 4, 2);
         } else if (val === 7) {
-            // 7♦ Battle Axe: plain rectangular wooden shaft and straight-sided trapezium blade.
+            // 7♦ Battle Axe: plain rectangular shaft and half-size trapezium blade.
             ctx.fillStyle = '#78350f';
             ctx.fillRect(-2, -15, 4, 28);
 
             ctx.fillStyle = '#94a3b8';
             ctx.beginPath();
-            ctx.moveTo(2, -12);
-            ctx.lineTo(18, -20);
-            ctx.lineTo(18, 8);
-            ctx.lineTo(2, 0);
+            ctx.moveTo(2, -9);
+            ctx.lineTo(10, -13);
+            ctx.lineTo(10, 1);
+            ctx.lineTo(2, -3);
             ctx.closePath();
             ctx.fill();
 
             // Straight highlight along the wide cutting edge.
             ctx.strokeStyle = '#f8fafc';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(18, -20);
-            ctx.lineTo(18, 8);
+            ctx.moveTo(10, -13);
+            ctx.lineTo(10, 1);
             ctx.stroke();
         } else if (val === 8) {
             // 8♦ Warhammer
@@ -3366,26 +3366,26 @@
                 ctx.fillStyle = '#cbd5e1';
                 ctx.fillRect(-5, -69, 10, 3);
             } else if (wVal === 7) {
-                // 7♦ Battle Axe: plain thicker wooden shaft and straight-sided trapezium blade.
+                // 7♦ Battle Axe: plain thicker wooden shaft and half-size trapezium blade.
                 ctx.fillStyle = '#78350f';
                 ctx.fillRect(-4, -72, 8, 58);
 
-                // Narrow at the shaft, widening evenly to the straight cutting edge.
+                // Blade is half the previous width and height, with its narrow edge touching the haft.
                 ctx.fillStyle = '#94a3b8';
                 ctx.beginPath();
-                ctx.moveTo(-7, -62);
-                ctx.lineTo(-48, -78);
-                ctx.lineTo(-48, -30);
-                ctx.lineTo(-7, -46);
+                ctx.moveTo(-7, -58);
+                ctx.lineTo(-27.5, -66);
+                ctx.lineTo(-27.5, -42);
+                ctx.lineTo(-7, -50);
                 ctx.closePath();
                 ctx.fill();
 
-                // Simple bright line along the cutting edge.
+                // Simple bright line along the straight cutting edge.
                 ctx.strokeStyle = '#f8fafc';
-                ctx.lineWidth = 3;
+                ctx.lineWidth = 1.5;
                 ctx.beginPath();
-                ctx.moveTo(-48, -78);
-                ctx.lineTo(-48, -30);
+                ctx.moveTo(-27.5, -66);
+                ctx.lineTo(-27.5, -42);
                 ctx.stroke();
             } else if (wVal === 8) {
                 // Warhammer
