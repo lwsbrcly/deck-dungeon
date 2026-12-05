@@ -919,7 +919,7 @@
         } else if (val === 7) {
             // 7♦ Battle Axe: plain rectangular shaft and half-size trapezium blade.
             ctx.fillStyle = '#78350f';
-            ctx.fillRect(-2, -15, 4, 28);
+            ctx.fillRect(-2, -8, 4, 20);
 
             ctx.fillStyle = '#94a3b8';
             ctx.beginPath();
@@ -3368,15 +3368,15 @@
             } else if (wVal === 7) {
                 // 7♦ Battle Axe: plain thicker wooden shaft and half-size trapezium blade.
                 ctx.fillStyle = '#78350f';
-                ctx.fillRect(-4, -72, 8, 58);
+                ctx.fillRect(-4, -58, 8, 36);
 
                 // Blade is half the previous width and height, with its narrow edge touching the haft.
                 ctx.fillStyle = '#94a3b8';
                 ctx.beginPath();
-                ctx.moveTo(-7, -58);
+                ctx.moveTo(-4, -58);
                 ctx.lineTo(-27.5, -66);
                 ctx.lineTo(-27.5, -42);
-                ctx.lineTo(-7, -50);
+                ctx.lineTo(-4, -50);
                 ctx.closePath();
                 ctx.fill();
 
