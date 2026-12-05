@@ -922,12 +922,12 @@
             ctx.fillStyle = '#cbd5e1';
             ctx.beginPath();
             ctx.moveTo(1, -12);
-            ctx.lineTo(10, -15);
-            ctx.quadraticCurveTo(19, -12, 18, -5);
-            ctx.quadraticCurveTo(17, 1, 8, 1);
-            // Scoop inward toward the haft, creating a concave blade shoulder.
-            ctx.quadraticCurveTo(5, -1, 4, -5);
-            ctx.quadraticCurveTo(3, -9, 1, -9);
+            ctx.lineTo(9, -15);
+            ctx.bezierCurveTo(20, -14, 21, -4, 16, 2);
+            ctx.bezierCurveTo(13, 6, 8, 5, 5, 1);
+            // A smooth concave return creates the characteristic axe "bite".
+            ctx.bezierCurveTo(8, -2, 8, -7, 5, -10);
+            ctx.bezierCurveTo(4, -11, 2, -12, 1, -12);
             ctx.closePath();
             ctx.fill();
             ctx.strokeStyle = '#f8fafc';
@@ -3369,13 +3369,13 @@
                 ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -62, 6, 48);
                 ctx.fillStyle = '#cbd5e1';
                 ctx.beginPath();
-                ctx.moveTo(-3, -60);
-                ctx.lineTo(-17, -63);
-                ctx.quadraticCurveTo(-29, -55, -27, -43);
-                ctx.quadraticCurveTo(-25, -32, -13, -31);
-                // Deep inward sweep where the blade returns toward the haft.
-                ctx.quadraticCurveTo(-7, -35, -6, -43);
-                ctx.quadraticCurveTo(-5, -52, -3, -52);
+                ctx.moveTo(-3, -59);
+                ctx.lineTo(-15, -64);
+                ctx.bezierCurveTo(-32, -60, -33, -43, -25, -31);
+                ctx.bezierCurveTo(-22, -27, -16, -27, -11, -31);
+                // Concave inner edge sweeps back toward the haft instead of joining it straight.
+                ctx.bezierCurveTo(-16, -34, -18, -41, -16, -47);
+                ctx.bezierCurveTo(-14, -54, -8, -58, -3, -59);
                 ctx.closePath();
                 ctx.fill();
                 ctx.strokeStyle = '#f8fafc';
