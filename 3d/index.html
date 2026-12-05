@@ -237,16 +237,16 @@
                 <!-- Inline Action Strip for Weapons (Equip vs Discard) -->
                 <div id="insp-weapon-actions" class="hidden mt-2 pt-2 border-t border-stone-600 flex items-center gap-2">
                     <button type="button" id="insp-btn-equip" class="doom-btn doom-btn-gold flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded">
-                        ⚔️ EQUIP [1/E]
+                        ⚔️ EQUIP
                     </button>
                     <button type="button" id="insp-btn-discard" class="doom-btn doom-btn-danger flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded">
-                        🗑️ DISCARD [2/X]
+                        🗑️ DISCARD
                     </button>
                 </div>
                 <!-- Inline Action Strip for Food/Potions (Eat / Drink / Discard) -->
                 <div id="insp-food-actions" class="hidden mt-2 pt-2 border-t border-stone-600 flex items-center gap-2">
                     <button type="button" id="insp-btn-eat" class="doom-btn doom-btn-emerald flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded">
-                        🍖 EAT [1/E]
+                        🍖 EAT
                     </button>
                 </div>
             </div>
@@ -659,6 +659,35 @@
         8:  { name: "Warhammer",   animation: "melee", color: "#64748b", accent: "#ef4444" },
         9:  { name: "Great Axe",   animation: "melee", color: "#f1f5f9", accent: "#a855f7" },
         10: { name: "Greatsword",  animation: "melee", color: "#fef08a", accent: "#dc2626" }
+    };
+
+    const MONSTER_DESCRIPTIONS = {
+        rat: "A scurrying dungeon vermin with sharp teeth and a nasty bite.",
+        spider: "A skittering cave-dweller, all twitching legs and venomous fangs.",
+        wolf: "A lean, hungry predator with bared teeth and a low growl.",
+        goblin: "A wiry green raider, quick with a blade and quicker to ambush.",
+        orc: "A hulking brute with tusks, muscle and a brutal temper.",
+        shaman: "A hooded spellcaster whose hands crackle with dark energy.",
+        bandit: "A ruthless cut-throat in battered leathers, watching for weakness.",
+        gladiator: "A seasoned arena fighter in battered armour, weapon at the ready.",
+        dark_wizard: "A sinister mage wrapped in shadow, with magic gathering at their fingertips.",
+        minotaur: "A towering bull-headed beast with curling horns and immense strength.",
+        ogre: "A lumbering giant of a creature, thick-necked and monstrously strong.",
+        giant: "A colossal humanoid whose shadow swallows the dungeon floor.",
+        dragon: "An ancient scaled terror with vast wings, burning eyes and a furnace breath.",
+        fog: "A cold, drifting apparition that swallows the light around it.",
+        slime: "A quivering mass of ooze that creeps forward and engulfs whatever it touches.",
+        snakes: "A writhing knot of serpents, hissing and striking from every direction.",
+        skeleton: "A clattering pile of animated bones, still clutching its weapon.",
+        zombie: "A shambling corpse with rotting flesh and dead, hungry eyes.",
+        ghost: "A pale, floating spirit that flickers in and out of view.",
+        ghoul: "A gaunt grave-feeder with hooked claws and a ravenous stare.",
+        wraith: "A hooded shadow-spirit, cold and silent as the grave.",
+        necromancer: "A death-mage surrounded by whispering spirits and forbidden runes.",
+        vampire: "An elegant predator with pallid skin, crimson eyes and a cruel smile.",
+        mummy: "An ancient wrapped corpse, risen from its tomb after centuries.",
+        lich_king: "A skeletal monarch crowned in darkness, radiating unholy power.",
+        bone_dragon: "A colossal dragon skeleton, its empty eye sockets burning with eerie fire."
     };
 
     const FOOD_DATA = {
@@ -2658,6 +2687,8 @@
             type.textContent = `MONSTER • ${c.value} PWR`;
             type.className = "text-xs uppercase px-1.5 py-0.5 rounded bg-red-950 text-red-300 border border-red-700";
 
+            const monsterInfo = getMonsterInfo(c.value, c.suit);
+            const monsterDescription = MONSTER_DESCRIPTIONS[monsterInfo.tier] || "A dangerous creature lurking in the dungeon.";
             const isMonsterPinned = state.pendingMonsterSlot === activeIdx;
             const canUseWeapon = Boolean(state.weapon && isWeaponValidAgainst(c.value));
             const weaponBtn = document.getElementById('insp-btn-weapon');
@@ -2672,12 +2703,12 @@
                     const wDmg = Math.max(0, c.value - state.weapon.value);
                     const op = state.hardMode ? '&lt;' : '&le;';
                     weaponBtn.classList.remove('hidden');
-                    weaponBtn.textContent = `⚔️ WEAPON (-${wDmg} HP) [1]`;
-                    fistsBtn.textContent = `👊 FISTS (-${fDmg} HP) [2]`;
-                    desc.innerHTML = `Choose attack: <strong class="text-amber-300">${state.weapon.name}</strong> sets cap ${op} ${c.value}, or <strong class="text-stone-100">Fists</strong> saves durability.`;
+                    weaponBtn.textContent = `⚔️ WEAPON (-${wDmg} HP)`;
+                    fistsBtn.textContent = `👊 FISTS (-${fDmg} HP)`;
+                    desc.textContent = monsterDescription;
                 } else {
                     weaponBtn.classList.add('hidden');
-                    fistsBtn.textContent = `👊 FIGHT BAREHANDED (-${fDmg} HP) [1]`;
+                    fistsBtn.textContent = `👊 FIGHT BAREHANDED (-${fDmg} HP)`;
                     if (state.weapon) {
                         const op = state.hardMode ? '&lt;' : '&le;';
                         desc.innerHTML = `<span class="text-red-400 font-bold">Weapon dulled (cap ${op} ${state.weapon.lastKillValue})</span> — Fist fight only! Take <strong class="text-red-400">${fDmg} DMG</strong> (${postFistHp} HP left)${lethalTag}.`;
@@ -2705,15 +2736,16 @@
 
             if (state.pendingWeaponSlot === activeIdx) {
                 weaponActions.classList.remove('hidden');
-                desc.innerHTML = `Equip <strong class="text-amber-300">${c.name}</strong> or discard to leave behind?${replaceNote}`;
+                const weaponDescriptions = { 2: "A small, well-balanced blade for quick close-quarters strikes.", 3: "A sturdy wooden club studded with sharp metal spikes.", 4: "A nimble blade, longer than a dagger and quick to draw.", 5: "A heavy crushing mace with a solid metal head.", 6: "A dependable two-edged sword with a long reach.", 7: "A brutal axe with a broad, heavy cutting edge.", 8: "A massive hammer built to crush armour and bone.", 9: "A fearsome double-headed axe with a weighty bite.", 10: "A huge, finely forged blade made for devastating strikes." };
+                desc.innerHTML = `Equip this <strong class="text-amber-300">${c.name}</strong> — <span class="text-stone-300 italic">${weaponDescriptions[c.value]}</span>?${replaceNote}`;
             } else {
-                desc.innerHTML = `Click to equip <strong class="text-amber-300">${c.name}</strong> or discard it.${replaceNote}`;
+                desc.innerHTML = `<span class="text-stone-300 italic">${({ 2: "A small, well-balanced blade for quick close-quarters strikes.", 3: "A sturdy wooden club studded with sharp metal spikes.", 4: "A nimble blade, longer than a dagger and quick to draw.", 5: "A heavy crushing mace with a solid metal head.", 6: "A dependable two-edged sword with a long reach.", 7: "A brutal axe with a broad, heavy cutting edge.", 8: "A massive hammer built to crush armour and bone.", 9: "A fearsome double-headed axe with a weighty bite.", 10: "A huge, finely forged blade made for devastating strikes." })[c.value]}</span>${replaceNote}`;
             }
         } else {
             const foodInfo = FOOD_DATA[c.value];
             const isDrink = foodInfo?.animation === 'drink';
             const verb = isDrink ? 'drink' : 'eat';
-            const actionLabel = isDrink ? '🧪 DRINK [1/E]' : '🍖 EAT [1/E]';
+            const actionLabel = isDrink ? '🧪 DRINK' : '🍖 EAT';
             type.textContent = `${isDrink ? 'POTION' : 'FOOD'} • +${c.value} HP`;
             type.className = "text-xs uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600";
             const eatBtn = document.getElementById('insp-btn-eat');
@@ -2722,7 +2754,7 @@
                 desc.innerHTML = `<span class="text-stone-400">Already healed this room!</span> ${foodInfo.sub} (<strong class="text-stone-300">+0 HP</strong>).`;
                 if (state.pendingFoodSlot === activeIdx) {
                     foodActions.classList.remove('hidden');
-                    eatBtn.textContent = '🗑️ DISCARD (+0 HP) [1/E]';
+                    eatBtn.textContent = '🗑️ DISCARD (+0 HP)';
                     eatBtn.className = 'doom-btn doom-btn-danger flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded';
                 }
             } else {
