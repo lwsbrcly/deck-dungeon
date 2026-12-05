@@ -925,7 +925,9 @@
             ctx.lineTo(10, -15);
             ctx.quadraticCurveTo(19, -12, 18, -5);
             ctx.quadraticCurveTo(17, 1, 8, 1);
-            ctx.lineTo(1, -2);
+            // Scoop inward toward the haft, creating a concave blade shoulder.
+            ctx.quadraticCurveTo(5, -1, 4, -5);
+            ctx.quadraticCurveTo(3, -9, 1, -9);
             ctx.closePath();
             ctx.fill();
             ctx.strokeStyle = '#f8fafc';
@@ -3371,7 +3373,9 @@
                 ctx.lineTo(-17, -63);
                 ctx.quadraticCurveTo(-29, -55, -27, -43);
                 ctx.quadraticCurveTo(-25, -32, -13, -31);
-                ctx.lineTo(-3, -40);
+                // Deep inward sweep where the blade returns toward the haft.
+                ctx.quadraticCurveTo(-7, -35, -6, -43);
+                ctx.quadraticCurveTo(-5, -52, -3, -52);
                 ctx.closePath();
                 ctx.fill();
                 ctx.strokeStyle = '#f8fafc';
