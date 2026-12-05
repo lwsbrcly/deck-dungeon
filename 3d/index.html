@@ -2104,7 +2104,7 @@
             { name: 'Silver', main: '#e2e8f0', dark: '#64748b' }, { name: 'Emerald', main: '#15803d', dark: '#052e16' },
             { name: 'White', main: '#f5f5f4', dark: '#a8a29e' }, { name: 'Violet', main: '#9333ea', dark: '#581c87' }
         ],
-        faceAccessory: ['None','Moustache','Full Beard','Goatee','Stubble','War Paint','Makeup','Eye Patch'].map(name => ({ name })),
+        faceAccessory: ['None','Moustache','Full Beard','Stubble','War Paint','Makeup','Eye Patch'].map(name => ({ name })),
         clothing: ['Tunic','Leather Armour','Plate Armour','Spiked Pauldrons','Cloak','Furs','Robes','Chainmail'].map(name => ({ name })),
         clothingColor: [
             { name: 'UAC Olive', main: '#3f4e3c', trim: '#657a61' }, { name: 'Blood Red', main: '#7f1d1d', trim: '#b91c1c' },
@@ -4122,19 +4122,12 @@
             targetCtx.fillStyle = hair.dark;
             targetCtx.fillRect(28, 35, 8, 3);
         } else if (faceAccessory === 3) {
-            // Goatee: a hollow, pixel-art O framing the mouth beneath the nose.
-            targetCtx.fillStyle = hair.dark;
-            targetCtx.fillRect(29, 35, 6, 2);
-            targetCtx.fillRect(27, 37, 2, 5);
-            targetCtx.fillRect(35, 37, 2, 5);
-            targetCtx.fillRect(29, 42, 6, 2);
-        } else if (faceAccessory === 4) {
             // Stubble: tiny, irregular beard-shadow pixels along jaw and chin.
             targetCtx.fillStyle = hair.dark;
             [[22,36],[26,39],[30,37],[35,39],[40,36],[24,42],[29,43],[35,43],[39,41]].forEach(([x,y]) => {
                 targetCtx.fillRect(x, y, 2, 1);
             });
-        } else if (faceAccessory === 5) {
+        } else if (faceAccessory === 4) {
             // War paint: bold, asymmetrical red warrior markings.
             targetCtx.fillStyle = '#991b1b';
             // Two parallel war-paint stripes on each cheek: = =
@@ -4147,7 +4140,7 @@
             targetCtx.fillRect(19, 33, 7, 1);
             targetCtx.fillRect(38, 29, 7, 1);
             targetCtx.fillRect(38, 33, 7, 1);
-        } else if (faceAccessory === 6) {
+        } else if (faceAccessory === 5) {
             // Makeup: subtle coloured eyelids and a richer lip.
             targetCtx.fillStyle = '#a21caf';
             targetCtx.fillRect(21, 22, 9, 2);
@@ -4156,7 +4149,7 @@
             targetCtx.fillRect(27, 38, 10, 2);
             targetCtx.fillStyle = '#f9a8d4';
             targetCtx.fillRect(28, 38, 3, 1);
-        } else if (faceAccessory === 7) {
+        } else if (faceAccessory === 6) {
             // Eye patch with a leather strap across the brow and temple.
             targetCtx.fillStyle = '#292524';
             targetCtx.fillRect(17, 21, 31, 2);
