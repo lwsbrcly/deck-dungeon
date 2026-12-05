@@ -913,10 +913,23 @@
             ctx.fillStyle = '#94a3b8';
             ctx.fillRect(-2, -17, 4, 2);
         } else if (val === 7) {
-            // 7♦ Battle Axe (Single crescent blade)
+            // 7♦ Battle Axe: compact haft with a curved single-edged crescent blade.
             ctx.fillStyle = '#78350f'; ctx.fillRect(-1, -12, 3, 25);
-            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(1, -11, 7, 8);
-            ctx.fillStyle = '#f8fafc'; ctx.fillRect(7, -12, 2, 10);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(1, -12);
+            ctx.lineTo(10, -15);
+            ctx.quadraticCurveTo(19, -12, 18, -5);
+            ctx.quadraticCurveTo(17, 1, 8, 1);
+            ctx.lineTo(1, -2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(10, -15);
+            ctx.quadraticCurveTo(19, -12, 18, -5);
+            ctx.stroke();
         } else if (val === 8) {
             // 8♦ Warhammer
             ctx.fillStyle = '#57534e'; ctx.fillRect(-1, -12, 3, 25);
@@ -3327,10 +3340,23 @@
                 ctx.fillStyle = '#cbd5e1';
                 ctx.fillRect(-5, -69, 10, 3);
             } else if (wVal === 7) {
-                // Battle Axe (Original Hand Axe viewmodel)
+                // Battle axe with a simple curved crescent cutting edge.
                 ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -62, 6, 48);
-                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-16, -60, 14, 17);
-                ctx.fillStyle = '#f8fafc'; ctx.fillRect(-19, -62, 4, 21);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.moveTo(-3, -60);
+                ctx.lineTo(-17, -63);
+                ctx.quadraticCurveTo(-29, -55, -27, -43);
+                ctx.quadraticCurveTo(-25, -32, -13, -31);
+                ctx.lineTo(-3, -40);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-17, -63);
+                ctx.quadraticCurveTo(-29, -55, -27, -43);
+                ctx.stroke();
             } else if (wVal === 8) {
                 // Warhammer
                 ctx.fillStyle = '#57534e'; ctx.fillRect(-3, -62, 6, 48);
