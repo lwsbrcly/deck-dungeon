@@ -917,24 +917,37 @@
             ctx.fillStyle = '#94a3b8';
             ctx.fillRect(-2, -17, 4, 2);
         } else if (val === 7) {
-            // 7♦ Battle Axe: compact haft with a curved single-edged crescent blade.
-            ctx.fillStyle = '#78350f'; ctx.fillRect(-1, -12, 3, 25);
-            ctx.fillStyle = '#cbd5e1';
+            // 7♦ Battle Axe: plain wooden handle, sweeping inner edges, and curved front cutting edge.
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-1, -15, 3, 28);
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(0, -15, 1, 28);
+
+            // Blade collar & sweeping crescent head
+            ctx.fillStyle = '#94a3b8';
             ctx.beginPath();
-            ctx.moveTo(1, -12);
-            ctx.lineTo(9, -15);
-            ctx.bezierCurveTo(20, -14, 21, -4, 16, 2);
-            ctx.bezierCurveTo(13, 6, 8, 5, 5, 1);
-            // A smooth concave return creates the characteristic axe "bite".
-            ctx.bezierCurveTo(8, -2, 8, -7, 5, -10);
-            ctx.bezierCurveTo(4, -11, 2, -12, 1, -12);
+            ctx.moveTo(-2, -13);
+            ctx.lineTo(3, -13);
+            // Sweeping upper concave edge flaring to top horn
+            ctx.quadraticCurveTo(10, -13, 15, -18);
+            // Broad curved front cutting edge
+            ctx.bezierCurveTo(21, -10, 21, 0, 15, 7);
+            // Sweeping lower concave edge returning to collar
+            ctx.quadraticCurveTo(10, 1, 3, -2);
+            ctx.lineTo(-2, -2);
             ctx.closePath();
             ctx.fill();
+
+            // Socket collar shading
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(-2, -13, 5, 11);
+
+            // Bright beveled front cutting edge
             ctx.strokeStyle = '#f8fafc';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(10, -15);
-            ctx.quadraticCurveTo(19, -12, 18, -5);
+            ctx.moveTo(15, -17.5);
+            ctx.bezierCurveTo(20.5, -10, 20.5, 0, 15, 6.5);
             ctx.stroke();
         } else if (val === 8) {
             // 8♦ Warhammer
@@ -3365,24 +3378,39 @@
                 ctx.fillStyle = '#cbd5e1';
                 ctx.fillRect(-5, -69, 10, 3);
             } else if (wVal === 7) {
-                // Battle axe with a simple curved crescent cutting edge.
-                ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -62, 6, 48);
-                ctx.fillStyle = '#cbd5e1';
+                // 7♦ Battle Axe: plain wooden handle, sweeping inner edges, and curved front cutting edge.
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(-3, -72, 6, 58);
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(-1, -72, 2, 58);
+
+                // Blade collar & sweeping crescent head facing left
+                ctx.fillStyle = '#94a3b8';
                 ctx.beginPath();
-                ctx.moveTo(-3, -59);
-                ctx.lineTo(-15, -64);
-                ctx.bezierCurveTo(-32, -60, -33, -43, -25, -31);
-                ctx.bezierCurveTo(-22, -27, -16, -27, -11, -31);
-                // Concave inner edge sweeps back toward the haft instead of joining it straight.
-                ctx.bezierCurveTo(-16, -34, -18, -41, -16, -47);
-                ctx.bezierCurveTo(-14, -54, -8, -58, -3, -59);
+                ctx.moveTo(4, -67);
+                ctx.lineTo(-5, -67);
+                // Sweeping upper concave edge flaring to top horn
+                ctx.quadraticCurveTo(-18, -67, -27, -77);
+                // Broad curved front cutting edge
+                ctx.bezierCurveTo(-39, -61, -39, -41, -27, -26);
+                // Sweeping lower concave edge returning to collar
+                ctx.quadraticCurveTo(-18, -38, -5, -44);
+                ctx.lineTo(4, -44);
                 ctx.closePath();
                 ctx.fill();
+
+                // Socket collar shading
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(-5, -67, 9, 23);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(-4, -67, 2, 23);
+
+                // Bright beveled front cutting edge
                 ctx.strokeStyle = '#f8fafc';
-                ctx.lineWidth = 2;
+                ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                ctx.moveTo(-17, -63);
-                ctx.quadraticCurveTo(-29, -55, -27, -43);
+                ctx.moveTo(-27, -76);
+                ctx.bezierCurveTo(-38, -61, -38, -41, -27, -27);
                 ctx.stroke();
             } else if (wVal === 8) {
                 // Warhammer
