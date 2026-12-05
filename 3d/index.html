@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DECK DUNGEON // 1993 Dungeon Crawler</title>
+    <title>Deck Dungeon 3D</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -283,7 +283,7 @@
                     <span id="hud-weapon-atk" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">ATK 2</span>
                 </div>
                 <div id="hud-weapon-name" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight my-1">Dagger</div>
-                <div id="hud-weapon-cap-badge" class="text-base sm:text-xl font-bold text-emerald-300 truncate leading-tight">MAX TARGET: ANY</div>
+                <div id="hud-weapon-cap-badge" class="text-base sm:text-xl font-bold text-sky-400 truncate leading-tight">MAX TARGET: ANY</div>
             </div>
         </div>
     </div>
@@ -2559,16 +2559,16 @@
         } else {
             wNameEl.textContent = state.weapon.name;
             wNameEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
-            wAtkEl.textContent = `ATK ${state.weapon.value}`;
+            wAtkEl.textContent = `${state.weapon.value}`;
             wAtkEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
 
             if (state.weapon.lastKillValue === null) {
                 wCapEl.textContent = "MAX TARGET: ANY";
-                wCapEl.className = "text-base sm:text-xl font-bold text-emerald-300 truncate leading-tight";
+                wCapEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
             } else {
                 const op = state.hardMode ? '<' : '≤';
                 wCapEl.textContent = `MAX TARGET ${op} ${state.weapon.lastKillValue}`;
-                wCapEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
+                wCapEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
             }
         }
 
