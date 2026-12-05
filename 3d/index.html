@@ -3289,25 +3289,32 @@
                 ctx.fillRect(-7, -68, 14, 25);
                 ctx.fillRect(-9, -67, 18, 4);
                 ctx.fillRect(-9, -47, 18, 4);
-                // Three broad, flat triangular flanges per side, with blunt flat outer edges.
-                ctx.fillStyle = '#94a3b8';
-                for (const side of [-1, 1]) {
-                    for (const y of [-64, -56, -48]) {
-                        ctx.beginPath();
-                        ctx.moveTo(side * 6, y - 4);
-                        ctx.lineTo(side * 16, y - 4);
-                        ctx.lineTo(side * 16, y + 4);
-                        ctx.lineTo(side * 6, y + 4);
-                        ctx.closePath();
-                        ctx.fill();
-                    }
-                }
-                // Subtle bevels and a bright central ridge define the steel head.
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillRect(-2, -64, 4, 16);
+                // Long, shallow triangular flanges taper from the collars to a broad mid-head edge.
+                // The silhouette is deliberately smooth and plate-like, not spiked.
                 ctx.fillStyle = '#64748b';
-                ctx.fillRect(-6, -63, 2, 14);
-                ctx.fillRect(4, -63, 2, 14);
+                for (const side of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(side * 6, -68);
+                    ctx.lineTo(side * 17, -56);
+                    ctx.lineTo(side * 6, -43);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                // Lighter inset bevels make each flat triangular plate read as steel.
+                ctx.fillStyle = '#cbd5e1';
+                for (const side of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(side * 7, -64);
+                    ctx.lineTo(side * 13, -56);
+                    ctx.lineTo(side * 7, -47);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                // Central head and bright ridge.
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(-6, -66, 12, 21);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(-2, -64, 4, 17);
                 ctx.fillStyle = '#cbd5e1';
                 ctx.fillRect(-5, -69, 10, 3);
             } else if (wVal === 7) {
