@@ -3294,36 +3294,129 @@
 
         const isStocky = (archId === 'dwarf' || archId === 'orc' || archId === 'berserker');
 
-        // 1. Clothes / Armor Shoulders + Collar Trim
+        // 1. Clothing silhouette: each outfit gets one bold, readable shoulder shape.
+        const clothingStyle = state.appearance.clothing;
+        const shoulderLeft = isFemale ? 13 : (isNB ? 11 : 9);
+        const shoulderRight = isFemale ? 51 : (isNB ? 53 : 55);
+        const shoulderWidth = shoulderRight - shoulderLeft;
+
+        // Common torso base, kept simple so the defining shoulder details stay legible.
         targetCtx.fillStyle = armor.main;
-        if (isNB) {
-            const shX = isStocky ? 10 : 12;
-            const shW = isStocky ? 44 : 40;
-            targetCtx.fillRect(shX, 48, shW, 16);
+        targetCtx.fillRect(shoulderLeft + 4, 51, shoulderWidth - 8, 13);
+        targetCtx.fillStyle = armor.trim;
+        targetCtx.fillRect(shoulderLeft + 7, 51, shoulderWidth - 14, 2);
+
+        if (clothingStyle === 0) {
+            // Tunic: plain cloth shoulders and a simple contrasting neckline.
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(shoulderLeft, 49, shoulderWidth, 15);
             targetCtx.fillStyle = armor.trim;
-            targetCtx.fillRect(shX + 4, 48, shW - 8, 3);
-        } else if (isFemale) {
-            const shX = isStocky ? 12 : 14;
-            const shW = isStocky ? 40 : 36;
-            targetCtx.fillRect(shX, 48, shW, 16);
+            targetCtx.fillRect(shoulderLeft + 4, 49, shoulderWidth - 8, 3);
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(28, 50, 8, 7);
             targetCtx.fillStyle = armor.trim;
-            targetCtx.fillRect(shX + 3, 48, shW - 6, 3);
-            targetCtx.fillRect(24, 51, 16, 3);
-        } else {
-            const shX = isStocky ? 8 : 10;
-            const shW = isStocky ? 48 : 44;
-            targetCtx.fillRect(shX, 48, shW, 16);
+            targetCtx.fillRect(30, 50, 4, 5);
+        } else if (clothingStyle === 1) {
+            // Leather Armour: dark reinforced shoulder panels and a bold diagonal chest strap.
+            targetCtx.fillStyle = '#292018';
+            targetCtx.fillRect(shoulderLeft, 48, 15, 10);
+            targetCtx.fillRect(shoulderRight - 15, 48, 15, 10);
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(shoulderLeft + 2, 49, 11, 6);
+            targetCtx.fillRect(shoulderRight - 13, 49, 11, 6);
             targetCtx.fillStyle = armor.trim;
-            targetCtx.fillRect(shX + 4, 48, shW - 8, 3);
-        }
-        // Fur shoulder mantle for Berserker
-        if (archId === 'berserker') {
+            targetCtx.fillRect(shoulderLeft + 3, 49, 9, 2);
+            targetCtx.fillRect(shoulderRight - 12, 49, 9, 2);
             targetCtx.fillStyle = '#78350f';
-            targetCtx.fillRect(isFemale ? 12 : 8, 46, isFemale ? 11 : 13, 6);
-            targetCtx.fillRect(isFemale ? 41 : 43, 46, isFemale ? 11 : 13, 6);
+            targetCtx.fillRect(27, 52, 5, 12);
+            targetCtx.fillRect(32, 56, 5, 3);
+            targetCtx.fillStyle = '#d6a84b';
+            targetCtx.fillRect(30, 55, 4, 3);
+        } else if (clothingStyle === 2) {
+            // Plate Armour: broad steel pauldrons and a central breastplate.
+            targetCtx.fillStyle = '#475569';
+            targetCtx.fillRect(shoulderLeft, 47, 17, 12);
+            targetCtx.fillRect(shoulderRight - 17, 47, 17, 12);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(shoulderLeft + 2, 48, 13, 3);
+            targetCtx.fillRect(shoulderRight - 15, 48, 13, 3);
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(21, 51, 22, 13);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(23, 52, 18, 2);
+            targetCtx.fillRect(30, 54, 4, 7);
+        } else if (clothingStyle === 3) {
+            // Spiked Pauldrons / Berserker: oversized shoulder plates with unmistakable outward spikes.
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(shoulderLeft + 2, 49, 13, 12);
+            targetCtx.fillRect(shoulderRight - 15, 49, 13, 12);
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(shoulderLeft, 47, 17, 10);
+            targetCtx.fillRect(shoulderRight - 17, 47, 17, 10);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shoulderLeft + 2, 48, 12, 3);
+            targetCtx.fillRect(shoulderRight - 14, 48, 12, 3);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(shoulderLeft - 2, 45, 4, 5);
+            targetCtx.fillRect(shoulderLeft + 5, 43, 4, 6);
+            targetCtx.fillRect(shoulderRight - 2, 45, 4, 5);
+            targetCtx.fillRect(shoulderRight - 9, 43, 4, 6);
+            targetCtx.fillStyle = '#64748b';
+            targetCtx.fillRect(shoulderLeft + 4, 52, 7, 2);
+            targetCtx.fillRect(shoulderRight - 11, 52, 7, 2);
+        } else if (clothingStyle === 4) {
+            // Cloak: broad draped mantle with a high, framing collar.
+            targetCtx.fillStyle = armor.main;
+            targetCtx.beginPath();
+            targetCtx.moveTo(17, 44); targetCtx.lineTo(9, 50);
+            targetCtx.lineTo(12, 64); targetCtx.lineTo(52, 64);
+            targetCtx.lineTo(55, 50); targetCtx.lineTo(47, 44);
+            targetCtx.closePath(); targetCtx.fill();
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(13, 51, 5, 11);
+            targetCtx.fillRect(46, 51, 5, 11);
+            targetCtx.fillRect(25, 49, 14, 3);
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(29, 51, 6, 6);
+        } else if (clothingStyle === 5) {
+            // Furs: bulky uneven fur mantle, using large tufts rather than tiny texture.
+            targetCtx.fillStyle = '#78350f';
+            targetCtx.fillRect(shoulderLeft, 49, 18, 12);
+            targetCtx.fillRect(shoulderRight - 18, 49, 18, 12);
+            targetCtx.fillRect(shoulderLeft + 5, 46, 8, 6);
+            targetCtx.fillRect(shoulderRight - 13, 46, 8, 6);
             targetCtx.fillStyle = '#a16207';
-            targetCtx.fillRect(isFemale ? 13 : 9, 47, isFemale ? 9 : 11, 2);
-            targetCtx.fillRect(isFemale ? 42 : 44, 47, isFemale ? 9 : 11, 2);
+            targetCtx.fillRect(shoulderLeft + 2, 49, 11, 3);
+            targetCtx.fillRect(shoulderRight - 13, 49, 11, 3);
+            targetCtx.fillStyle = '#d6b58c';
+            targetCtx.fillRect(shoulderLeft + 1, 55, 5, 3);
+            targetCtx.fillRect(shoulderRight - 6, 55, 5, 3);
+        } else if (clothingStyle === 6) {
+            // Robes: wide flowing shoulders and a prominent split collar.
+            targetCtx.fillStyle = armor.main;
+            targetCtx.beginPath();
+            targetCtx.moveTo(19, 46); targetCtx.lineTo(shoulderLeft, 51);
+            targetCtx.lineTo(shoulderLeft + 3, 64); targetCtx.lineTo(shoulderRight - 3, 64);
+            targetCtx.lineTo(shoulderRight, 51); targetCtx.lineTo(45, 46);
+            targetCtx.closePath(); targetCtx.fill();
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(19, 49, 8, 4);
+            targetCtx.fillRect(37, 49, 8, 4);
+            targetCtx.fillRect(29, 52, 6, 12);
+        } else {
+            // Chainmail: dark mail shirt with large, sparse silver links for a readable texture.
+            targetCtx.fillStyle = '#334155';
+            targetCtx.fillRect(shoulderLeft, 49, shoulderWidth, 15);
+            targetCtx.fillStyle = '#cbd5e1';
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 6; col++) {
+                    targetCtx.fillRect(15 + col * 6, 52 + row * 4, 2, 2);
+                }
+            }
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(28, 50, 8, 14);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(30, 51, 4, 2);
         }
 
         // 2. Back Hair Layer (Long flowing hair, braids, or wild mane behind head)
