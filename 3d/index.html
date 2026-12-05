@@ -940,12 +940,27 @@
             ctx.fillStyle = '#475569'; ctx.fillRect(-7, -12, 15, 7);
             ctx.fillStyle = '#ef4444'; ctx.fillRect(-7, -11, 2, 5); ctx.fillRect(6, -11, 2, 5);
         } else {
-            // 9♦ Great Axe (Double-bitted broad axe)
-            ctx.fillStyle = '#78350f'; ctx.fillRect(-1, -14, 2, 28);
-            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-2, -18, 4, 6);
-            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-8, -13, 17, 8);
-            ctx.fillStyle = '#a855f7'; ctx.fillRect(-2, -11, 5, 4);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(-9, -14, 2, 10); ctx.fillRect(8, -14, 2, 10);
+            // 9♦ Great Axe: short haft with two broad, curved silver blades and gold inlay.
+            ctx.fillStyle = '#78350f'; ctx.fillRect(-1, -5, 2, 18);
+            ctx.fillStyle = '#d6a83b'; ctx.fillRect(-2, -7, 4, 3);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(-2, -7);
+            ctx.quadraticCurveTo(-9, -13, -16, -7);
+            ctx.quadraticCurveTo(-15, 2, -6, 4);
+            ctx.lineTo(-2, 0);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(2, -7);
+            ctx.quadraticCurveTo(9, -13, 16, -7);
+            ctx.quadraticCurveTo(15, 2, 6, 4);
+            ctx.lineTo(2, 0);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#d6a83b'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-3, -6); ctx.quadraticCurveTo(-10, -7, -13, -5);
+            ctx.moveTo(3, -6); ctx.quadraticCurveTo(10, -7, 13, -5);
+            ctx.stroke();
         }
         ctx.restore();
     }
@@ -3371,11 +3386,28 @@
                 ctx.fillStyle = '#475569'; ctx.fillRect(-15, -64, 30, 13);
                 ctx.fillStyle = '#ef4444'; ctx.fillRect(-15, -62, 4, 9); ctx.fillRect(11, -62, 4, 9);
             } else if (wVal === 9) {
-                // Great Axe (Original Halberd viewmodel)
-                ctx.fillStyle = '#78350f'; ctx.fillRect(-2, -72, 5, 58);
-                ctx.fillStyle = '#f1f5f9'; ctx.fillRect(-4, -82, 8, 12);
-                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-14, -70, 12, 15);
-                ctx.fillStyle = '#a855f7'; ctx.fillRect(3, -67, 5, 7);
+                // Great axe: short haft, twin sweeping silver blades and restrained gold inlay.
+                ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -48, 6, 34);
+                ctx.fillStyle = '#d6a83b'; ctx.fillRect(-4, -51, 8, 4);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.moveTo(-3, -62);
+                ctx.quadraticCurveTo(-18, -86, -36, -69);
+                ctx.quadraticCurveTo(-35, -45, -13, -36);
+                ctx.lineTo(-3, -44);
+                ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(3, -62);
+                ctx.quadraticCurveTo(18, -86, 36, -69);
+                ctx.quadraticCurveTo(35, -45, 13, -36);
+                ctx.lineTo(3, -44);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#d6a83b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-5, -60); ctx.quadraticCurveTo(-20, -72, -30, -66);
+                ctx.moveTo(5, -60); ctx.quadraticCurveTo(20, -72, 30, -66);
+                ctx.stroke();
             } else {
                 // Swords: 4 Short Sword, 6 Longsword, 10 Greatsword
                 const bladeH = wVal === 4 ? 38 : (wVal === 6 ? 50 : 62);
