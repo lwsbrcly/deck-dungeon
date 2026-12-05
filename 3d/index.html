@@ -257,16 +257,18 @@
             
             <!-- Left Section: HP & Hunger Status -->
             <div class="flex-1 min-w-0 doom-inset p-2 rounded flex flex-col justify-between">
-                <div class="flex items-baseline justify-between">
+                <div class="flex items-center justify-start">
                     <span class="font-pixel text-[10px] sm:text-xs text-stone-400">HP</span>
-                    <span id="hud-hp-num" class="font-pixel text-base sm:text-xl text-red-500 drop-shadow-[1px_1px_0_#000]">20/20</span>
+                </div>
+                <div class="flex items-center justify-start">
+                    <span id="hud-hp-num" class="font-pixel text-base sm:text-xl text-green-500 drop-shadow-[1px_1px_0_#000]">20/20</span>
                 </div>
                 <!-- Segmented Retro Health Bar -->
                 <div class="w-full h-4 sm:h-5 bg-stone-950 border border-stone-700 p-0.5 rounded-sm my-1 flex gap-[2px]" id="hp-bar-segments">
                     <!-- Populated via JS (20 segments) -->
                 </div>
-                <div class="flex items-center justify-start text-xs sm:text-sm">
-                    <span id="hud-food-status" class="font-bold text-emerald-400 truncate">HUNGRY (CAN HEAL)</span>
+                <div class="flex items-center justify-start">
+                    <span id="hud-food-status" class="text-base sm:text-xl font-bold text-sky-400 truncate leading-tight">HUNGRY (CAN HEAL)</span>
                 </div>
             </div>
 
@@ -278,11 +280,11 @@
 
             <!-- Right Section: Equipped Weapon & Degradation Rule -->
             <div class="flex-1 min-w-0 doom-inset p-2 rounded flex flex-col justify-between">
-                <div class="flex items-baseline justify-between gap-2">
+                <div class="flex items-center justify-start">
                     <span class="font-pixel text-[10px] sm:text-xs text-stone-400 shrink-0">WEAPON</span>
-                    <span id="hud-weapon-atk" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">ATK 2</span>
                 </div>
-                <div id="hud-weapon-name" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight my-1">Dagger</div>
+                <div id="hud-weapon-atk" class="font-pixel text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">ATK 2</div>
+                <div id="hud-weapon-name" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">Dagger</div>
                 <div id="hud-weapon-cap-badge" class="text-base sm:text-xl font-bold text-sky-400 truncate leading-tight">MAX TARGET: ANY</div>
             </div>
         </div>
@@ -2523,14 +2525,15 @@
     function updateHUD() {
         const hpNum = document.getElementById('hud-hp-num');
         hpNum.textContent = `${state.hp}/${state.maxHp}`;
-        hpNum.className = `font-pixel text-base sm:text-xl drop-shadow-[1px_1px_0_#000] ${
-            state.hp <= 5 ? 'text-red-500 animate-pulse' : (state.hp <= 11 ? 'text-amber-400' : 'text-red-500')
-        }`;
+        const hpColour = state.hp >= 16 ? 'green' : state.hp >= 11 ? 'yellow' : state.hp >= 6 ? 'amber' : 'red';
+        const hpTextClass = { green: 'text-green-500', yellow: 'text-yellow-400', amber: 'text-amber-500', red: 'text-red-500' }[hpColour];
+        const hpBarClass = { green: 'bg-green-500', yellow: 'bg-yellow-400', amber: 'bg-amber-500', red: 'bg-red-500' }[hpColour];
+        hpNum.className = `font-pixel text-base sm:text-xl drop-shadow-[1px_1px_0_#000] ${hpTextClass} ${state.hp <= 5 ? 'animate-pulse' : ''}`;
 
         const segs = document.getElementById('hp-bar-segments').children;
         for (let i = 0; i < 20; i++) {
             if (i < state.hp) {
-                segs[i].className = `flex-1 h-full ${state.hp <= 5 ? 'bg-red-500' : 'bg-red-600'}`;
+                segs[i].className = `flex-1 h-full ${hpBarClass}`;
             } else {
                 segs[i].className = 'flex-1 h-full bg-stone-900';
             }
@@ -2539,10 +2542,10 @@
         const foodEl = document.getElementById('hud-food-status');
         if (state.healedThisRoom) {
             foodEl.textContent = "FULL (NO HEAL)";
-            foodEl.className = "font-bold text-stone-400 truncate";
+            foodEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
         } else {
             foodEl.textContent = "HUNGRY (CAN HEAL)";
-            foodEl.className = "font-bold text-emerald-400 truncate";
+            foodEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
         }
 
         const wNameEl = document.getElementById('hud-weapon-name');
@@ -2553,14 +2556,14 @@
             wNameEl.textContent = "Bare Fists";
             wNameEl.className = "text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
             wAtkEl.textContent = "ATK 0";
-            wAtkEl.className = "text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
+            wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
             wCapEl.textContent = "MAX TARGET: NONE";
             wCapEl.className = "text-base sm:text-xl font-bold text-stone-500 truncate leading-tight";
         } else {
             wNameEl.textContent = state.weapon.name;
             wNameEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
-            wAtkEl.textContent = `ATK${state.weapon.value}`;
-            wAtkEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
+            wAtkEl.textContent = state.weapon.value === 10 ? "ATK10" : `ATK ${state.weapon.value}`;
+            wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
 
             if (state.weapon.lastKillValue === null) {
                 wCapEl.textContent = "MAX TARGET: ANY";
