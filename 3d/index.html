@@ -2071,7 +2071,7 @@
             { name: 'Gold', main: '#a16207', trim: '#eab308' }, { name: 'Arcane Purple', main: '#581c87', trim: '#9333ea' },
             { name: 'Forest Green', main: '#166534', trim: '#4ade80' }, { name: 'Ivory', main: '#d6d3d1', trim: '#f5f5f4' }
         ],
-        headwear: ['None','Full Helmet','Half Helmet','Open Helm','Horned Helm','Hood','Mage Hat','Ranger Cap','Feathered Cap','Circlet'].map(name => ({ name }))
+        headwear: ['None','Full Helmet','Half Helmet','Open Helm','Horned Helm','Hood','Mage Hat','Ranger Cap','Feathered Cap','Circlet','Barbarian Helm','Skull Cap','Bandana','Crown','Witch Hat','Turban','Pelt Hood','Hood & Mask'].map(name => ({ name }))
     };
     function saveUndoSnapshot() {
         state.history.push({
@@ -3758,6 +3758,160 @@
             targetCtx.fillStyle = '#facc15';
             targetCtx.fillRect(14, 43, 6, 2);
             targetCtx.fillRect(44, 43, 6, 2);
+        }
+
+        // 4b. Player-selected headwear. Drawn over the hairstyle so hats can be
+        // changed independently without destroying the chosen hair underneath.
+        const headwear = state.appearance.headwear;
+        const helmMain = armor.main;
+        const helmTrim = armor.trim;
+        if (headwear === 1) {
+            // Full helmet: enclosed steel shell with a narrow eye slit.
+            targetCtx.fillStyle = '#475569';
+            targetCtx.fillRect(16, 8, 32, 31);
+            targetCtx.fillRect(19, 5, 26, 5);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(20, 8, 24, 3);
+            targetCtx.fillStyle = '#1e293b';
+            targetCtx.fillRect(19, 25, 26, 5);
+            targetCtx.fillRect(23, 30, 18, 8);
+            targetCtx.fillStyle = '#94a3b8';
+            targetCtx.fillRect(30, 11, 4, 20);
+        } else if (headwear === 2) {
+            // Half helmet: crown and brow protection, face left open.
+            targetCtx.fillStyle = '#64748b';
+            targetCtx.fillRect(17, 7, 30, 10);
+            targetCtx.fillRect(15, 13, 6, 8);
+            targetCtx.fillRect(43, 13, 6, 8);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(19, 8, 26, 3);
+            targetCtx.fillRect(18, 17, 28, 3);
+        } else if (headwear === 3) {
+            // Open helm: nasal guard and broad cheek-side plates.
+            targetCtx.fillStyle = '#94a3b8';
+            targetCtx.fillRect(17, 7, 30, 9);
+            targetCtx.fillRect(16, 13, 5, 17);
+            targetCtx.fillRect(43, 13, 5, 17);
+            targetCtx.fillRect(30, 15, 4, 14);
+            targetCtx.fillStyle = '#e2e8f0';
+            targetCtx.fillRect(20, 8, 24, 2);
+        } else if (headwear === 4 || headwear === 10) {
+            // Horned / barbarian helm: strong brow, oversized horns and cheek guards.
+            targetCtx.fillStyle = headwear === 10 ? '#78350f' : '#64748b';
+            targetCtx.fillRect(17, 8, 30, 12);
+            targetCtx.fillRect(16, 17, 6, 13);
+            targetCtx.fillRect(42, 17, 6, 13);
+            targetCtx.fillStyle = '#e2e8f0';
+            targetCtx.fillRect(11, 3, 7, 5);
+            targetCtx.fillRect(46, 3, 7, 5);
+            targetCtx.fillRect(9, 1, 4, 4);
+            targetCtx.fillRect(51, 1, 4, 4);
+            targetCtx.fillStyle = headwear === 10 ? '#d6b58c' : '#cbd5e1';
+            targetCtx.fillRect(20, 9, 24, 3);
+            targetCtx.fillRect(29, 13, 6, 5);
+        } else if (headwear === 5 || headwear === 17) {
+            // Hood: dark framing around the face; masked variant adds a lower-face wrap.
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(13, 10, 7, 31);
+            targetCtx.fillRect(44, 10, 7, 31);
+            targetCtx.fillRect(17, 5, 30, 7);
+            targetCtx.fillStyle = '#57534e';
+            targetCtx.fillRect(17, 9, 30, 3);
+            if (headwear === 17) {
+                targetCtx.fillStyle = '#292524';
+                targetCtx.fillRect(20, 32, 24, 10);
+                targetCtx.fillStyle = '#78716c';
+                targetCtx.fillRect(22, 33, 20, 2);
+            }
+        } else if (headwear === 6 || headwear === 14) {
+            // Mage / witch hat: broad brim and tall pointed crown; witch hat is crooked.
+            targetCtx.fillStyle = helmMain;
+            targetCtx.fillRect(10, 12, 44, 4);
+            targetCtx.fillRect(18, 8, 28, 5);
+            if (headwear === 6) {
+                targetCtx.beginPath();
+                targetCtx.moveTo(32, 0); targetCtx.lineTo(18, 12); targetCtx.lineTo(46, 12);
+                targetCtx.closePath(); targetCtx.fill();
+            } else {
+                targetCtx.beginPath();
+                targetCtx.moveTo(45, 1); targetCtx.lineTo(17, 13); targetCtx.lineTo(48, 13);
+                targetCtx.closePath(); targetCtx.fill();
+                targetCtx.fillRect(42, 2, 8, 3);
+            }
+            targetCtx.fillStyle = helmTrim;
+            targetCtx.fillRect(18, 13, 28, 2);
+            targetCtx.fillRect(29, 9, 6, 3);
+        } else if (headwear === 7 || headwear === 11) {
+            // Ranger cap / skull cap: compact practical leather or metal crown.
+            targetCtx.fillStyle = headwear === 11 ? '#64748b' : '#78350f';
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillRect(14, 14, 36, 4);
+            targetCtx.fillStyle = headwear === 11 ? '#cbd5e1' : '#a16207';
+            targetCtx.fillRect(20, 10, 24, 2);
+            targetCtx.fillRect(25, 17, 14, 2);
+        } else if (headwear === 8) {
+            // Feathered cap: jaunty brim and a bright sweeping feather.
+            targetCtx.fillStyle = helmMain;
+            targetCtx.fillRect(15, 12, 34, 5);
+            targetCtx.fillRect(19, 8, 25, 6);
+            targetCtx.fillStyle = helmTrim;
+            targetCtx.fillRect(19, 15, 25, 2);
+            targetCtx.fillStyle = '#dc2626';
+            targetCtx.fillRect(35, 4, 5, 8);
+            targetCtx.fillRect(39, 1, 5, 7);
+            targetCtx.fillRect(44, 0, 4, 5);
+        } else if (headwear === 9) {
+            // Circlet: slim gold band and central jewel.
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(17, 13, 30, 2);
+            targetCtx.fillRect(19, 11, 3, 3);
+            targetCtx.fillRect(42, 11, 3, 3);
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(30, 10, 4, 4);
+        } else if (headwear === 12) {
+            // Bandana: tied cloth across the brow with a small trailing knot.
+            targetCtx.fillStyle = '#991b1b';
+            targetCtx.fillRect(16, 12, 32, 6);
+            targetCtx.fillRect(43, 15, 7, 7);
+            targetCtx.fillStyle = '#ef4444';
+            targetCtx.fillRect(19, 13, 25, 2);
+            targetCtx.fillStyle = '#fca5a5';
+            targetCtx.fillRect(22, 15, 5, 1);
+        } else if (headwear === 13) {
+            // Crown: gold stepped coronet with three unmistakable points.
+            targetCtx.fillStyle = '#a16207';
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(17, 12, 30, 4);
+            targetCtx.fillRect(17, 5, 5, 8);
+            targetCtx.fillRect(29, 2, 6, 11);
+            targetCtx.fillRect(42, 5, 5, 8);
+            targetCtx.fillStyle = '#dc2626';
+            targetCtx.fillRect(30, 7, 4, 4);
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(20, 10, 3, 3);
+            targetCtx.fillRect(41, 10, 3, 3);
+        } else if (headwear === 15) {
+            // Turban: layered wrapped cloth with a central jewel.
+            targetCtx.fillStyle = '#1e3a8a';
+            targetCtx.fillRect(16, 8, 32, 10);
+            targetCtx.fillRect(19, 5, 26, 5);
+            targetCtx.fillRect(13, 14, 38, 4);
+            targetCtx.fillStyle = '#60a5fa';
+            targetCtx.fillRect(19, 9, 26, 2);
+            targetCtx.fillRect(17, 14, 30, 2);
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(30, 8, 5, 5);
+        } else if (headwear === 16) {
+            // Animal-pelt hood: broad fur crown with ear tufts.
+            targetCtx.fillStyle = '#78350f';
+            targetCtx.fillRect(16, 8, 32, 10);
+            targetCtx.fillRect(13, 12, 7, 9);
+            targetCtx.fillRect(44, 12, 7, 9);
+            targetCtx.fillStyle = '#d6b58c';
+            targetCtx.fillRect(12, 7, 7, 7);
+            targetCtx.fillRect(45, 7, 7, 7);
+            targetCtx.fillRect(20, 9, 24, 3);
         }
 
         // 5. Eyebrows (Always tinted with hair color)
