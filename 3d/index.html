@@ -3289,14 +3289,14 @@
                 ctx.fillRect(-7, -68, 14, 25);
                 ctx.fillRect(-9, -67, 18, 4);
                 ctx.fillRect(-9, -47, 18, 4);
-                // Each flange is a broad plate with a short, flat outer edge — no spikes.
+                // Three broad, flat triangular flanges per side, with blunt flat outer edges.
                 ctx.fillStyle = '#94a3b8';
                 for (const side of [-1, 1]) {
                     for (const y of [-64, -56, -48]) {
                         ctx.beginPath();
                         ctx.moveTo(side * 6, y - 4);
-                        ctx.lineTo(side * 14, y - 2);
-                        ctx.lineTo(side * 14, y + 2);
+                        ctx.lineTo(side * 16, y - 4);
+                        ctx.lineTo(side * 16, y + 4);
                         ctx.lineTo(side * 6, y + 4);
                         ctx.closePath();
                         ctx.fill();
