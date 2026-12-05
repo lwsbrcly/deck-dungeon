@@ -917,36 +917,25 @@
             ctx.fillStyle = '#94a3b8';
             ctx.fillRect(-2, -17, 4, 2);
         } else if (val === 7) {
-            // 7♦ Battle Axe: symmetrical crescent blade, plain haft and riveted socket.
+            // 7♦ Battle Axe: plain rectangular wooden shaft and straight-sided trapezium blade.
             ctx.fillStyle = '#78350f';
-            ctx.fillRect(-1, -15, 3, 28);
-            ctx.fillStyle = '#92400e';
-            ctx.fillRect(0, -14, 1, 26);
+            ctx.fillRect(-2, -15, 4, 28);
 
-            // The lower half is an exact vertical mirror of the upper half.
             ctx.fillStyle = '#94a3b8';
             ctx.beginPath();
-            ctx.moveTo(-2, -8);
-            ctx.quadraticCurveTo(11, -8, 16, -23);
-            ctx.bezierCurveTo(23, -16, 23, 0, 16, 7);
-            ctx.quadraticCurveTo(11, -8, -2, -8);
+            ctx.moveTo(2, -12);
+            ctx.lineTo(18, -20);
+            ctx.lineTo(18, 8);
+            ctx.lineTo(2, 0);
             ctx.closePath();
             ctx.fill();
 
-            // Compact rectangular socket with two rivets.
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(-3, -16, 8, 16);
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(-2, -15, 1, 14);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(1, -13, 2, 2);
-            ctx.fillRect(1, -5, 2, 2);
-
+            // Straight highlight along the wide cutting edge.
             ctx.strokeStyle = '#f8fafc';
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(16, -23);
-            ctx.bezierCurveTo(23, -16, 23, 0, 16, 7);
+            ctx.moveTo(18, -20);
+            ctx.lineTo(18, 8);
             ctx.stroke();
         } else if (val === 8) {
             // 8♦ Warhammer
@@ -3377,40 +3366,26 @@
                 ctx.fillStyle = '#cbd5e1';
                 ctx.fillRect(-5, -69, 10, 3);
             } else if (wVal === 7) {
-                // 7♦ Battle Axe: symmetrical crescent blade, plain wooden haft and riveted socket.
+                // 7♦ Battle Axe: plain thicker wooden shaft and straight-sided trapezium blade.
                 ctx.fillStyle = '#78350f';
-                ctx.fillRect(-3, -72, 6, 58);
-                ctx.fillStyle = '#92400e';
-                ctx.fillRect(-1, -70, 2, 54);
+                ctx.fillRect(-4, -72, 8, 58);
 
-                // Both halves share the same mirrored curve around y = -68.
+                // Narrow at the shaft, widening evenly to the straight cutting edge.
                 ctx.fillStyle = '#94a3b8';
                 ctx.beginPath();
-                ctx.moveTo(-8, -68);
-                ctx.quadraticCurveTo(-31, -68, -48, -88);
-                ctx.bezierCurveTo(-68, -68, -68, -68, -48, -48);
-                ctx.quadraticCurveTo(-31, -68, -8, -68);
+                ctx.moveTo(-7, -62);
+                ctx.lineTo(-48, -78);
+                ctx.lineTo(-48, -30);
+                ctx.lineTo(-7, -46);
                 ctx.closePath();
                 ctx.fill();
 
-                // Reinforced rectangular socket with two visible rivets.
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(-8, -80, 17, 24);
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillRect(-6, -78, 3, 20);
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath(); ctx.arc(3, -73, 2.7, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(3, -61, 2.7, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#64748b';
-                ctx.beginPath(); ctx.arc(3, -73, 1.1, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(3, -61, 1.1, 0, Math.PI * 2); ctx.fill();
-
-                // Bright bevel follows the symmetrical outer cutting edge.
+                // Simple bright line along the cutting edge.
                 ctx.strokeStyle = '#f8fafc';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.moveTo(-48, -88);
-                ctx.bezierCurveTo(-68, -68, -68, -68, -48, -48);
+                ctx.moveTo(-48, -78);
+                ctx.lineTo(-48, -30);
                 ctx.stroke();
             } else if (wVal === 8) {
                 // Warhammer
