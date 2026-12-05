@@ -946,27 +946,38 @@
             ctx.fillStyle = '#475569'; ctx.fillRect(-7, -12, 15, 7);
             ctx.fillStyle = '#ef4444'; ctx.fillRect(-7, -11, 2, 5); ctx.fillRect(6, -11, 2, 5);
         } else {
-            // 9♦ Great Axe: short haft with two broad, curved silver blades and gold inlay.
-            ctx.fillStyle = '#78350f'; ctx.fillRect(-1, -5, 2, 18);
-            ctx.fillStyle = '#d6a83b'; ctx.fillRect(-2, -7, 4, 3);
-            ctx.fillStyle = '#cbd5e1';
+            // 9♦ Great Axe: mirrored gold trapezium blades with silver outer borders and metallic haft.
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(-2, -15, 4, 28);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(-1, -14, 1, 26);
+
+            // Silver outer blade silhouettes, mirrored across the handle.
+            ctx.fillStyle = '#94a3b8';
             ctx.beginPath();
-            ctx.moveTo(-2, -7);
-            ctx.quadraticCurveTo(-9, -13, -16, -7);
-            ctx.quadraticCurveTo(-15, 2, -6, 4);
-            ctx.lineTo(-2, 0);
+            ctx.moveTo(-2, -12); ctx.lineTo(-15, -17);
+            ctx.lineTo(-15, 5); ctx.lineTo(-2, 0);
             ctx.closePath(); ctx.fill();
             ctx.beginPath();
-            ctx.moveTo(2, -7);
-            ctx.quadraticCurveTo(9, -13, 16, -7);
-            ctx.quadraticCurveTo(15, 2, 6, 4);
-            ctx.lineTo(2, 0);
+            ctx.moveTo(2, -12); ctx.lineTo(15, -17);
+            ctx.lineTo(15, 5); ctx.lineTo(2, 0);
             ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = '#d6a83b'; ctx.lineWidth = 1;
+
+            // Gold inner trapeziums leave a consistent silver border.
+            ctx.fillStyle = '#d6a83b';
             ctx.beginPath();
-            ctx.moveTo(-3, -6); ctx.quadraticCurveTo(-10, -7, -13, -5);
-            ctx.moveTo(3, -6); ctx.quadraticCurveTo(10, -7, 13, -5);
-            ctx.stroke();
+            ctx.moveTo(-2, -11); ctx.lineTo(-12, -15);
+            ctx.lineTo(-12, 3); ctx.lineTo(-2, -1);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(2, -11); ctx.lineTo(12, -15);
+            ctx.lineTo(12, 3); ctx.lineTo(2, -1);
+            ctx.closePath(); ctx.fill();
+
+            // Metallic highlight on the handle.
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, -15, 1, 28);
+
         }
         ctx.restore();
     }
@@ -3396,29 +3407,34 @@
                 ctx.fillStyle = '#475569'; ctx.fillRect(-15, -64, 30, 13);
                 ctx.fillStyle = '#ef4444'; ctx.fillRect(-15, -62, 4, 9); ctx.fillRect(11, -62, 4, 9);
             } else if (wVal === 9) {
-                // Great axe: short haft, twin sweeping silver blades and restrained gold inlay.
-                ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -48, 6, 34);
-                ctx.fillStyle = '#d6a83b'; ctx.fillRect(-4, -51, 8, 4);
-                ctx.fillStyle = '#cbd5e1';
+                // Great Axe: silver metallic haft with matching mirrored gold blades and silver borders.
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(-4, -48, 8, 34);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(-2, -47, 2, 32);
+
+                // Larger silver outer trapeziums on both sides.
+                ctx.fillStyle = '#94a3b8';
                 ctx.beginPath();
-                ctx.moveTo(-3, -62);
-                ctx.quadraticCurveTo(-18, -86, -36, -69);
-                ctx.quadraticCurveTo(-35, -45, -13, -36);
-                ctx.lineTo(-3, -44);
+                ctx.moveTo(-4, -60); ctx.lineTo(-34, -72);
+                ctx.lineTo(-34, -36); ctx.lineTo(-4, -48);
                 ctx.closePath(); ctx.fill();
                 ctx.beginPath();
-                ctx.moveTo(3, -62);
-                ctx.quadraticCurveTo(18, -86, 36, -69);
-                ctx.quadraticCurveTo(35, -45, 13, -36);
-                ctx.lineTo(3, -44);
+                ctx.moveTo(4, -60); ctx.lineTo(34, -72);
+                ctx.lineTo(34, -36); ctx.lineTo(4, -48);
                 ctx.closePath(); ctx.fill();
-                ctx.strokeStyle = '#d6a83b';
-                ctx.lineWidth = 2;
+
+                // Gold inner trapeziums, inset evenly to leave a silver border.
+                ctx.fillStyle = '#d6a83b';
                 ctx.beginPath();
-                ctx.moveTo(-5, -60); ctx.quadraticCurveTo(-20, -72, -30, -66);
-                ctx.moveTo(5, -60); ctx.quadraticCurveTo(20, -72, 30, -66);
-                ctx.stroke();
-            } else {
+                ctx.moveTo(-4, -59); ctx.lineTo(-29, -69);
+                ctx.lineTo(-29, -39); ctx.lineTo(-4, -49);
+                ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(4, -59); ctx.lineTo(29, -69);
+                ctx.lineTo(29, -39); ctx.lineTo(4, -49);
+                ctx.closePath(); ctx.fill();
+} else {
                 // Swords: 4 Short Sword, 6 Longsword, 10 Greatsword
                 const bladeH = wVal === 4 ? 38 : (wVal === 6 ? 50 : 62);
                 const bladeW = wVal === 10 ? 11 : (wVal === 6 ? 8 : 6);
