@@ -881,11 +881,15 @@
             ctx.fillStyle = '#9ca3af'; ctx.fillRect(-2, -9, 4, 12);
             ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-1, -11, 2, 13);
         } else if (val === 3) {
-            // 3♦ Club (Spiked wooden cudgel)
+            // 3♦ Club: nine small metal studs in three neat rows down the head.
             ctx.fillStyle = '#78350f'; ctx.fillRect(-2, -2, 4, 14);
-            ctx.fillStyle = '#92400e'; ctx.fillRect(-4, -12, 8, 11);
+            ctx.fillStyle = '#92400e'; ctx.fillRect(-5, -13, 10, 12);
             ctx.fillStyle = '#e5e7eb';
-            ctx.fillRect(-6, -10, 2, 2); ctx.fillRect(4, -8, 2, 2); ctx.fillRect(-6, -5, 2, 2);
+            for (const y of [-11, -7, -3]) {
+                ctx.fillRect(-6, y, 2, 2);  // left edge
+                ctx.fillRect(4, y, 2, 2);   // right edge
+                ctx.fillRect(-1, y, 2, 2);  // middle
+            }
         } else if (val === 4 || val === 6 || val === 10) {
             // 4♦ Short Sword, 6♦ Longsword, 10♦ Greatsword
             const len = val === 4 ? 14 : (val === 6 ? 19 : 23);
@@ -3298,11 +3302,15 @@
                 ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-2, -60, 4, 32);
                 ctx.fillStyle = '#d97706'; ctx.fillRect(-10, -28, 20, 4);
             } else if (wVal === 3) {
-                // Club (Original Spiked Club viewmodel)
+                // Club: nine metal studs, three along each edge and three down the centre.
                 ctx.fillStyle = '#78350f'; ctx.fillRect(-4, -36, 8, 18);
-                ctx.fillStyle = '#92400e'; ctx.fillRect(-7, -60, 14, 26);
+                ctx.fillStyle = '#92400e'; ctx.fillRect(-8, -61, 16, 27);
                 ctx.fillStyle = '#e5e7eb';
-                ctx.fillRect(-11, -55, 4, 4); ctx.fillRect(7, -50, 4, 4); ctx.fillRect(-11, -44, 4, 4);
+                for (const y of [-57, -49, -41]) {
+                    ctx.beginPath(); ctx.arc(-7, y, 2, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(7, y, 2, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(0, y, 2, 0, Math.PI * 2); ctx.fill();
+                }
             } else if (wVal === 5) {
                 // Flanged mace: three broad, flat triangular fins on each side of the head.
                 ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -46, 6, 32);
