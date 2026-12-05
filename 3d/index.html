@@ -3152,25 +3152,33 @@
         ctx.stroke();
     }
 
-    function drawGlovedFist(ctx, isLeft) {
-        const dir = isLeft ? -1 : 1;
-        ctx.fillStyle = '#9a6b4c';
-        ctx.fillRect(-11, -34, 22, 36);
-        ctx.fillStyle = '#7c5238';
-        ctx.fillRect(isLeft ? -11 : 5, -34, 6, 36);
+    function drawSleevedFist(ctx, isLeft) {
+        const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
+        const clothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
+        const sideX = isLeft ? -11 : 5;
 
-        ctx.fillStyle = '#3f2e21';
-        ctx.fillRect(-15, -50, 30, 18);
-        ctx.fillStyle = '#5c4330';
-        ctx.fillRect(-13, -52, 26, 4);
+        // Matching cloth sleeve and cuff.
+        ctx.fillStyle = clothes.main;
+        ctx.fillRect(-11, -35, 22, 25);
+        ctx.fillStyle = clothes.trim;
+        ctx.fillRect(-11, -14, 22, 4);
+        ctx.fillStyle = clothes.main;
+        ctx.fillRect(sideX, -35, 6, 25);
 
-        ctx.fillStyle = '#1f1610';
-        ctx.fillRect(-8, -52, 2, 7);
-        ctx.fillRect(-1, -52, 2, 7);
-        ctx.fillRect(6, -52, 2, 7);
-
-        ctx.fillStyle = '#4a3525';
-        ctx.fillRect(isLeft ? 12 : -18, -44, 6, 10);
+        // Bare fist in the selected skin tone, with simple pixel knuckles.
+        ctx.fillStyle = skin.face;
+        ctx.fillRect(-13, -51, 26, 17);
+        ctx.fillRect(-10, -54, 20, 4);
+        ctx.fillStyle = skin.shade;
+        ctx.fillRect(isLeft ? -13 : 7, -51, 6, 17);
+        ctx.fillRect(-10, -36, 20, 2);
+        ctx.fillStyle = skin.neck;
+        ctx.fillRect(-9, -50, 18, 3);
+        ctx.fillRect(-7, -46, 3, 2);
+        ctx.fillRect(-1, -46, 3, 2);
+        ctx.fillRect(5, -46, 3, 2);
+        ctx.fillStyle = skin.shade;
+        ctx.fillRect(isLeft ? 8 : -14, -44, 6, 9);
     }
 
     function renderFirstPersonViewmodel(ctx, W, H, extraBob = 0) {
@@ -3206,7 +3214,7 @@
         ctx.save();
         ctx.translate(leftAnchorX, leftAnchorY);
         ctx.scale(scale * leftPunchScale, scale * leftPunchScale);
-        drawGlovedFist(ctx, true);
+        drawSleevedFist(ctx, true);
         ctx.restore();
 
         // 2. RIGHT HAND (Equipped Weapon or Right Fist on Bottom-Right)
@@ -3219,7 +3227,7 @@
         ctx.scale(scale, scale);
 
         if (!state.weapon) {
-            drawGlovedFist(ctx, false);
+            drawSleevedFist(ctx, false);
         } else {
             const wVal = state.weapon.value;
             const info = WEAPON_DATA[wVal];
@@ -3285,14 +3293,22 @@
             }
             ctx.restore();
 
-            // Player's Right Gloved Hand gripping the hilt
-            ctx.fillStyle = '#9a6b4c';
-            ctx.fillRect(-9, -18, 20, 20);
-            ctx.fillStyle = '#3f2e21';
-            ctx.fillRect(-12, -31, 24, 15);
-            ctx.fillStyle = '#5c4330';
-            ctx.fillRect(-12, -29, 24, 3);
-            ctx.fillRect(-12, -23, 24, 3);
+            // Bare right hand gripping the hilt, emerging from a matching sleeve.
+            const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
+            const clothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
+            ctx.fillStyle = clothes.main;
+            ctx.fillRect(-11, -18, 22, 20);
+            ctx.fillStyle = clothes.trim;
+            ctx.fillRect(-11, -20, 22, 4);
+            ctx.fillStyle = skin.face;
+            ctx.fillRect(-9, -33, 20, 16);
+            ctx.fillRect(-7, -36, 16, 4);
+            ctx.fillStyle = skin.shade;
+            ctx.fillRect(5, -33, 6, 16);
+            ctx.fillStyle = skin.neck;
+            ctx.fillRect(-6, -32, 14, 3);
+            ctx.fillStyle = skin.shade;
+            ctx.fillRect(-9, -20, 20, 2);
         }
 
         ctx.restore();
