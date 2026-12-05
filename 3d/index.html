@@ -955,36 +955,26 @@
             ctx.fillStyle = '#475569'; ctx.fillRect(-7, -12, 15, 7);
             ctx.fillStyle = '#ef4444'; ctx.fillRect(-7, -11, 2, 5); ctx.fillRect(6, -11, 2, 5);
         } else {
-            // 9♦ Great Axe: single sweeping crescent blade, socket plate and wrapped haft.
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(-1, -8, 3, 22);
-            ctx.fillStyle = '#92400e';
-            for (const y of [2, 5, 8, 11]) ctx.fillRect(-2, y, 5, 1);
+            // 9♦ Great Axe: short haft with two broad, curved silver blades and gold inlay.
+            ctx.fillStyle = '#78350f'; ctx.fillRect(-1, -5, 2, 18);
+            ctx.fillStyle = '#d6a83b'; ctx.fillRect(-2, -7, 4, 3);
             ctx.fillStyle = '#cbd5e1';
             ctx.beginPath();
-            ctx.moveTo(-2, -17);
-            ctx.lineTo(4, -17);
-            ctx.quadraticCurveTo(10, -16, 15, -21);
-            ctx.bezierCurveTo(20, -14, 20, -4, 14, 3);
-            ctx.quadraticCurveTo(9, 9, 3, 7);
-            ctx.quadraticCurveTo(9, 1, 7, -5);
-            ctx.quadraticCurveTo(5, -11, -2, -11);
-            ctx.closePath();
-            ctx.fill();
-            // Reinforced socket plate and two rivets.
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(-3, -17, 7, 9);
-            ctx.fillStyle = '#e5e7eb';
-            ctx.fillRect(-2, -16, 1, 7);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(0, -15, 1, 1);
-            ctx.fillRect(0, -11, 1, 1);
-            // Bright outer cutting edge.
-            ctx.strokeStyle = '#f8fafc';
-            ctx.lineWidth = 1.2;
+            ctx.moveTo(-2, -7);
+            ctx.quadraticCurveTo(-9, -13, -16, -7);
+            ctx.quadraticCurveTo(-15, 2, -6, 4);
+            ctx.lineTo(-2, 0);
+            ctx.closePath(); ctx.fill();
             ctx.beginPath();
-            ctx.moveTo(15, -20);
-            ctx.bezierCurveTo(20, -13, 19, -4, 14, 2);
+            ctx.moveTo(2, -7);
+            ctx.quadraticCurveTo(9, -13, 16, -7);
+            ctx.quadraticCurveTo(15, 2, 6, 4);
+            ctx.lineTo(2, 0);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#d6a83b'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-3, -6); ctx.quadraticCurveTo(-10, -7, -13, -5);
+            ctx.moveTo(3, -6); ctx.quadraticCurveTo(10, -7, 13, -5);
             ctx.stroke();
         }
         ctx.restore();
@@ -3428,42 +3418,27 @@
                 ctx.fillStyle = '#475569'; ctx.fillRect(-15, -64, 30, 13);
                 ctx.fillStyle = '#ef4444'; ctx.fillRect(-15, -62, 4, 9); ctx.fillRect(11, -62, 4, 9);
             } else if (wVal === 9) {
-                // Great Axe: single broad crescent blade, reinforced socket and wrapped wooden haft.
-                ctx.fillStyle = '#78350f';
-                ctx.fillRect(-3, -48, 6, 34);
-                ctx.fillStyle = '#92400e';
-                for (const y of [-43, -38, -33, -28, -23, -18]) {
-                    ctx.fillRect(-4, y, 8, 2);
-                }
-                // One-piece crescent blade sweeps out from the right side of the haft.
+                // Great axe: short haft, twin sweeping silver blades and restrained gold inlay.
+                ctx.fillStyle = '#78350f'; ctx.fillRect(-3, -48, 6, 34);
+                ctx.fillStyle = '#d6a83b'; ctx.fillRect(-4, -51, 8, 4);
                 ctx.fillStyle = '#cbd5e1';
                 ctx.beginPath();
-                ctx.moveTo(-5, -69);
-                ctx.lineTo(8, -69);
-                ctx.quadraticCurveTo(34, -68, 48, -88);
-                ctx.bezierCurveTo(68, -63, 66, -29, 43, -8);
-                ctx.quadraticCurveTo(26, 8, 4, 1);
-                ctx.quadraticCurveTo(29, -19, 23, -39);
-                ctx.quadraticCurveTo(18, -59, -5, -57);
-                ctx.closePath();
-                ctx.fill();
-                // Thick socket plate with two visible fasteners.
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(-7, -72, 17, 29);
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillRect(-5, -70, 3, 25);
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath(); ctx.arc(3, -64, 2.7, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(3, -50, 2.7, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#64748b';
-                ctx.beginPath(); ctx.arc(3, -64, 1.1, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(3, -50, 1.1, 0, Math.PI * 2); ctx.fill();
-                // Bright, continuous outer cutting edge.
-                ctx.strokeStyle = '#f8fafc';
-                ctx.lineWidth = 3;
+                ctx.moveTo(-3, -62);
+                ctx.quadraticCurveTo(-18, -86, -36, -69);
+                ctx.quadraticCurveTo(-35, -45, -13, -36);
+                ctx.lineTo(-3, -44);
+                ctx.closePath(); ctx.fill();
                 ctx.beginPath();
-                ctx.moveTo(48, -87);
-                ctx.bezierCurveTo(66, -62, 64, -30, 43, -10);
+                ctx.moveTo(3, -62);
+                ctx.quadraticCurveTo(18, -86, 36, -69);
+                ctx.quadraticCurveTo(35, -45, 13, -36);
+                ctx.lineTo(3, -44);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#d6a83b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-5, -60); ctx.quadraticCurveTo(-20, -72, -30, -66);
+                ctx.moveTo(5, -60); ctx.quadraticCurveTo(20, -72, 30, -66);
                 ctx.stroke();
             } else {
                 // Swords: 4 Short Sword, 6 Longsword, 10 Greatsword
