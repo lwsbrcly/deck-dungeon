@@ -931,7 +931,7 @@
             // Sweeping upper concave edge flaring to top horn
             ctx.quadraticCurveTo(10, -13, 15, -18);
             // Broad curved front cutting edge
-            ctx.bezierCurveTo(21, -10, 21, 0, 15, 7);
+            ctx.bezierCurveTo(21, -12.7, 21, -6.1, 15, -1.5);
             // Sweeping lower concave edge returning to collar
             ctx.quadraticCurveTo(10, 1, 3, -2);
             ctx.lineTo(-2, -2);
@@ -940,14 +940,14 @@
 
             // Socket collar shading
             ctx.fillStyle = '#64748b';
-            ctx.fillRect(-2, -13, 5, 11);
+            ctx.fillRect(-0.825, -9.315, 1.65, 3.63);
 
             // Bright beveled front cutting edge
             ctx.strokeStyle = '#f8fafc';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(15, -17.5);
-            ctx.bezierCurveTo(20.5, -10, 20.5, 0, 15, 6.5);
+            ctx.bezierCurveTo(20.5, -12.6, 20.5, -6.1, 15, -2);
             ctx.stroke();
         } else if (val === 8) {
             // 8♦ Warhammer
@@ -3392,7 +3392,7 @@
                 // Sweeping upper concave edge flaring to top horn
                 ctx.quadraticCurveTo(-18, -67, -27, -77);
                 // Broad curved front cutting edge
-                ctx.bezierCurveTo(-39, -61, -39, -41, -27, -26);
+                ctx.bezierCurveTo(-39, -66.4, -39, -53.3, -27, -43.3);
                 // Sweeping lower concave edge returning to collar
                 ctx.quadraticCurveTo(-18, -38, -5, -44);
                 ctx.lineTo(4, -44);
@@ -3401,16 +3401,16 @@
 
                 // Socket collar shading
                 ctx.fillStyle = '#64748b';
-                ctx.fillRect(-5, -67, 9, 23);
+                ctx.fillRect(-1.985, -59.295, 2.97, 7.59);
                 ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(-4, -67, 2, 23);
+                ctx.fillRect(-3.33, -59.295, 0.66, 7.59);
 
                 // Bright beveled front cutting edge
                 ctx.strokeStyle = '#f8fafc';
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
                 ctx.moveTo(-27, -76);
-                ctx.bezierCurveTo(-38, -61, -38, -41, -27, -27);
+                ctx.bezierCurveTo(-38, -66.4, -38, -53.3, -27, -43.6);
                 ctx.stroke();
             } else if (wVal === 8) {
                 // Warhammer
