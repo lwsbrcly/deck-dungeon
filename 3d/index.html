@@ -3765,6 +3765,22 @@
         const headwear = state.appearance.headwear;
         const helmMain = armor.main;
         const helmTrim = armor.trim;
+        // Opaque crown panels stop bright hairstyle pixels showing through covered headwear.
+        if ([1,2,3,4,5,6,7,8,10,11,13,14,15,16].includes(headwear)) {
+            targetCtx.fillStyle = headwear === 5 || headwear === 16 ? '#1c1917'
+                : headwear === 6 || headwear === 14 ? helmMain
+                : headwear === 7 ? '#78350f'
+                : headwear === 8 ? helmMain
+                : headwear === 13 ? '#a16207'
+                : headwear === 15 ? '#1e3a8a'
+                : headwear === 10 ? '#78350f'
+                : '#475569';
+            if (headwear === 5 || headwear === 16) {
+                targetCtx.fillRect(17, 5, 30, 13);
+            } else if (headwear !== 2 && headwear !== 3) {
+                targetCtx.fillRect(18, 5, 28, 12);
+            }
+        }
         if (headwear === 1) {
             // Full helmet: enclosed steel shell with a narrow eye slit.
             targetCtx.fillStyle = '#475569';
@@ -4017,14 +4033,14 @@
             targetCtx.fillStyle = hair.dark;
             targetCtx.fillRect(28, 35, 8, 3);
         } else if (faceAccessory === 3) {
-            // Goatee: moustache joined to a compact pointed chin beard.
+            // Goatee: a simple O-shaped ring framing the mouth beneath the nose.
             targetCtx.fillStyle = hair.dark;
-            targetCtx.fillRect(25, 34, 5, 2);
-            targetCtx.fillRect(34, 34, 5, 2);
-            targetCtx.fillRect(29, 37, 6, 6);
-            targetCtx.fillRect(27, 42, 10, 3);
+            targetCtx.fillRect(28, 35, 8, 2);
+            targetCtx.fillRect(26, 37, 2, 6);
+            targetCtx.fillRect(38, 37, 2, 6);
+            targetCtx.fillRect(28, 43, 10, 2);
             targetCtx.fillStyle = hair.main;
-            targetCtx.fillRect(30, 39, 4, 4);
+            targetCtx.fillRect(28, 37, 10, 6);
         } else if (faceAccessory === 4) {
             // Stubble: tiny, irregular beard-shadow pixels along jaw and chin.
             targetCtx.fillStyle = hair.dark;
