@@ -228,10 +228,10 @@
                 <!-- Inline Action Strip for Monsters (Weapon vs Fists, or Barehanded Only when Dulled/Unarmed) -->
                 <div id="insp-monster-actions" class="hidden mt-2 pt-2 border-t border-stone-600 flex items-center gap-2">
                     <button type="button" id="insp-btn-weapon" class="doom-btn doom-btn-gold flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded truncate">
-                        ⚔️ WEAPON (-0 HP) [1]
+                        ⚔️ WEAPON (-0 HP)
                     </button>
                     <button type="button" id="insp-btn-fists" class="doom-btn doom-btn-danger flex-1 py-1.5 px-2.5 text-sm sm:text-base font-bold rounded truncate">
-                        👊 FISTS (-4 HP) [2]
+                        👊 FISTS (-4 HP)
                     </button>
                 </div>
                 <!-- Inline Action Strip for Weapons (Equip vs Discard) -->
@@ -2729,6 +2729,8 @@
                     desc.innerHTML = `<span class="text-red-400 font-bold">Unarmed — Fist fight only!</span> Click to review (<strong class="text-red-400">${c.value} DMG</strong>).`;
                 }
             }
+            // The action buttons communicate the costs; keep the description focused on the creature.
+            desc.textContent = monsterDescription;
         } else if (c.type === 'weapon') {
             type.textContent = `WEAPON • ATK ${c.value}`;
             type.className = "text-xs uppercase px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600";
