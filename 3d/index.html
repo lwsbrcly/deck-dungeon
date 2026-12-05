@@ -2554,17 +2554,19 @@
     function updateHUD() {
         const hpNum = document.getElementById('hud-hp-num');
         hpNum.textContent = `${state.hp}/${state.maxHp}`;
-        const hpColour = state.hp >= 16 ? 'green' : state.hp >= 11 ? 'yellow' : state.hp >= 6 ? 'amber' : 'red';
-        const hpTextClass = { green: 'text-green-500', yellow: 'text-yellow-400', amber: 'text-amber-500', red: 'text-red-500' }[hpColour];
-        const hpBarClass = { green: 'bg-green-500', yellow: 'bg-yellow-400', amber: 'bg-amber-500', red: 'bg-red-500' }[hpColour];
-        hpNum.className = `font-pixel text-base sm:text-xl drop-shadow-[1px_1px_0_#000] ${hpTextClass} ${state.hp <= 5 ? 'animate-pulse' : ''}`;
+        const hpHue = Math.max(0, Math.min(19, state.hp - 1)) * (120 / 19);
+        hpNum.className = `font-pixel text-base sm:text-xl drop-shadow-[1px_1px_0_#000] ${state.hp <= 5 ? 'animate-pulse' : ''}`;
+        hpNum.style.color = `hsl(${hpHue}, 85%, 48%)`;
 
         const segs = document.getElementById('hp-bar-segments').children;
         for (let i = 0; i < 20; i++) {
             if (i < state.hp) {
-                segs[i].className = `flex-1 h-full ${hpBarClass}`;
+                const hue = i * (120 / 19);
+                segs[i].className = 'flex-1 h-full transition-colors duration-150';
+                segs[i].style.backgroundColor = `hsl(${hue}, 85%, 45%)`;
             } else {
                 segs[i].className = 'flex-1 h-full bg-stone-900';
+                segs[i].style.backgroundColor = '';
             }
         }
 
