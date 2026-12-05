@@ -4033,14 +4033,12 @@
             targetCtx.fillStyle = hair.dark;
             targetCtx.fillRect(28, 35, 8, 3);
         } else if (faceAccessory === 3) {
-            // Goatee: a simple O-shaped ring framing the mouth beneath the nose.
+            // Goatee: a hollow, pixel-art O framing the mouth beneath the nose.
             targetCtx.fillStyle = hair.dark;
-            targetCtx.fillRect(28, 35, 8, 2);
-            targetCtx.fillRect(26, 37, 2, 6);
-            targetCtx.fillRect(38, 37, 2, 6);
-            targetCtx.fillRect(28, 43, 10, 2);
-            targetCtx.fillStyle = hair.main;
-            targetCtx.fillRect(28, 37, 10, 6);
+            targetCtx.fillRect(29, 35, 6, 2);
+            targetCtx.fillRect(27, 37, 2, 5);
+            targetCtx.fillRect(35, 37, 2, 5);
+            targetCtx.fillRect(29, 42, 6, 2);
         } else if (faceAccessory === 4) {
             // Stubble: tiny, irregular beard-shadow pixels along jaw and chin.
             targetCtx.fillStyle = hair.dark;
