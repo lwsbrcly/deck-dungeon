@@ -167,7 +167,7 @@
                 <span class="hidden md:inline-block text-xs px-2 py-0.5 bg-stone-800 border border-stone-600 text-stone-300 rounded">43-CARD DUNGEON</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="mode-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded" title="Toggle Weapon Degradation Rule: Normal (<= Last Kill) vs Hard (< Last Kill)">MODE: NORMAL (≤)</button>
+                <div id="mode-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded cursor-default select-none" title="Weapon degradation mode selected on the player creation screen">MODE: NORMAL (≤)</div>
                 <button id="sound-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm rounded" title="Toggle Retro Synth Audio">SFX: ON</button>
                 <button id="copy-deck-id-btn" class="doom-btn h-14 w-14 flex-none flex items-center justify-center text-center leading-tight px-1 py-1 text-xs sm:text-sm text-amber-300 rounded" title="Copy Current 11-Character Deck ID to Clipboard">COPY DECK ID</button>
                 <button id="rules-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2.5 py-1 text-xs sm:text-sm text-amber-300 rounded">RULES</button>
@@ -2643,10 +2643,10 @@
         const modeBtn = document.getElementById('mode-toggle-btn');
         if (state.hardMode) {
             modeBtn.textContent = 'MODE: HARD (<)';
-            modeBtn.className = 'doom-btn doom-btn-danger px-2 py-1 text-xs sm:text-sm rounded';
+            modeBtn.className = 'doom-btn doom-btn-danger h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm rounded cursor-default select-none';
         } else {
             modeBtn.textContent = 'MODE: NORMAL (≤)';
-            modeBtn.className = 'doom-btn px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded';
+            modeBtn.className = 'doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded cursor-default select-none';
         }
 
         const targetNeeded = Math.min(3, state.resolvedThisRoom + state.room.filter(c => c !== null).length);
@@ -4432,14 +4432,6 @@
 
     document.getElementById('go-undo-btn').addEventListener('click', () => {
         undoLastAction();
-    });
-
-    document.getElementById('mode-toggle-btn').addEventListener('click', () => {
-        sfx.init();
-        state.hardMode = !state.hardMode;
-        sfx.sfxEquip();
-        syncSplashUI();
-        updateHUD();
     });
 
     document.getElementById('sound-toggle-btn').addEventListener('click', () => {
