@@ -297,11 +297,22 @@
                 <div class="text-sm sm:text-lg text-stone-300 mt-1 tracking-wide">1993 DUNGEON CRAWLER // CREATE YOUR SCOUNDREL</div>
             </div>
 
-            <!-- Splash Body: Portrait Customizer + Name & Run Options -->
-            <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-stretch">
-                
-                <!-- Left Column: Live Animated Portrait & Cycle Controls -->
-                <div class="md:col-span-5 doom-inset p-3 rounded flex flex-col items-center justify-between gap-2.5">
+            <!-- Splash Body: Name first, then live portrait and appearance controls -->
+            <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+                <!-- Hero Name Input: full-width at the top -->
+                <div class="md:col-span-12 doom-inset p-2.5 rounded">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="hero-name-input" class="font-pixel text-[9px] sm:text-[10px] text-amber-400">SCOUNDREL NAME</label>
+                        <button type="button" id="random-name-btn" class="doom-btn px-2 py-0.5 text-xs sm:text-sm font-bold text-amber-300 rounded" title="Generate a random alternating name (length 3–9, mean 6)">
+                            🎲 RANDOM NAME
+                        </button>
+                    </div>
+                    <input id="hero-name-input" type="text" maxlength="9" value="HERO" placeholder="HERO"
+                        class="w-full bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1.5 font-pixel text-xs sm:text-sm text-white uppercase rounded" />
+                </div>
+
+                <!-- Live Animated Portrait & Cycle Controls -->
+                <div class="md:col-span-5 doom-inset p-3 rounded flex flex-col items-center justify-start gap-2.5">
                     <div class="relative p-1.5 bg-stone-950 border-2 border-stone-600 rounded shadow-inner">
                         <canvas id="splash-portrait-canvas" width="64" height="64" class="w-28 h-28 sm:w-32 sm:h-32 object-contain block"></canvas>
                     </div>
@@ -310,20 +321,8 @@
                     </button>
                 </div>
 
-                <!-- Right Column: Name, Appearance Cyclers, Difficulty & Audio -->
-                <div class="md:col-span-7 flex flex-col justify-between gap-2.5">
-                    <!-- Hero Name Input -->
-                    <div class="doom-inset p-2.5 rounded">
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <label for="hero-name-input" class="font-pixel text-[9px] sm:text-[10px] text-amber-400">SCOUNDREL NAME</label>
-                            <button type="button" id="random-name-btn" class="doom-btn px-2 py-0.5 text-xs sm:text-sm font-bold text-amber-300 rounded" title="Generate a random alternating name (length 3–9, mean 6)">
-                                🎲 RANDOM NAME
-                            </button>
-                        </div>
-                        <input id="hero-name-input" type="text" maxlength="9" value="HERO" placeholder="HERO"
-                            class="w-full bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1.5 font-pixel text-xs sm:text-sm text-white uppercase rounded" />
-                    </div>
-
+                <!-- Appearance Cyclers, Difficulty & Audio -->
+                <div class="md:col-span-7 flex flex-col justify-start gap-2.5">
                     <!-- Eight independent portrait customisation categories -->
                     <div class="doom-inset p-2.5 rounded space-y-2">
                         <div class="flex items-center justify-between gap-2">
