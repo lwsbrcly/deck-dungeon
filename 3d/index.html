@@ -2852,14 +2852,13 @@
         } else if (c.type === 'weapon') {
             type.textContent = `WEAPON • ATK ${c.value}`;
             type.className = "text-xs uppercase px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600";
-            const replaceNote = state.weapon ? ` Current: ${state.weapon.name} (ATK ${state.weapon.value}).` : '';
 
             if (state.pendingWeaponSlot === activeIdx) {
                 weaponActions.classList.remove('hidden');
-                desc.innerHTML = `<span class="text-stone-300 italic">${WEAPON_DESCRIPTIONS[c.value]}</span> Equip the <strong class="text-amber-300">${c.name}</strong>?${replaceNote}`;
-                desc.innerHTML = `<span class="text-stone-300 italic">${weaponDescriptions[c.value]}</span> Equip the <strong class="text-amber-300">${c.name}</strong>?${replaceNote}`;
+                desc.innerHTML = `<span class="text-stone-300 italic">${WEAPON_DESCRIPTIONS[c.value]}</span> Equip the <strong class="text-amber-300">${c.name}</strong>?`;
+                desc.innerHTML = `<span class="text-stone-300 italic">${weaponDescriptions[c.value]}</span> Equip the <strong class="text-amber-300">${c.name}</strong>?`;
             } else {
-                desc.innerHTML = `<span class="text-stone-300 italic">${WEAPON_DESCRIPTIONS[c.value]}</span>${replaceNote}`;
+                desc.innerHTML = `<span class="text-stone-300 italic">${WEAPON_DESCRIPTIONS[c.value]}</span>`;
             }
         } else {
             const foodInfo = FOOD_DATA[c.value];
