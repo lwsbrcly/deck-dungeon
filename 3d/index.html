@@ -944,10 +944,16 @@
             ctx.lineTo(10, 1);
             ctx.stroke();
         } else if (val === 8) {
-            // 8♦ Warhammer
+            // 8♦ Warhammer: solid striking face on the left, tapered rear spike on the right.
             ctx.fillStyle = '#57534e'; ctx.fillRect(-1, -12, 3, 25);
-            ctx.fillStyle = '#475569'; ctx.fillRect(-7, -12, 15, 7);
-            ctx.fillStyle = '#ef4444'; ctx.fillRect(-7, -11, 2, 5); ctx.fillRect(6, -11, 2, 5);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(-7, -12, 7, 7);
+            ctx.beginPath();
+            ctx.moveTo(0, -12); ctx.lineTo(15, -8.5); ctx.lineTo(0, -5);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-7, -11, 2, 5);
+            ctx.fillRect(-1, -11, 1, 5);
         } else {
             // 9♦ Great Axe: mirrored gold trapezium blades with silver outer borders and metallic haft.
             ctx.fillStyle = '#94a3b8';
@@ -3405,10 +3411,16 @@
                 ctx.lineTo(-27.5, -42);
                 ctx.stroke();
             } else if (wVal === 8) {
-                // Warhammer
+                // Warhammer: retain the left striking face and replace the right half with a sharp rear spike.
                 ctx.fillStyle = '#57534e'; ctx.fillRect(-3, -62, 6, 48);
-                ctx.fillStyle = '#475569'; ctx.fillRect(-15, -64, 30, 13);
-                ctx.fillStyle = '#ef4444'; ctx.fillRect(-15, -62, 4, 9); ctx.fillRect(11, -62, 4, 9);
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(-15, -64, 15, 13);
+                ctx.beginPath();
+                ctx.moveTo(0, -64); ctx.lineTo(29, -57.5); ctx.lineTo(0, -51);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-15, -62, 4, 9);
+                ctx.fillRect(-1, -62, 2, 9);
             } else if (wVal === 9) {
                 // Great Axe: silver metallic haft with matching mirrored gold blades and silver borders.
                 ctx.fillStyle = '#94a3b8';
