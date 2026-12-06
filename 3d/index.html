@@ -309,8 +309,22 @@
                 <div class="text-sm sm:text-lg text-stone-300 mt-1 tracking-wide">1993 DUNGEON CRAWLER // CREATE YOUR SCOUNDREL</div>
             </div>
 
-            <!-- Splash Body: Name first, then live portrait and appearance controls -->
+            <!-- Splash Body: Important controls first, then name and character creation -->
             <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+                <div class="md:col-span-12">
+                                    <!-- Mode, Audio & Rules Row -->
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <button type="button" id="splash-mode-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-emerald-300 rounded">
+                                            NORMAL (≤)
+                                        </button>
+                                        <button type="button" id="splash-sfx-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-stone-100 rounded">
+                                            SFX: ON
+                                        </button>
+                                        <button type="button" id="splash-rules-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-amber-300 rounded">
+                                            📖 RULES
+                                        </button>
+                                    </div>
+                </div>
                 <!-- Hero Name Input: full-width at the top -->
                 <div class="md:col-span-12 doom-inset p-2.5 rounded">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -403,18 +417,7 @@
                         </div>
                     </div>
 
-                    <!-- Mode, Audio & Rules Row -->
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" id="splash-mode-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-emerald-300 rounded">
-                            NORMAL (≤)
-                        </button>
-                        <button type="button" id="splash-sfx-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-stone-100 rounded">
-                            SFX: ON
-                        </button>
-                        <button type="button" id="splash-rules-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-amber-300 rounded">
-                            📖 RULES
-                        </button>
-                    </div>
+
                 </div>
             </div>
 
