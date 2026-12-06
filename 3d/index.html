@@ -3433,17 +3433,17 @@
                 ctx.fillStyle = '#cbd5e1';
                 ctx.fillRect(-5, -69, 10, 3);
             } else if (wVal === 7) {
-                // 7♦ Battle Axe: thicker wooden shaft, half-size blade, metal collar and opposing spikes.
+                // 7♦ Battle Axe: curved blade with matching concave upper and lower edges.
                 ctx.fillStyle = '#78350f';
                 ctx.fillRect(-4, -58, 8, 44);
 
-                // Main cutting blade remains on the left.
+                // Main blade: smooth, mirrored concave arcs with fixed endpoints.
                 ctx.fillStyle = '#94a3b8';
                 ctx.beginPath();
-                ctx.moveTo(-4, -58);
-                ctx.lineTo(-27.5, -66);
-                ctx.lineTo(-27.5, -42);
-                ctx.lineTo(-4, -50);
+                ctx.moveTo(-4, -61);
+                ctx.quadraticCurveTo(-14, -58, -27.5, -69);
+                ctx.quadraticCurveTo(-33, -57, -27.5, -45);
+                ctx.quadraticCurveTo(-14, -56, -4, -53);
                 ctx.closePath();
                 ctx.fill();
 
@@ -3464,12 +3464,12 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Simple bright line along the straight cutting edge.
+                // Bright curved line along the cutting edge, retaining its endpoints.
                 ctx.strokeStyle = '#f8fafc';
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
-                ctx.moveTo(-27.5, -66);
-                ctx.lineTo(-27.5, -42);
+                ctx.moveTo(-27.5, -69);
+                ctx.quadraticCurveTo(-33, -57, -27.5, -45);
                 ctx.stroke();
             } else if (wVal === 8) {
                 // Warhammer: retain the left striking face and replace the right half with a sharp rear spike.
