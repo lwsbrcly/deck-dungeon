@@ -3478,16 +3478,11 @@
                 ctx.fillRect(-1, -62, 2, 9);
             } else if (wVal === 9) {
                 // Great Axe: use the supplied drawing geometry exactly, scaled to the first-person view.
-                function drawGreatAxe(targetCtx, x, y, scale = 1, rotation = 0) {
-                    // Render the original five-colour drawing at low resolution, then enlarge
-                    // it with smoothing disabled to give the edges a clean pixel-art finish.
-                    const pixelCanvas = document.createElement('canvas');
-                    pixelCanvas.width = 40;
-                    pixelCanvas.height = 75;
-                    const ctx = pixelCanvas.getContext('2d');
-                    ctx.imageSmoothingEnabled = false;
-                    ctx.translate(20, 37.5);
-                    ctx.scale(0.125, 0.125);
+                function drawGreatAxe(ctx, x, y, scale = 1, rotation = 0) {
+                    ctx.save();
+                    ctx.translate(x, y);
+                    if (rotation !== 0) ctx.rotate(rotation);
+                    ctx.scale(scale, scale * 0.8);
 
                     // Offset vertically so (0, 0) sits right in the visual center of the axe.
                     ctx.translate(0, -325);
@@ -3578,13 +3573,7 @@
                     ctx.fillRect(-18, 104, 36, 181);
                     ctx.fillRect(-18, 443, 36, 181);
 
-                    targetCtx.save();
-                    targetCtx.translate(x, y);
-                    if (rotation !== 0) targetCtx.rotate(rotation);
-                    targetCtx.scale(scale, scale * 0.8);
-                    targetCtx.imageSmoothingEnabled = false;
-                    targetCtx.drawImage(pixelCanvas, -160, -289, 320, 588);
-                    targetCtx.restore();
+                    ctx.restore();
                 }
 
                 // The supplied drawing's lower grip meets the existing hand at this placement.
