@@ -1001,7 +1001,7 @@
         } else if (val === 9) {
             // Draw the canonical source sprite; only display scale/placement differ.
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(getGreatAxeSpriteCanvas(), -22, -24, 44, 48);
+            ctx.drawImage(getGreatAxeSpriteCanvas(), -11, -12, 22, 24);
 
         }
         ctx.restore();
@@ -3482,7 +3482,7 @@
             } else if (wVal === 9) {
                 // Same canonical pixel asset used by the pedestal renderer.
                 ctx.imageSmoothingEnabled = false;
-                ctx.drawImage(getGreatAxeSpriteCanvas(), -38, -108, 76, 84);
+                ctx.drawImage(getGreatAxeSpriteCanvas(), -38, -88, 76, 84);
             } else {
                 // Swords: 4 Short Sword, 6 Longsword, 10 Greatsword
                 const bladeH = wVal === 4 ? 38 : (wVal === 6 ? 50 : 62);
