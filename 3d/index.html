@@ -3477,107 +3477,92 @@
                 ctx.fillRect(-15, -62, 4, 9);
                 ctx.fillRect(-1, -62, 2, 9);
             } else if (wVal === 9) {
-                // Great Axe: use the supplied drawing geometry exactly, scaled to the first-person view.
-                function drawGreatAxe(ctx, x, y, scale = 1, rotation = 0) {
-                    ctx.save();
-                    ctx.translate(x, y);
-                    if (rotation !== 0) ctx.rotate(rotation);
-                    ctx.scale(scale, scale * 0.8);
-
-                    // Offset vertically so (0, 0) sits right in the visual center of the axe.
-                    ctx.translate(0, -325);
-
-                    const COLORS = {
-                        socketCollar: '#6C7A8E',
-                        handleShaft: '#647286',
-                        bladeBody: '#9DA7B8',
-                        bladeEdge: '#DCE4EE',
-                        goldInlay: '#DFB23C'
-                    };
-
-                    const arcCenterX = -48.62;
-                    const arcCenterY = 213.78;
-                    const arcRadius = 273.85;
-                    const startAngle = Math.atan2(36 - arcCenterY, 160 - arcCenterX);
-                    const endAngle = Math.atan2(412 - arcCenterY, 125 - arcCenterX);
-                    const bevelWidth = 22;
-                    const steelBorder = 16;
-
-                    function traceBladeSilhouette() {
-                        ctx.beginPath();
-                        ctx.moveTo(160, 36);
-                        ctx.arc(arcCenterX, arcCenterY, arcRadius, startAngle, endAngle, false);
-                        ctx.lineTo(108, 336);
-                        ctx.bezierCurveTo(100, 212, 32, 212, 17, 272);
-                        ctx.lineTo(0, 272);
-                        ctx.lineTo(0, 152);
-                        ctx.lineTo(17, 152);
-                        ctx.bezierCurveTo(82, 152, 86, 132, 72, 104);
-                        ctx.bezierCurveTo(106, 90, 136, 66, 160, 36);
-                        ctx.closePath();
+                // Great Axe: render the user's pixel-art design directly from a compact pixel map.
+                // The source cells are enlarged with nearest-neighbour scaling only.
+                const AXE_MAP = [
+                    "....##....................##....",
+                    "...####..................####...",
+                    "..######................######..",
+                    ".########..............########.",
+                    "##########............##########",
+                    "###########..........###########",
+                    "############........############",
+                    "#############......#############",
+                    "##############....##############",
+                    ".##############..##############.",
+                    "..############....############..",
+                    "...##########......##########...",
+                    "....########........########....",
+                    ".....######..........######.....",
+                    "......####............####......",
+                    ".......##..............##.......",
+                    "...............##...............",
+                    "...............##...............",
+                    "...............##...............",
+                    "...............##...............",
+                    "...............##...............",
+                    "...............##...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    ".............######..............",
+                    "............########.............",
+                    "............########.............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####...............",
+                    "..............####..............."
+                ];
+                const AXE_COLORS = [
+                    null, "#d2d2d1", "#9fa2a5", "#777b80",
+                    "#e0ad35", "#b97e1f", "#87501d", "#65351d"
+                ];
+                const axeCanvas = document.createElement('canvas');
+                axeCanvas.width = 34;
+                axeCanvas.height = AXE_MAP.length;
+                const axeCtx = axeCanvas.getContext('2d');
+                axeCtx.imageSmoothingEnabled = false;
+                const axeImage = axeCtx.createImageData(34, AXE_MAP.length);
+                for (let py = 0; py < AXE_MAP.length; py++) {
+                    const row = AXE_MAP[py].padEnd(34, '.');
+                    for (let px = 0; px < 34; px++) {
+                        const cell = row[px];
+                        if (cell === '.') continue;
+                        const shade = ((px + py) % 7 === 0) ? 3 : ((px * 3 + py) % 5 === 0 ? 2 : 1);
+                        let color;
+                        if (py < 16) {
+                            color = (cell === '#' && (px < 15 || px > 18))
+                                ? (px % 3 === 0 ? "#e0ad35" : "#b97e1f")
+                                : (px % 4 === 0 ? "#d2d2d1" : "#9fa2a5");
+                        } else if (py < 35) {
+                            color = py < 23 ? "#777b80" : "#d2d2d1";
+                        } else {
+                            color = py % 6 < 2 ? "#b97e1f" : (py % 6 < 4 ? "#87501d" : "#65351d");
+                        }
+                        const rgb = color.match(/[a-f0-9]{2}/gi).map(v => parseInt(v, 16));
+                        const p = (py * 34 + px) * 4;
+                        axeImage.data[p] = rgb[0];
+                        axeImage.data[p + 1] = rgb[1];
+                        axeImage.data[p + 2] = rgb[2];
+                        axeImage.data[p + 3] = 255;
                     }
-
-                    function drawBladeWing() {
-                        ctx.save();
-                        traceBladeSilhouette();
-                        ctx.fillStyle = COLORS.bladeBody;
-                        ctx.fill();
-                        ctx.clip();
-
-                        ctx.fillStyle = COLORS.goldInlay;
-                        ctx.fill();
-
-                        ctx.strokeStyle = COLORS.bladeBody;
-                        ctx.lineJoin = 'round';
-                        ctx.lineCap = 'butt';
-                        ctx.lineWidth = steelBorder * 2;
-                        ctx.beginPath();
-                        ctx.moveTo(-20, 152);
-                        ctx.lineTo(17, 152);
-                        ctx.bezierCurveTo(82, 152, 86, 132, 72, 104);
-                        ctx.bezierCurveTo(106, 90, 136, 66, 160, 36);
-                        ctx.stroke();
-
-                        ctx.beginPath();
-                        ctx.moveTo(125, 412);
-                        ctx.lineTo(108, 336);
-                        ctx.bezierCurveTo(100, 212, 32, 212, 17, 272);
-                        ctx.lineTo(-20, 272);
-                        ctx.stroke();
-
-                        ctx.lineWidth = (bevelWidth + steelBorder) * 2;
-                        ctx.beginPath();
-                        ctx.arc(arcCenterX, arcCenterY, arcRadius, startAngle - 0.15, endAngle + 0.15, false);
-                        ctx.stroke();
-
-                        ctx.strokeStyle = COLORS.bladeEdge;
-                        ctx.lineWidth = bevelWidth * 2;
-                        ctx.lineCap = 'butt';
-                        ctx.beginPath();
-                        ctx.arc(arcCenterX, arcCenterY, arcRadius, startAngle - 0.15, endAngle + 0.15, false);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-
-                    drawBladeWing();
-
-                    ctx.save();
-                    ctx.scale(-1, 1);
-                    drawBladeWing();
-                    ctx.restore();
-
-                    ctx.fillStyle = COLORS.handleShaft;
-                    ctx.fillRect(-12, 285, 24, 339);
-
-                    ctx.fillStyle = COLORS.socketCollar;
-                    ctx.fillRect(-18, 104, 36, 181);
-                    ctx.fillRect(-18, 443, 36, 181);
-
-                    ctx.restore();
                 }
-
-                // The supplied drawing's lower grip meets the existing hand at this placement.
-                drawGreatAxe(ctx, 0, -34, 0.14, 0);
+                axeCtx.putImageData(axeImage, 0, 0);
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                const axeDisplayW = 44;
+                const axeDisplayH = axeDisplayW * axeCanvas.height / axeCanvas.width;
+                ctx.drawImage(axeCanvas, -axeDisplayW / 2, -axeDisplayH - 11, axeDisplayW, axeDisplayH);
+                ctx.restore();
             } else {
                 // Swords: 4 Short Sword, 6 Longsword, 10 Greatsword
                 const bladeH = wVal === 4 ? 38 : (wVal === 6 ? 50 : 62);
