@@ -874,7 +874,7 @@
 
         ctx.save();
         ctx.translate(24, 22);
-        ctx.rotate(-Math.PI / 5);
+        if (val !== 9) ctx.rotate(-Math.PI / 5);
 
         if (val === 2) {
             // 2♦ Dagger
@@ -969,36 +969,80 @@
             ctx.fillRect(-7, -11, 2, 5);
             ctx.fillRect(-1, -11, 1, 5);
         } else {
-            // 9♦ Great Axe: mirrored gold trapezium blades with silver outer borders and metallic haft.
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillRect(-2, -15, 4, 28);
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(-1, -14, 1, 26);
+            // 9♦ Great Axe — upright, hard-edged pixel sprite.
+            // Broad double heads are built from integer pixel blocks, mirrored around the haft.
+            const bladeRows = [
+                [-20, 15, 6], [-18, 12, 10], [-16, 10, 13],
+                [-14, 9, 14], [-12, 8, 14], [-10, 8, 13],
+                [-8, 9, 11], [-6, 11, 8], [-4, 14, 5]
+            ];
 
-            // Silver outer blade silhouettes, mirrored across the handle.
-            ctx.fillStyle = '#94a3b8';
-            ctx.beginPath();
-            ctx.moveTo(-2, -12); ctx.lineTo(-15, -17);
-            ctx.lineTo(-15, 5); ctx.lineTo(-2, 0);
-            ctx.closePath(); ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(2, -12); ctx.lineTo(15, -17);
-            ctx.lineTo(15, 5); ctx.lineTo(2, 0);
-            ctx.closePath(); ctx.fill();
+            // Silver outer cutting edges and dark bevel.
+            ctx.fillStyle = '#73777c';
+            for (const [y, x, w] of bladeRows) {
+                ctx.fillRect(-x - w, y, w, 2);
+                ctx.fillRect(x, y, w, 2);
+            }
+            ctx.fillStyle = '#c7cbd0';
+            for (const [y, x, w] of bladeRows) {
+                ctx.fillRect(-x - w + 2, y, Math.max(2, w - 3), 2);
+                ctx.fillRect(x + 1, y, Math.max(2, w - 3), 2);
+            }
+            ctx.fillStyle = '#e2e5e8';
+            ctx.fillRect(-21, -16, 3, 4);
+            ctx.fillRect(18, -16, 3, 4);
+            ctx.fillRect(-20, -12, 2, 4);
+            ctx.fillRect(18, -12, 2, 4);
 
-            // Gold inner trapeziums leave a consistent silver border.
-            ctx.fillStyle = '#d6a83b';
-            ctx.beginPath();
-            ctx.moveTo(-2, -11); ctx.lineTo(-12, -15);
-            ctx.lineTo(-12, 3); ctx.lineTo(-2, -1);
-            ctx.closePath(); ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(2, -11); ctx.lineTo(12, -15);
-            ctx.lineTo(12, 3); ctx.lineTo(2, -1);
-            ctx.closePath(); ctx.fill();
-            // Metallic highlight on the handle.
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(0, -15, 1, 28);
+            // Gold inlaid faces: chunky stepped panels, not thin outlines.
+            ctx.fillStyle = '#9a6814';
+            const goldRows = [
+                [-17, 14, 7], [-15, 12, 9], [-13, 11, 10],
+                [-11, 11, 9], [-9, 12, 7], [-7, 14, 5]
+            ];
+            for (const [y, x, w] of goldRows) {
+                ctx.fillRect(-x - w, y, w, 2);
+                ctx.fillRect(x, y, w, 2);
+            }
+            ctx.fillStyle = '#e0a52a';
+            for (const [y, x, w] of goldRows) {
+                ctx.fillRect(-x - w + 2, y, Math.max(2, w - 3), 2);
+                ctx.fillRect(x + 1, y, Math.max(2, w - 3), 2);
+            }
+            // Bright gold inlay marks on each broad blade.
+            ctx.fillStyle = '#ffd45a';
+            ctx.fillRect(-18, -15, 3, 2);
+            ctx.fillRect(15, -15, 3, 2);
+            ctx.fillRect(-16, -11, 4, 2);
+            ctx.fillRect(12, -11, 4, 2);
+            ctx.fillRect(-13, -7, 3, 2);
+            ctx.fillRect(10, -7, 3, 2);
+
+            // Thick central socket joins both heads; gold bands frame the haft.
+            ctx.fillStyle = '#6f4714';
+            ctx.fillRect(-4, -19, 8, 21);
+            ctx.fillStyle = '#d69a20';
+            ctx.fillRect(-5, -18, 10, 3);
+            ctx.fillRect(-5, -3, 10, 4);
+            ctx.fillStyle = '#f6c64b';
+            ctx.fillRect(-3, -17, 2, 12);
+            ctx.fillRect(2, -17, 1, 12);
+            ctx.fillStyle = '#8a5a16';
+            ctx.fillRect(-2, -14, 4, 8);
+
+            // Straight, stout brown haft with a dark edge and warm wooden highlight.
+            ctx.fillStyle = '#4b250d';
+            ctx.fillRect(-2, 1, 4, 17);
+            ctx.fillStyle = '#8f4517';
+            ctx.fillRect(-1, 2, 2, 14);
+            ctx.fillStyle = '#c16a24';
+            ctx.fillRect(0, 3, 1, 12);
+            ctx.fillStyle = '#d69a20';
+            ctx.fillRect(-3, 0, 6, 3);
+            ctx.fillRect(-3, 15, 6, 3);
+            ctx.fillStyle = '#f6c64b';
+            ctx.fillRect(-2, 1, 1, 2);
+            ctx.fillRect(-2, 16, 2, 1);
 
         }
         ctx.restore();
