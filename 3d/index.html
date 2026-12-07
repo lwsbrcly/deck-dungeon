@@ -972,9 +972,9 @@
             // 9♦ Great Axe — upright, hard-edged pixel sprite.
             // Broad double heads are built from integer pixel blocks, mirrored around the haft.
             const bladeRows = [
-                [-20, 15, 6], [-18, 12, 10], [-16, 10, 13],
-                [-14, 9, 14], [-12, 8, 14], [-10, 8, 13],
-                [-8, 9, 11], [-6, 11, 8], [-4, 14, 5]
+                [-20, 4, 8], [-18, 4, 12], [-16, 4, 15],
+                [-14, 4, 16], [-12, 4, 16], [-10, 4, 15],
+                [-8, 4, 13], [-6, 4, 10], [-4, 4, 7]
             ];
 
             // Silver outer cutting edges and dark bevel.
@@ -997,8 +997,8 @@
             // Gold inlaid faces: chunky stepped panels, not thin outlines.
             ctx.fillStyle = '#9a6814';
             const goldRows = [
-                [-17, 14, 7], [-15, 12, 9], [-13, 11, 10],
-                [-11, 11, 9], [-9, 12, 7], [-7, 14, 5]
+                [-17, 5, 6], [-15, 5, 8], [-13, 5, 9],
+                [-11, 5, 8], [-9, 5, 7], [-7, 5, 5]
             ];
             for (const [y, x, w] of goldRows) {
                 ctx.fillRect(-x - w, y, w, 2);
@@ -3521,75 +3521,71 @@
                 ctx.fillRect(-15, -62, 4, 9);
                 ctx.fillRect(-1, -62, 2, 9);
             } else if (wVal === 9) {
-                // Great Axe: render the user's pixel-art design directly from a compact pixel map.
-                // The source cells are enlarged with nearest-neighbour scaling only.
-                const AXE_MAP = [
-                    "....##....................##....",
-                    "...####..................####...",
-                    "..######................######..",
-                    ".########..............########.",
-                    "##########............##########",
-                    "###########..........###########",
-                    "############........############",
-                    "#############......#############",
-                    "##############....##############",
-                    ".##############..##############.",
-                    "..############....############..",
-                    "...##########......##########...",
-                    "....########........########....",
-                    ".....######..........######.....",
-                    "......####............####......",
-                    ".......##..............##.......",
-                    "...............##...............",
-                    "...............##...............",
-                    "...............##...............",
-                    "...............##...............",
-                    "...............##...............",
-                    "...............##...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    ".............######..............",
-                    "............########.............",
-                    "............########.............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####...............",
-                    "..............####..............."
+                // Great Axe: matching mirrored double-blade pixel construction.
+                // Both cutting heads begin beside the central socket and extend outward.
+                ctx.save();
+                ctx.translate(0, -55);
+                ctx.scale(1.45, 1.45);
+
+                const bladeRows = [
+                    [-20, 4, 8], [-18, 4, 12], [-16, 4, 15],
+                    [-14, 4, 16], [-12, 4, 16], [-10, 4, 15],
+                    [-8, 4, 13], [-6, 4, 10], [-4, 4, 7]
                 ];
-                const AXE_COLORS = [
-                    null, "#d2d2d1", "#9fa2a5", "#777b80",
-                    "#e0ad35", "#b97e1f", "#87501d", "#65351d"
+                ctx.fillStyle = '#73777c';
+                for (const [y, x, w] of bladeRows) {
+                    ctx.fillRect(-x - w, y, w, 2);
+                    ctx.fillRect(x, y, w, 2);
+                }
+                ctx.fillStyle = '#c7cbd0';
+                for (const [y, x, w] of bladeRows) {
+                    ctx.fillRect(-x - w + 2, y, Math.max(2, w - 3), 2);
+                    ctx.fillRect(x + 1, y, Math.max(2, w - 3), 2);
+                }
+                ctx.fillStyle = '#e2e5e8';
+                ctx.fillRect(-20, -16, 3, 4);
+                ctx.fillRect(17, -16, 3, 4);
+
+                const goldRows = [
+                    [-17, 5, 6], [-15, 5, 8], [-13, 5, 9],
+                    [-11, 5, 8], [-9, 5, 7], [-7, 5, 5]
                 ];
-                const axeCanvas = document.createElement('canvas');
-                axeCanvas.width = 34;
-                axeCanvas.height = AXE_MAP.length;
-                const axeCtx = axeCanvas.getContext('2d');
-                axeCtx.imageSmoothingEnabled = false;
-                const axeImage = axeCtx.createImageData(34, AXE_MAP.length);
-                for (let py = 0; py < AXE_MAP.length; py++) {
-                    const row = AXE_MAP[py].padEnd(34, '.');
-                    for (let px = 0; px < 34; px++) {
-                        const cell = row[px];
-                        if (cell === '.') continue;
-                        const shade = ((px + py) % 7 === 0) ? 3 : ((px * 3 + py) % 5 === 0 ? 2 : 1);
-                        let color;
-                        if (py < 16) {
-                            color = (cell === '#' && (px < 15 || px > 18))
-                                ? (px % 3 === 0 ? "#e0ad35" : "#b97e1f")
-                                : (px % 4 === 0 ? "#d2d2d1" : "#9fa2a5");
-                        } else if (py < 35) {
-                            color = py < 23 ? "#777b80" : "#d2d2d1";
-                        } else {
+                ctx.fillStyle = '#9a6814';
+                for (const [y, x, w] of goldRows) {
+                    ctx.fillRect(-x - w, y, w, 2);
+                    ctx.fillRect(x, y, w, 2);
+                }
+                ctx.fillStyle = '#e0a52a';
+                for (const [y, x, w] of goldRows) {
+                    ctx.fillRect(-x - w + 2, y, Math.max(2, w - 3), 2);
+                    ctx.fillRect(x + 1, y, Math.max(2, w - 3), 2);
+                }
+                ctx.fillStyle = '#ffd45a';
+                ctx.fillRect(-16, -15, 3, 2);
+                ctx.fillRect(13, -15, 3, 2);
+                ctx.fillRect(-14, -11, 3, 2);
+                ctx.fillRect(11, -11, 3, 2);
+
+                // Central socket, continuous haft and end bands.
+                ctx.fillStyle = '#6f4714';
+                ctx.fillRect(-4, -19, 8, 21);
+                ctx.fillStyle = '#d69a20';
+                ctx.fillRect(-5, -18, 10, 3);
+                ctx.fillRect(-5, -3, 10, 4);
+                ctx.fillStyle = '#f6c64b';
+                ctx.fillRect(-3, -17, 2, 12);
+                ctx.fillRect(2, -17, 1, 12);
+                ctx.fillStyle = '#4b250d';
+                ctx.fillRect(-2, 1, 4, 17);
+                ctx.fillStyle = '#8f4517';
+                ctx.fillRect(-1, 2, 2, 14);
+                ctx.fillStyle = '#c16a24';
+                ctx.fillRect(0, 3, 1, 12);
+                ctx.fillStyle = '#d69a20';
+                ctx.fillRect(-3, 0, 6, 3);
+                ctx.fillRect(-3, 15, 6, 3);
+                ctx.restore();
+            } else {
                             color = py % 6 < 2 ? "#b97e1f" : (py % 6 < 4 ? "#87501d" : "#65351d");
                         }
                         const rgb = color.match(/[a-f0-9]{2}/gi).map(v => parseInt(v, 16));
