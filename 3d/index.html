@@ -3477,76 +3477,107 @@
                 ctx.fillRect(-15, -62, 4, 9);
                 ctx.fillRect(-1, -62, 2, 9);
             } else if (wVal === 9) {
-                // New mirrored crescent great axe: slate-steel body, gold inlay,
-                // icy silver cutting bevels, and a reinforced central haft.
-                const drawCrescentBlade = (side) => {
+                // Great Axe: use the supplied drawing geometry exactly, scaled to the first-person view.
+                function drawGreatAxe(ctx, x, y, scale = 1, rotation = 0) {
                     ctx.save();
-                    ctx.scale(side, 1);
+                    ctx.translate(x, y);
+                    if (rotation !== 0) ctx.rotate(rotation);
+                    ctx.scale(scale, scale);
 
-                    // Outer steel crescent.
-                    ctx.fillStyle = '#64748b';
-                    ctx.beginPath();
-                    ctx.moveTo(3, -76);
-                    ctx.bezierCurveTo(22, -82, 43, -78, 55, -63);
-                    ctx.bezierCurveTo(48, -57, 43, -48, 40, -38);
-                    ctx.bezierCurveTo(34, -23, 21, -17, 3, -22);
-                    ctx.bezierCurveTo(18, -31, 26, -43, 28, -53);
-                    ctx.bezierCurveTo(27, -63, 17, -71, 3, -76);
-                    ctx.closePath();
-                    ctx.fill();
+                    // Offset vertically so (0, 0) sits right in the visual center of the axe.
+                    ctx.translate(0, -325);
 
-                    // Gold inset follows the inner sweep.
-                    ctx.fillStyle = '#d6a83b';
-                    ctx.beginPath();
-                    ctx.moveTo(7, -71);
-                    ctx.bezierCurveTo(23, -75, 39, -72, 48, -63);
-                    ctx.bezierCurveTo(42, -55, 37, -46, 34, -38);
-                    ctx.bezierCurveTo(29, -29, 20, -25, 9, -26);
-                    ctx.bezierCurveTo(21, -36, 28, -47, 31, -56);
-                    ctx.bezierCurveTo(29, -63, 20, -68, 7, -71);
-                    ctx.closePath();
-                    ctx.fill();
+                    const COLORS = {
+                        socketCollar: '#6C7A8E',
+                        handleShaft: '#647286',
+                        bladeBody: '#9DA7B8',
+                        bladeEdge: '#DCE4EE',
+                        goldInlay: '#DFB23C'
+                    };
 
-                    // Bright icy bevel traces the cutting edge.
-                    ctx.strokeStyle = '#e2e8f0';
-                    ctx.lineWidth = 2.2;
-                    ctx.beginPath();
-                    ctx.moveTo(55, -63);
-                    ctx.bezierCurveTo(48, -57, 43, -48, 40, -38);
-                    ctx.bezierCurveTo(34, -23, 21, -17, 3, -22);
-                    ctx.stroke();
+                    const arcCenterX = -48.62;
+                    const arcCenterY = 213.78;
+                    const arcRadius = 273.85;
+                    const startAngle = Math.atan2(36 - arcCenterY, 160 - arcCenterX);
+                    const endAngle = Math.atan2(412 - arcCenterY, 125 - arcCenterX);
+                    const bevelWidth = 22;
+                    const steelBorder = 16;
 
-                    ctx.strokeStyle = '#fef3c7';
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(11, -68);
-                    ctx.bezierCurveTo(27, -70, 39, -66, 44, -62);
-                    ctx.stroke();
+                    function traceBladeSilhouette() {
+                        ctx.beginPath();
+                        ctx.moveTo(160, 36);
+                        ctx.arc(arcCenterX, arcCenterY, arcRadius, startAngle, endAngle, false);
+                        ctx.lineTo(108, 336);
+                        ctx.bezierCurveTo(100, 212, 32, 212, 17, 272);
+                        ctx.lineTo(0, 272);
+                        ctx.lineTo(0, 152);
+                        ctx.lineTo(17, 152);
+                        ctx.bezierCurveTo(82, 152, 86, 132, 72, 104);
+                        ctx.bezierCurveTo(106, 90, 136, 66, 160, 36);
+                        ctx.closePath();
+                    }
+
+                    function drawBladeWing() {
+                        ctx.save();
+                        traceBladeSilhouette();
+                        ctx.fillStyle = COLORS.bladeBody;
+                        ctx.fill();
+                        ctx.clip();
+
+                        ctx.fillStyle = COLORS.goldInlay;
+                        ctx.fill();
+
+                        ctx.strokeStyle = COLORS.bladeBody;
+                        ctx.lineJoin = 'round';
+                        ctx.lineCap = 'butt';
+                        ctx.lineWidth = steelBorder * 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-20, 152);
+                        ctx.lineTo(17, 152);
+                        ctx.bezierCurveTo(82, 152, 86, 132, 72, 104);
+                        ctx.bezierCurveTo(106, 90, 136, 66, 160, 36);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.moveTo(125, 412);
+                        ctx.lineTo(108, 336);
+                        ctx.bezierCurveTo(100, 212, 32, 212, 17, 272);
+                        ctx.lineTo(-20, 272);
+                        ctx.stroke();
+
+                        ctx.lineWidth = (bevelWidth + steelBorder) * 2;
+                        ctx.beginPath();
+                        ctx.arc(arcCenterX, arcCenterY, arcRadius, startAngle - 0.15, endAngle + 0.15, false);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = COLORS.bladeEdge;
+                        ctx.lineWidth = bevelWidth * 2;
+                        ctx.lineCap = 'butt';
+                        ctx.beginPath();
+                        ctx.arc(arcCenterX, arcCenterY, arcRadius, startAngle - 0.15, endAngle + 0.15, false);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    drawBladeWing();
+
+                    ctx.save();
+                    ctx.scale(-1, 1);
+                    drawBladeWing();
                     ctx.restore();
-                };
 
-                // Haft behind the twin blades.
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(-4, -78, 8, 66);
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(-1.5, -77, 2, 63);
+                    ctx.fillStyle = COLORS.handleShaft;
+                    ctx.fillRect(-12, 285, 24, 339);
 
-                drawCrescentBlade(-1);
-                drawCrescentBlade(1);
+                    ctx.fillStyle = COLORS.socketCollar;
+                    ctx.fillRect(-18, 104, 36, 181);
+                    ctx.fillRect(-18, 443, 36, 181);
 
-                // Reinforced socket, gold collars, and bright central ridge.
-                ctx.fillStyle = '#334155';
-                ctx.fillRect(-8, -63, 16, 8);
-                ctx.fillRect(-7, -34, 14, 7);
-                ctx.fillStyle = '#d6a83b';
-                ctx.fillRect(-7, -61, 14, 2);
-                ctx.fillRect(-6, -32, 12, 2);
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillRect(-2, -59, 4, 25);
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(-5, -18, 10, 4);
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(-3, -17, 6, 2);
+                    ctx.restore();
+                }
+
+                // The supplied drawing's lower grip meets the existing hand at this placement.
+                drawGreatAxe(ctx, 0, -42, 0.14, 0);
             } else {
                 // Swords: 4 Short Sword, 6 Longsword, 10 Greatsword
                 const bladeH = wVal === 4 ? 38 : (wVal === 6 ? 50 : 62);
