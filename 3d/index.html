@@ -866,17 +866,15 @@
         ctx.fillStyle = '#1f2937';
         ctx.fillRect(15, 42, 18, 2);
 
-        // Keep the Great Axe crisp and unhaloed; other weapons retain their aura.
-        if (val !== 9) {
-            ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-            ctx.beginPath();
-            ctx.arc(24, 22, 13, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        // Shared translucent weapon-pedestal aura.
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.beginPath();
+        ctx.arc(24, 22, 13, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.save();
         ctx.translate(24, 22);
-        if (val !== 9) ctx.rotate(-Math.PI / 5);
+        ctx.rotate(-Math.PI / 5);
 
         if (val === 2) {
             // 2♦ Dagger
