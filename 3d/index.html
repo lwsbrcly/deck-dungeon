@@ -3482,7 +3482,7 @@
                     ctx.save();
                     ctx.translate(x, y);
                     if (rotation !== 0) ctx.rotate(rotation);
-                    ctx.scale(scale, scale);
+                    ctx.scale(scale, scale * 0.8);
 
                     // Offset vertically so (0, 0) sits right in the visual center of the axe.
                     ctx.translate(0, -325);
@@ -3577,7 +3577,7 @@
                 }
 
                 // The supplied drawing's lower grip meets the existing hand at this placement.
-                drawGreatAxe(ctx, 0, -42, 0.14, 0);
+                drawGreatAxe(ctx, 0, -34, 0.14, 0);
             } else {
                 // Swords: 4 Short Sword, 6 Longsword, 10 Greatsword
                 const bladeH = wVal === 4 ? 38 : (wVal === 6 ? 50 : 62);
