@@ -866,11 +866,13 @@
         ctx.fillStyle = '#1f2937';
         ctx.fillRect(15, 42, 18, 2);
 
-        // Glowing aura behind weapon
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-        ctx.beginPath();
-        ctx.arc(24, 22, 13, 0, Math.PI * 2);
-        ctx.fill();
+        // Keep the Great Axe crisp and unhaloed; other weapons retain their aura.
+        if (val !== 9) {
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+            ctx.beginPath();
+            ctx.arc(24, 22, 13, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         ctx.save();
         ctx.translate(24, 22);
