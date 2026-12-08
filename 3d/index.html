@@ -3136,11 +3136,13 @@
             }
         }
 
-        // Room Lighting: each fixture contributes an equal, linear increase in ambient brightness.
+        // Room Lighting: 4 lights is neutral; fewer darken the scene, extra lights brighten it.
         const lights = state.roomLights || DEFAULT_ROOM_LIGHTS;
         const lightCount = Object.values(lights).filter(Boolean).length;
-        const roomBrightness = Math.min(0.4 + lightCount * 0.15, 1); // 40% with no lights, up to 100% with four or more.
-        const ambientDarkness = 1 - roomBrightness;
+        const brightnessLevels = [0.40, 0.55, 0.70, 0.85, 1.00, 1.10, 1.20];
+        const roomBrightness = brightnessLevels[Math.min(lightCount, 6)];
+        const ambientDarkness = Math.max(0, 1 - roomBrightness);
+        const ambientGlow = Math.max(0, roomBrightness - 1);
 
         const torchY = backY + Math.floor(backH * 0.36);
         const sideProgress = 0.55;
@@ -3182,10 +3184,19 @@
         // 5. Render Dual-Hand First-Person Viewmodel (Left Fist + Right Equipped Weapon)
         renderFirstPersonViewmodel(ctx, W, H, walkStrideBob);
 
-        // Apply room brightness after drawing the room, creatures, and viewmodel.
+        // Apply ambient darkness below the four-light baseline, or additive light above it.
         // The transition fade below remains a separate effect.
-        ctx.fillStyle = `rgba(4, 4, 7, ${ambientDarkness.toFixed(2)})`;
-        ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
+        if (ambientDarkness > 0) {
+            ctx.fillStyle = `rgba(4, 4, 7, ${ambientDarkness.toFixed(2)})`;
+            ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
+        }
+        if (ambientGlow > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = `rgba(255, 255, 255, ${ambientGlow.toFixed(2)})`;
+            ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
+            ctx.restore();
+        }
 
         // 6. Darkness / Torchlight Illumination Vignette
         if (roomLight < 0.99) {
