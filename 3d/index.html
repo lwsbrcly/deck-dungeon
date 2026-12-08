@@ -3149,7 +3149,7 @@
         // Room Lighting: each fixture contributes an equal, linear increase in ambient brightness.
         const lights = state.roomLights || DEFAULT_ROOM_LIGHTS;
         const lightCount = Object.values(lights).filter(Boolean).length;
-        const roomBrightness = 0.18 + lightCount * 0.10; // 18% with no lights, up to 78% with all six.
+        const roomBrightness = 0.38 + lightCount * 0.10; // 38% with no lights, up to 98% with all six.
         const ambientDarkness = 1 - roomBrightness;
 
         const torchY = backY + Math.floor(backH * 0.36);
