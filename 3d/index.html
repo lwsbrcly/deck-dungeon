@@ -3139,7 +3139,7 @@
         // Room Lighting: 4 lights is neutral; fewer darken the scene, extra lights brighten it.
         const lights = state.roomLights || DEFAULT_ROOM_LIGHTS;
         const lightCount = Object.values(lights).filter(Boolean).length;
-        const brightnessLevels = [0.40, 0.55, 0.70, 0.85, 1.00, 1.10, 1.20];
+        const brightnessLevels = [0.52, 0.64, 0.76, 0.88, 1.00, 1.08, 1.16];
         const roomBrightness = brightnessLevels[Math.min(lightCount, 6)];
         const ambientDarkness = Math.max(0, 1 - roomBrightness);
         const ambientGlow = Math.max(0, roomBrightness - 1);
