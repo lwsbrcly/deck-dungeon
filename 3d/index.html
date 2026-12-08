@@ -4539,13 +4539,20 @@
         // option remains independent of gender, hairstyle, and headwear.
         const faceAccessory = state.appearance.faceAccessory;
         if (faceAccessory === 1) {
-            // Moustache: two swept curls with a dark centre.
+            // Moustache: a joined, arched n-shape with a dark outline for depth.
             targetCtx.fillStyle = hair.dark;
-            targetCtx.fillRect(25, 33, 5, 3);
-            targetCtx.fillRect(34, 33, 5, 3);
-            targetCtx.fillRect(22, 34, 5, 2);
-            targetCtx.fillRect(37, 34, 5, 2);
-            targetCtx.fillRect(29, 34, 6, 3);
+            targetCtx.fillRect(22, 34, 7, 3);
+            targetCtx.fillRect(25, 32, 7, 5);
+            targetCtx.fillRect(29, 33, 6, 4);
+            targetCtx.fillRect(32, 32, 7, 5);
+            targetCtx.fillRect(35, 34, 7, 3);
+            targetCtx.fillRect(27, 35, 10, 2);
+            targetCtx.fillStyle = hair.main;
+            targetCtx.fillRect(24, 34, 5, 2);
+            targetCtx.fillRect(27, 33, 4, 3);
+            targetCtx.fillRect(30, 34, 4, 2);
+            targetCtx.fillRect(33, 33, 4, 3);
+            targetCtx.fillRect(36, 34, 4, 2);
         } else if (faceAccessory === 2) {
             // Full beard: broad jawline with a tapered, shaded lower point.
             targetCtx.fillStyle = hair.dark;
