@@ -3146,8 +3146,17 @@
             }
         }
 
-        // Room Lighting (6 independent light fixtures, each rolled at 33% chance per room)
+        // Room Lighting: each fixture contributes an equal, linear increase in ambient brightness.
         const lights = state.roomLights || DEFAULT_ROOM_LIGHTS;
+        const lightCount = Object.values(lights).filter(Boolean).length;
+        const roomBrightness = 0.18 + lightCount * 0.10; // 18% with no lights, up to 78% with all six.
+        const ambientDarkness = 1 - roomBrightness;
+
+        // Darken the room architecture before drawing the light sources, so their glows
+        // remain visible as distinct pools rather than being flattened by the darkness.
+        ctx.fillStyle = `rgba(4, 4, 7, ${ambientDarkness.toFixed(2)})`;
+        ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
+
         const torchY = backY + Math.floor(backH * 0.36);
         const sideProgress = 0.55;
         const sideTorchY = Math.floor((H * 0.44) * (1 - sideProgress) + (backY + backH * 0.40) * sideProgress);
@@ -3182,11 +3191,6 @@
                 state.time
             );
         }
-        if (!lights.backLeft && !lights.backRight && !lights.sideLeft && !lights.sideRight && !lights.lantern && !lights.brazier) {
-            ctx.fillStyle = 'rgba(6, 8, 16, 0.36)';
-            ctx.fillRect(0, 0, W, H);
-        }
-
         // 4. Render the 4 Billboarded Room Entities
         renderRoomSprites(ctx, W, H, backY + backH, archX + archW * 0.5, archY + archH);
 
