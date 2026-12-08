@@ -3152,11 +3152,6 @@
         const roomBrightness = 0.18 + lightCount * 0.10; // 18% with no lights, up to 78% with all six.
         const ambientDarkness = 1 - roomBrightness;
 
-        // Darken the room architecture before drawing the light sources, so their glows
-        // remain visible as distinct pools rather than being flattened by the darkness.
-        ctx.fillStyle = `rgba(4, 4, 7, ${ambientDarkness.toFixed(2)})`;
-        ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
-
         const torchY = backY + Math.floor(backH * 0.36);
         const sideProgress = 0.55;
         const sideTorchY = Math.floor((H * 0.44) * (1 - sideProgress) + (backY + backH * 0.40) * sideProgress);
@@ -3196,6 +3191,11 @@
 
         // 5. Render Dual-Hand First-Person Viewmodel (Left Fist + Right Equipped Weapon)
         renderFirstPersonViewmodel(ctx, W, H, walkStrideBob);
+
+        // Apply room brightness after drawing the room, creatures, and viewmodel.
+        // The transition fade below remains a separate effect.
+        ctx.fillStyle = `rgba(4, 4, 7, ${ambientDarkness.toFixed(2)})`;
+        ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
 
         // 6. Darkness / Torchlight Illumination Vignette
         if (roomLight < 0.99) {
