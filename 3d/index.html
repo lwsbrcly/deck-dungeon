@@ -4554,18 +4554,40 @@
             targetCtx.fillRect(33, 33, 4, 3);
             targetCtx.fillRect(36, 34, 4, 2);
         } else if (faceAccessory === 2) {
-            // Full beard: broad jawline with a tapered, shaded lower point.
+            // Full beard: solid dark base with a scooped upper edge and a
+            // chestnut, outlined moustache layered over the beard.
+            targetCtx.beginPath();
+            targetCtx.moveTo(18, 35);
+            targetCtx.quadraticCurveTo(32, 43, 46, 35);
+            targetCtx.lineTo(46, 43);
+            targetCtx.lineTo(44, 46);
+            targetCtx.lineTo(40, 49);
+            targetCtx.lineTo(24, 49);
+            targetCtx.lineTo(20, 46);
+            targetCtx.lineTo(18, 43);
+            targetCtx.closePath();
             targetCtx.fillStyle = hair.dark;
-            targetCtx.fillRect(18, 35, 28, 8);
-            targetCtx.fillRect(20, 42, 24, 4);
-            targetCtx.fillRect(24, 46, 16, 3);
-            targetCtx.fillStyle = hair.main;
-            targetCtx.fillRect(20, 36, 5, 5);
-            targetCtx.fillRect(39, 36, 5, 5);
-            targetCtx.fillRect(27, 39, 10, 5);
-            targetCtx.fillRect(29, 45, 6, 2);
-            targetCtx.fillStyle = hair.dark;
-            targetCtx.fillRect(28, 35, 8, 3);
+            targetCtx.fill();
+
+            // One continuous inverted arch, with short sides descending
+            // on either side of the mouth.
+            const drawBeardMoustache = () => {
+                targetCtx.beginPath();
+                targetCtx.moveTo(25, 45);
+                targetCtx.lineTo(25, 41);
+                targetCtx.bezierCurveTo(25, 33, 39, 33, 39, 41);
+                targetCtx.lineTo(39, 45);
+            };
+            targetCtx.lineCap = 'butt';
+            targetCtx.lineJoin = 'round';
+            drawBeardMoustache();
+            targetCtx.strokeStyle = hair.dark;
+            targetCtx.lineWidth = 4;
+            targetCtx.stroke();
+            drawBeardMoustache();
+            targetCtx.strokeStyle = hair.main;
+            targetCtx.lineWidth = 2;
+            targetCtx.stroke();
         } else if (faceAccessory === 3) {
             // Stubble: tiny, irregular beard-shadow pixels along jaw and chin.
             targetCtx.fillStyle = hair.dark;
