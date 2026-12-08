@@ -1157,11 +1157,7 @@
             ctx.fillRect(22, 32, 1, 1); ctx.fillRect(25, 32, 1, 1);
         } else if (val === 3 && suit === 'spades') {
             // 3♠ Slime — a squat, translucent green dungeon ooze with bubbles and a glossy highlight
-            // Ground shadow and spreading puddle
-            ctx.fillStyle = 'rgba(4, 18, 12, 0.55)';
-            ctx.beginPath();
-            ctx.ellipse(24, 42, 16, 3, 0, 0, Math.PI * 2);
-            ctx.fill();
+            // Ground shadow 
             ctx.fillStyle = '#166534';
             ctx.beginPath();
             ctx.moveTo(8, 37); ctx.lineTo(10, 31); ctx.lineTo(14, 28);
@@ -1200,12 +1196,6 @@
             ctx.fillStyle = '#f0fdf4';
             ctx.fillRect(19, 28, 1, 1);
             ctx.fillRect(28, 28, 1, 1);
-            // A couple of floating bubbles
-            ctx.fillStyle = '#bbf7d0';
-            ctx.fillRect(34, 13, 2, 2);
-            ctx.fillRect(37, 10, 3, 3);
-            ctx.fillStyle = '#4ade80';
-            ctx.fillRect(35, 14, 1, 1);
         } else if (val <= 3) {
             const isSpade = suit === 'spades';
             if (isSpade) {
@@ -3149,7 +3139,7 @@
         // Room Lighting: each fixture contributes an equal, linear increase in ambient brightness.
         const lights = state.roomLights || DEFAULT_ROOM_LIGHTS;
         const lightCount = Object.values(lights).filter(Boolean).length;
-        const roomBrightness = 0.38 + lightCount * 0.10; // 38% with no lights, up to 98% with all six.
+        const roomBrightness = Math.min(0.4 + lightCount * 0.15, 1); // 40% with no lights, up to 100% with four or more.
         const ambientDarkness = 1 - roomBrightness;
 
         const torchY = backY + Math.floor(backH * 0.36);
