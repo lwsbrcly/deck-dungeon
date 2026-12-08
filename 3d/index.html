@@ -180,7 +180,7 @@
             <canvas id="dungeon-canvas" class="w-full h-full block"></canvas>
             <div class="crt-scanlines absolute inset-0"></div>
 
-            <div id="held-weapon-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 pointer-events-none">
+            <div id="held-weapon-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 pointer-events-auto">
                 <div class="doom-panel relative w-full max-w-sm p-4 rounded pointer-events-auto border-2 border-amber-500 shadow-2xl">
                     <button id="held-weapon-close" type="button" class="doom-btn absolute top-2 right-2 w-8 h-8 flex items-center justify-center text-lg font-bold rounded text-amber-300" aria-label="Close weapon description">X</button>
                     <div class="pr-9">
@@ -1944,12 +1944,19 @@
     // ----------------------------------------------------------------------------
     // 4. CORE GAME STATE, UNDO HISTORY & SCOUNDREL ENGINE
     // ----------------------------------------------------------------------------
-    const ROOM_LIGHT_TYPES = ['back', 'side', 'lantern', 'brazier', 'unlit'];
+    const DEFAULT_ROOM_LIGHTS = {
+        backLeft: true,
+        backRight: true,
+        sideLeft: false,
+        sideRight: false,
+        lantern: false,
+        brazier: false
+    };
 
     const state = {
         deck: [],
         room: [null, null, null, null],
-        roomLightType: 'back',
+        roomLights: { ...DEFAULT_ROOM_LIGHTS },
         resolvedThisRoom: 0,
         healedThisRoom: false,
         fledLastTurn: false,
@@ -2100,7 +2107,19 @@
         return array;
     }
 
-    function rollRoomLighting() {
+    function areRoomLightsEqual(a, b) {
+        if (!a || !b) return false;
+        return (
+            Boolean(a.backLeft) === Boolean(b.backLeft) &&
+            Boolean(a.backRight) === Boolean(b.backRight) &&
+            Boolean(a.sideLeft) === Boolean(b.sideLeft) &&
+            Boolean(a.sideRight) === Boolean(b.sideRight) &&
+            Boolean(a.lantern) === Boolean(b.lantern) &&
+            Boolean(a.brazier) === Boolean(b.brazier)
+        );
+    }
+
+    function rollRoomLighting(previousLights = null) {
         let baseSeed = 0n;
         if (state.deckId && state.deckId !== 'PERFECT') {
             try {
@@ -2111,7 +2130,20 @@
         }
         const roomSalt = (BigInt(state.roomNumber) * 0x9e3779b97f4a7c15n) ^ (BigInt(state.deck.length) * 0xbf58476d1ce4e5b9n);
         const rng = createSeededRandom(baseSeed ^ roomSalt);
-        return ROOM_LIGHT_TYPES[Math.floor(rng() * ROOM_LIGHT_TYPES.length)];
+
+        let candidate;
+        do {
+            candidate = {
+                backLeft: rng() < 0.33,
+                backRight: rng() < 0.33,
+                sideLeft: rng() < 0.33,
+                sideRight: rng() < 0.33,
+                lantern: rng() < 0.33,
+                brazier: rng() < 0.33
+            };
+        } while (previousLights && areRoomLightsEqual(candidate, previousLights));
+
+        return candidate;
     }
 
     async function seedFromDeck(deck) {
@@ -2246,7 +2278,7 @@
         state.history.push({
             deck: state.deck.map(c => ({ ...c })),
             room: state.room.map(c => (c ? { ...c } : null)),
-            roomLightType: state.roomLightType,
+            roomLights: { ...state.roomLights },
             resolvedThisRoom: state.resolvedThisRoom,
             healedThisRoom: state.healedThisRoom,
             fledLastTurn: state.fledLastTurn,
@@ -2264,7 +2296,7 @@
 
         state.deck = snap.deck;
         state.room = snap.room;
-        state.roomLightType = snap.roomLightType || 'back';
+        state.roomLights = snap.roomLights ? { ...snap.roomLights } : { ...DEFAULT_ROOM_LIGHTS };
         state.resolvedThisRoom = snap.resolvedThisRoom;
         state.healedThisRoom = snap.healedThisRoom;
         state.fledLastTurn = snap.fledLastTurn;
@@ -2293,7 +2325,7 @@
     function startNewGame(customDeckId = '') {
         state.deck = buildAndShuffleDeck(customDeckId);
         state.room = [null, null, null, null];
-        state.roomLightType = 'back';
+        state.roomLights = { ...DEFAULT_ROOM_LIGHTS };
         state.resolvedThisRoom = 0;
         state.healedThisRoom = false;
         state.fledLastTurn = false;
@@ -2334,7 +2366,7 @@
         }
         state.resolvedThisRoom = 0;
         state.healedThisRoom = false;
-        state.roomLightType = rollRoomLighting();
+        state.roomLights = rollRoomLighting(isInitial ? null : state.roomLights);
 
         for (let i = 0; i < 4; i++) {
             if (state.room[i] === null && state.deck.length > 0) {
@@ -2905,7 +2937,6 @@
             if (state.pendingWeaponSlot === activeIdx) {
                 weaponActions.classList.remove('hidden');
                 desc.innerHTML = `<span class="text-stone-300 italic">${WEAPON_DESCRIPTIONS[c.value]}</span> Equip the <strong class="text-amber-300">${c.name}</strong>?`;
-                desc.innerHTML = `<span class="text-stone-300 italic">${weaponDescriptions[c.value]}</span> Equip the <strong class="text-amber-300">${c.name}</strong>?`;
             } else {
                 desc.innerHTML = `<span class="text-stone-300 italic">${WEAPON_DESCRIPTIONS[c.value]}</span>`;
             }
@@ -3115,18 +3146,25 @@
             }
         }
 
-        // Room Lighting (1 random fixture setup per room)
-        const lightType = state.roomLightType || 'back';
+        // Room Lighting (6 independent light fixtures, each rolled at 33% chance per room)
+        const lights = state.roomLights || DEFAULT_ROOM_LIGHTS;
         const torchY = backY + Math.floor(backH * 0.36);
-        if (lightType === 'back') {
+        const sideProgress = 0.55;
+        const sideTorchY = Math.floor((H * 0.44) * (1 - sideProgress) + (backY + backH * 0.40) * sideProgress);
+
+        if (lights.backLeft) {
             drawWallTorch(ctx, backX + Math.floor(backW * 0.14), torchY, state.time);
+        }
+        if (lights.backRight) {
             drawWallTorch(ctx, backX + Math.floor(backW * 0.86), torchY, state.time + 1.7);
-        } else if (lightType === 'side') {
-            const sideProgress = 0.55;
-            const sideTorchY = Math.floor((H * 0.44) * (1 - sideProgress) + (backY + backH * 0.40) * sideProgress);
+        }
+        if (lights.sideLeft) {
             drawSideWallTorch(ctx, Math.floor(backX * sideProgress), sideTorchY, state.time, true);
+        }
+        if (lights.sideRight) {
             drawSideWallTorch(ctx, Math.floor(W - (W - (backX + backW)) * sideProgress), sideTorchY, state.time + 1.5, false);
-        } else if (lightType === 'lantern') {
+        }
+        if (lights.lantern) {
             drawCeilingLantern(
                 ctx,
                 Math.floor(W * 0.5),
@@ -3135,14 +3173,16 @@
                 state.time,
                 backY + backH + Math.floor((H - (backY + backH)) * 0.18)
             );
-        } else if (lightType === 'brazier') {
+        }
+        if (lights.brazier) {
             drawFloorBrazier(
                 ctx,
                 Math.floor(W * 0.10),
                 backY + backH + Math.floor((H - (backY + backH)) * 0.72),
                 state.time
             );
-        } else if (lightType === 'unlit') {
+        }
+        if (!lights.backLeft && !lights.backRight && !lights.sideLeft && !lights.sideRight && !lights.lantern && !lights.brazier) {
             ctx.fillStyle = 'rgba(6, 8, 16, 0.36)';
             ctx.fillRect(0, 0, W, H);
         }
@@ -4851,6 +4891,21 @@
     });
 
     document.getElementById('held-weapon-close').addEventListener('click', closeHeldWeaponDescription);
+
+    const heldWeaponModal = document.getElementById('held-weapon-modal');
+    document.getElementById('held-weapon-close').addEventListener('click', closeHeldWeaponDescription);
+
+    document.addEventListener('click', (e) => {
+        if (heldWeaponModal.classList.contains('hidden')) return;
+        // Ignore the click on the equipped weapon itself that just opened the modal
+        if (e.target === canvas) return;
+        // Close if the click was outside the inner doom-panel card
+        const card = heldWeaponModal.firstElementChild;
+        if (!card.contains(e.target)) {
+            closeHeldWeaponDescription();
+        }
+    });
+
     document.getElementById('insp-btn-close').addEventListener('click', () => {
         clearSelection();
     });
