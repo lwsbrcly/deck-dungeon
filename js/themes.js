@@ -1182,40 +1182,60 @@ const THEMES = {
         cards: {
             monsters: {
                 clubs: {
-                    2: 'Shoal of fish', 3: 'Seagrass Meadow', 4: 'Kelp Forest', 5: 'Manta Ray',
-                    6: 'Blue Whale', 7: 'Tiger Shark', 8: 'Sea Fan Garden', 9: 'Plane Wreck',
-                    10: 'Whale Fall', J: 'Ghost Crabs', Q: 'Hydrothermal Vent', K: 'Bioluminescent Plume', A: 'Giant Isopods'
+                    2: 'Park Footballer',
+                    3: 'Sunday League Player',
+                    4: 'Amateur Footballer',
+                    5: 'Local League Star',
+                    6: 'Semi-Professional',
+                    7: 'Non-League Legend',
+                    8: 'Professional Footballer',
+                    9: 'Top Flight Regular',
+                    10: 'Premier League Star',
+                    J: 'International Regular',
+                    Q: 'World-Class Footballer',
+                    K: 'Ballon d\'Or Winner',
+                    A: 'World Cup Winning Goalkeeper'
                 },
                 spades: {
-                    2: 'Giant Turtle', 3: 'Coral Reef', 4: 'Dolphin Pod', 5: 'Sunken Boat',
-                    6: 'Sea Cave', 7: 'Deep Shelf', 8: 'Sunfish', 9: 'Jellyfish Bloom',
-                    10: 'Vampire Squid', J: 'Seamount', Q: 'Deep Trench', K: 'Sponge Garden', A: 'Abyssal Plain'
+                    2: 'Park Footballer',
+                    3: 'Sunday League Player',
+                    4: 'Amateur Footballer',
+                    5: 'Local League Star',
+                    6: 'Semi-Professional',
+                    7: 'Non-League Legend',
+                    8: 'Professional Footballer',
+                    9: 'Top Flight Regular',
+                    10: 'Premier League Star',
+                    J: 'International Regular',
+                    Q: 'World-Class Footballer',
+                    K: 'Ballon d\'Or Winner',
+                    A: 'World Cup Winning Goalkeeper'
                 }
             },
             weapons: {
                 diamonds: {
-                    2: { name: 'Dive Light', animation: 'discover' },
-                    3: { name: 'Sample Kit', animation: 'discover' },
-                    4: { name: 'Underwater Camera', animation: 'discover' },
-                    5: { name: 'Sonar Scanner', animation: 'discover' },
-                    6: { name: 'Water Sampler', animation: 'discover' },
-                    7: { name: 'Long-range Imaging', animation: 'discover' },
-                    8: { name: 'Deep-sea Telescope', animation: 'discover' },
-                    9: { name: 'R.O.V.', animation: 'discover' },
-                    10: { name: 'Submarine', animation: 'discover' }
+                    2: { name: 'Body Feint', animation: 'skill' },
+                    3: { name: 'Step-Over', animation: 'skill' },
+                    4: { name: 'Double Step-Over', animation: 'skill' },
+                    5: { name: 'Cruyff Turn', animation: 'skill' },
+                    6: { name: 'Nutmeg', animation: 'skill' },
+                    7: { name: 'Roulette', animation: 'skill' },
+                    8: { name: 'Elastico', animation: 'skill' },
+                    9: { name: 'Rainbow Flick', animation: 'skill' },
+                    10: { name: 'Rabona Feint', animation: 'skill' }
                 }
             },
             potions: {
                 hearts: {
-                    2: { name: 'CO₂ Scrubber', animation: 'use' },
-                    3: { name: 'Electrolyzer', animation: 'use' },
-                    4: { name: 'Oxygen Storage', animation: 'use' },
-                    5: { name: 'Oxygen Generator', animation: 'use' },
-                    6: { name: 'Pressure Regulator', animation: 'use' },
-                    7: { name: 'Air Purifier', animation: 'use' },
-                    8: { name: 'Oxygen Compressor', animation: 'use' },
-                    9: { name: 'Emergency Oxygen', animation: 'use' },
-                    10: { name: 'Life Support Unit', animation: 'use' }
+                    2: { name: 'Water Break', animation: 'boost' },
+                    3: { name: 'Orange Slices', animation: 'boost' },
+                    4: { name: 'Stretches', animation: 'boost' },
+                    5: { name: 'Energy Bar', animation: 'boost' },
+                    6: { name: 'Sports Drink', animation: 'boost' },
+                    7: { name: 'Teammate\'s Encouragement', animation: 'boost' },
+                    8: { name: 'Captain\'s Rallying Cry', animation: 'boost' },
+                    9: { name: 'Manager\'s Half-Time Team Talk', animation: 'boost' },
+                    10: { name: 'Roaring Stadium Crowd', animation: 'boost' }
                 }
             }
         }
