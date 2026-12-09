@@ -483,23 +483,34 @@
 
     <!-- GAME OVER / VICTORY MODAL -->
     <div id="gameover-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-3 z-50">
-        <div class="doom-panel max-w-md w-full p-5 rounded-md text-center shadow-2xl">
-            <div id="go-banner" class="font-pixel text-lg sm:text-xl text-red-500 mb-2 drop-shadow-[2px_2px_0_#000]">YOU DIED</div>
-            <p id="go-subtitle" class="text-xl text-stone-300 mb-4">Slain in the depths of the dungeon.</p>
+        <div class="doom-panel max-w-lg w-full max-h-[92dvh] flex flex-col p-4 sm:p-5 rounded-md text-center shadow-2xl overflow-hidden">
+            <div id="go-banner" class="font-pixel text-lg sm:text-xl text-red-500 mb-1.5 drop-shadow-[2px_2px_0_#000]">YOU DIED</div>
+            <p id="go-subtitle" class="text-lg sm:text-xl text-stone-300 mb-3">Slain in the depths of the dungeon.</p>
             
-            <div class="doom-inset p-3 rounded mb-4 space-y-1">
+            <div class="doom-inset p-3 rounded mb-3 space-y-1 shrink-0">
                 <div class="text-sm uppercase text-stone-400">Final Scoundrel Score</div>
-                <div id="go-score" class="font-pixel text-2xl sm:text-3xl text-amber-400 py-1">-42</div>
+                <div id="go-score" class="font-pixel text-2xl sm:text-3xl text-amber-400 py-0.5">-42</div>
                 <div id="go-score-breakdown" class="text-base text-stone-300">Remaining monsters subtracted from 0</div>
                 <div class="pt-1.5 mt-1.5 border-t border-stone-700/80 text-xs sm:text-sm text-stone-400 font-mono">
                     DECK ID: <span id="go-deck-id" class="text-amber-300 select-all">-----------</span>
                 </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2">
-                <button id="go-undo-btn" class="doom-btn px-4 py-2.5 text-xl font-bold text-cyan-300 rounded sm:w-1/3">                    ↶ UNDO
+            <div class="doom-inset p-2.5 rounded mb-3 flex-1 min-h-[140px] max-h-[38dvh] flex flex-col text-left">
+                <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-stone-700/80 shrink-0">
+                    <span class="font-pixel text-[10px] sm:text-xs text-amber-400">RUN LOG</span>
+                    <button type="button" id="go-copy-log-btn" class="doom-btn px-2.5 py-0.5 text-xs sm:text-sm font-bold text-amber-300 rounded">
+                        📋 COPY LOG
+                    </button>
+                </div>
+                <pre id="go-run-log" class="flex-1 overflow-y-auto font-mono text-xs sm:text-sm text-stone-200 leading-snug whitespace-pre select-all m-0"></pre>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                <button id="go-undo-btn" class="doom-btn px-4 py-2 text-xl font-bold text-cyan-300 rounded sm:w-1/3">
+                    ↶ UNDO
                 </button>
-                <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 py-2.5 text-xl font-bold rounded">
+                <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 py-2 text-xl font-bold rounded">
                     ⚔️ NEW RUN
                 </button>
             </div>
@@ -1943,10 +1954,24 @@
         brazier: false
     };
 
+    const DEFAULT_ROOM_EMBELLISHMENTS = {
+        spiderWebs: false,
+        wallCracks: false,
+        wallChains: false,
+        discardedShield: false,
+        ceilingRoots: false,
+        floorMoss: false,
+        floorPuddle: false,
+        oldChest: false,
+        pileOfBones: false,
+        knockedBrazier: false
+    };
+
     const state = {
         deck: [],
         room: [null, null, null, null],
         roomLights: { ...DEFAULT_ROOM_LIGHTS },
+        roomEmbellishments: { ...DEFAULT_ROOM_EMBELLISHMENTS },
         resolvedThisRoom: 0,
         healedThisRoom: false,
         fledLastTurn: false,
@@ -1975,8 +2000,17 @@
         portraitMoodTimer: 0,
         lookDir: 0,
 
-        // Undo History Stack
+        // Undo History Stack & Run Log Tracking
         history: [],
+        runLog: [],
+        runStats: {
+            monstersSlain: 0,
+            roomsCleared: 0,
+            hpRestored: 0,
+            totalHealingAvailable: 0,
+            fleeCount: 0,
+            weaponDamageByName: {}
+        },
 
         // Deterministic 11-Character Deck ID
         deckId: '',
@@ -2136,6 +2170,53 @@
         return candidate;
     }
 
+    function areRoomEmbellishmentsEqual(a, b) {
+        if (!a || !b) return false;
+        return (
+            Boolean(a.spiderWebs) === Boolean(b.spiderWebs) &&
+            Boolean(a.wallCracks) === Boolean(b.wallCracks) &&
+            Boolean(a.wallChains) === Boolean(b.wallChains) &&
+            Boolean(a.discardedShield) === Boolean(b.discardedShield) &&
+            Boolean(a.ceilingRoots) === Boolean(b.ceilingRoots) &&
+            Boolean(a.floorMoss) === Boolean(b.floorMoss) &&
+            Boolean(a.floorPuddle) === Boolean(b.floorPuddle) &&
+            Boolean(a.oldChest) === Boolean(b.oldChest) &&
+            Boolean(a.pileOfBones) === Boolean(b.pileOfBones) &&
+            Boolean(a.knockedBrazier) === Boolean(b.knockedBrazier)
+        );
+    }
+
+    function rollRoomEmbellishments(previousEmbellishments = null) {
+        let baseSeed = 0n;
+        if (state.deckId && state.deckId !== 'PERFECT') {
+            try {
+                baseSeed = decodeDeckId(state.deckId);
+            } catch (_) {
+                baseSeed = 0n;
+            }
+        }
+        const roomSalt = (BigInt(state.roomNumber) * 0x517cc1b727220a95n) ^ (BigInt(state.deck.length) * 0x94d049bb133111ebn);
+        const rng = createSeededRandom(baseSeed ^ roomSalt);
+
+        let candidate;
+        do {
+            candidate = {
+                spiderWebs: rng() < 0.20,
+                wallCracks: rng() < 0.20,
+                wallChains: rng() < 0.20,
+                discardedShield: rng() < 0.20,
+                ceilingRoots: rng() < 0.20,
+                floorMoss: rng() < 0.20,
+                floorPuddle: rng() < 0.20,
+                oldChest: rng() < 0.20,
+                pileOfBones: rng() < 0.20,
+                knockedBrazier: rng() < 0.20
+            };
+        } while (previousEmbellishments && areRoomEmbellishmentsEqual(candidate, previousEmbellishments));
+
+        return candidate;
+    }
+
     async function seedFromDeck(deck) {
         if (!Array.isArray(deck)) {
             throw new Error('Deck seed requires a deck array.');
@@ -2264,17 +2345,92 @@
         ],
         headwear: ['None','Full Helmet','Half Helmet','Open Helm','Horned Helm','Hood','Mage Hat','Ranger Cap','Feathered Cap','Circlet','Barbarian Helm','Skull Cap','Bandana','Crown','Witch Hat','Turban','Pelt Hood'].map(name => ({ name }))
     };
+    function cardLogCode(card) {
+        if (!card) return '--';
+        const suitChar = { clubs: 'C', spades: 'S', diamonds: 'D', hearts: 'H' }[card.suit] || '?';
+        return `${formatRank(card.value)}${suitChar}`;
+    }
+
+    function weaponLogCode(weapon) {
+        if (!weapon) return '--';
+        const suitChar = { clubs: 'C', spades: 'S', diamonds: 'D', hearts: 'H' }[weapon.suit] || 'D';
+        return `${formatRank(weapon.value)}${suitChar}`;
+    }
+
+    function recordRunAction(entry) {
+        state.runLog.push(entry);
+    }
+
+    function buildFormattedRunLog(outcomeInfo) {
+        const lines = [
+            `Deck ID: ${state.deckId || '-----------'}`,
+            `Mode: ${state.hardMode ? 'HARD' : 'NORMAL'}`
+        ];
+
+        // Group log entries by room number so branch connectors (┬, ├, └) match room boundaries
+        const roomGroups = [];
+        for (const entry of state.runLog) {
+            const lastGroup = roomGroups[roomGroups.length - 1];
+            if (!lastGroup || lastGroup.room !== entry.room) {
+                roomGroups.push({ room: entry.room, entries: [entry] });
+            } else {
+                lastGroup.entries.push(entry);
+            }
+        }
+
+        for (const group of roomGroups) {
+            const count = group.entries.length;
+            group.entries.forEach((entry, idx) => {
+                const branch = idx === 0 ? '┬' : (idx === count - 1 ? '└' : '├');
+                if (entry.type === 'flee') {
+                    lines.push(`${group.room}${branch}FLEE`);
+                } else {
+                    lines.push(`${group.room}${branch}${entry.actionNum} ${entry.player} ${entry.detail}`);
+                }
+            });
+        }
+
+        const damageEntries = Object.entries(state.runStats.weaponDamageByName);
+        let bestWeaponText = 'None (0 damage dealt)';
+        if (damageEntries.length > 0) {
+            damageEntries.sort((a, b) => b[1] - a[1]);
+            const [bestName, bestDmg] = damageEntries[0];
+            bestWeaponText = `${bestName} (${bestDmg} damage dealt)`;
+        }
+
+        lines.push(`GAME OVER — ${outcomeInfo.headerOutcome}.`);
+        lines.push(`Outcome: ${outcomeInfo.subtitle}`);
+        lines.push(`Score: ${outcomeInfo.score}`);
+        lines.push(`Monsters Slain: ${state.runStats.monstersSlain} / 26`);
+        lines.push(`Rooms Cleared: ${state.runStats.roomsCleared} / 14`);
+        lines.push(`Best Weapon: ${bestWeaponText}`);
+        lines.push(`HP Restored: ${state.runStats.hpRestored} / ${state.runStats.totalHealingAvailable} HP`);
+        lines.push(`Flee Count: ${state.runStats.fleeCount}`);
+
+        return lines.join('\n');
+    }
+
     function saveUndoSnapshot() {
         state.history.push({
             deck: state.deck.map(c => ({ ...c })),
             room: state.room.map(c => (c ? { ...c } : null)),
             roomLights: { ...state.roomLights },
+            roomEmbellishments: { ...state.roomEmbellishments },
             resolvedThisRoom: state.resolvedThisRoom,
             healedThisRoom: state.healedThisRoom,
             fledLastTurn: state.fledLastTurn,
             roomNumber: state.roomNumber,
             hp: state.hp,
-            weapon: state.weapon ? { ...state.weapon } : null
+            weapon: state.weapon ? { ...state.weapon } : null,
+            runLog: state.runLog.map(e => ({ ...e })),
+            runStats: {
+                monstersSlain: state.runStats.monstersSlain,
+                roomsCleared: state.runStats.roomsCleared,
+                hpRestored: state.runStats.hpRestored,
+                totalHealingAvailable: state.runStats.totalHealingAvailable,
+                fleeCount: state.runStats.fleeCount,
+                weaponDamageByName: { ...state.runStats.weaponDamageByName }
+            }
         });
     }
 
@@ -2287,12 +2443,29 @@
         state.deck = snap.deck;
         state.room = snap.room;
         state.roomLights = snap.roomLights ? { ...snap.roomLights } : { ...DEFAULT_ROOM_LIGHTS };
+        state.roomEmbellishments = snap.roomEmbellishments ? { ...snap.roomEmbellishments } : { ...DEFAULT_ROOM_EMBELLISHMENTS };
         state.resolvedThisRoom = snap.resolvedThisRoom;
         state.healedThisRoom = snap.healedThisRoom;
         state.fledLastTurn = snap.fledLastTurn;
         state.roomNumber = snap.roomNumber;
         state.hp = snap.hp;
         state.weapon = snap.weapon;
+        state.runLog = snap.runLog ? snap.runLog.map(e => ({ ...e })) : [];
+        state.runStats = snap.runStats ? {
+            monstersSlain: snap.runStats.monstersSlain,
+            roomsCleared: snap.runStats.roomsCleared,
+            hpRestored: snap.runStats.hpRestored,
+            totalHealingAvailable: snap.runStats.totalHealingAvailable,
+            fleeCount: snap.runStats.fleeCount,
+            weaponDamageByName: { ...snap.runStats.weaponDamageByName }
+        } : {
+            monstersSlain: 0,
+            roomsCleared: 0,
+            hpRestored: 0,
+            totalHealingAvailable: 0,
+            fleeCount: 0,
+            weaponDamageByName: {}
+        };
 
         state.gameOver = false;
         state.victory = false;
@@ -2316,6 +2489,7 @@
         state.deck = buildAndShuffleDeck(customDeckId);
         state.room = [null, null, null, null];
         state.roomLights = { ...DEFAULT_ROOM_LIGHTS };
+        state.roomEmbellishments = { ...DEFAULT_ROOM_EMBELLISHMENTS };
         state.resolvedThisRoom = 0;
         state.healedThisRoom = false;
         state.fledLastTurn = false;
@@ -2340,6 +2514,15 @@
         state.attackAnim = 0;
         state.portraitMood = 'normal';
         state.history = [];
+        state.runLog = [];
+        state.runStats = {
+            monstersSlain: 0,
+            roomsCleared: 0,
+            hpRestored: 0,
+            totalHealingAvailable: 0,
+            fleeCount: 0,
+            weaponDamageByName: {}
+        };
         state.roomTransition.active = false;
         state.roomTransition.timer = 0;
         state.roomTransition.swapped = false;
@@ -2357,6 +2540,7 @@
         state.resolvedThisRoom = 0;
         state.healedThisRoom = false;
         state.roomLights = rollRoomLighting(isInitial ? null : state.roomLights);
+        state.roomEmbellishments = rollRoomEmbellishments(isInitial ? null : state.roomEmbellishments);
 
         for (let i = 0; i < 4; i++) {
             if (state.room[i] === null && state.deck.length > 0) {
@@ -2431,6 +2615,11 @@
     function fleeRoom() {
         if (!canFleeRoom()) return;
         saveUndoSnapshot();
+        state.runStats.fleeCount++;
+        recordRunAction({
+            room: state.roomNumber,
+            type: 'flee'
+        });
         sfx.sfxFlee();
         startRoomTransition('flee');
     }
@@ -2471,6 +2660,13 @@
         const card = state.room[slotIndex];
         if (!card || card.type !== 'weapon') return;
         saveUndoSnapshot();
+        recordRunAction({
+            room: state.roomNumber,
+            actionNum: state.resolvedThisRoom + 1,
+            player: 'P1',
+            type: 'weapon',
+            detail: `${cardLogCode(card)} E`
+        });
         sfx.sfxEquip();
         state.weapon = {
             value: card.value,
@@ -2487,6 +2683,13 @@
         const card = state.room[slotIndex];
         if (!card || card.type !== 'weapon') return;
         saveUndoSnapshot();
+        recordRunAction({
+            room: state.roomNumber,
+            actionNum: state.resolvedThisRoom + 1,
+            player: 'P1',
+            type: 'weapon',
+            detail: `${cardLogCode(card)} D`
+        });
         sfx.sfxDiscard();
         consumeRoomSlot(slotIndex);
     }
@@ -2495,7 +2698,16 @@
         const card = state.room[slotIndex];
         if (!card || card.type !== 'food') return;
         saveUndoSnapshot();
+        const startHp = state.hp;
+        state.runStats.totalHealingAvailable += card.value;
         if (state.healedThisRoom) {
+            recordRunAction({
+                room: state.roomNumber,
+                actionNum: state.resolvedThisRoom + 1,
+                player: 'P1',
+                type: 'food',
+                detail: `${cardLogCode(card)} [${startHp},${state.hp}]`
+            });
             sfx.sfxWasteFood();
             consumeRoomSlot(slotIndex);
         } else {
@@ -2505,6 +2717,15 @@
                 sfx.sfxEat();
             }
             state.hp = Math.min(state.maxHp, state.hp + card.value);
+            const healedAmount = state.hp - startHp;
+            state.runStats.hpRestored += healedAmount;
+            recordRunAction({
+                room: state.roomNumber,
+                actionNum: state.resolvedThisRoom + 1,
+                player: 'P1',
+                type: 'food',
+                detail: `${cardLogCode(card)} [${startHp},${state.hp}]`
+            });
             state.healedThisRoom = true;
             state.healFlash = 0.35;
             state.portraitMood = 'grin';
@@ -2574,12 +2795,18 @@
         if (!monster) return;
         saveUndoSnapshot();
 
+        const startHp = state.hp;
         let damageTaken = monster.value;
+        let weaponUsedCode = '--';
         state.attackAnim = 0.01;
 
         if (useWeapon && state.weapon && isWeaponValidAgainst(monster.value)) {
             state.attackType = 'weapon';
             sfx.sfxSlash();
+            weaponUsedCode = weaponLogCode(state.weapon);
+            const weaponDamageDealt = Math.min(monster.value, state.weapon.value);
+            state.runStats.weaponDamageByName[state.weapon.name] =
+                (state.runStats.weaponDamageByName[state.weapon.name] || 0) + weaponDamageDealt;
             damageTaken = Math.max(0, monster.value - state.weapon.value);
             state.weapon.lastKillValue = monster.value;
         } else {
@@ -2597,6 +2824,18 @@
             state.portraitMoodTimer = 1.3;
             setTimeout(() => sfx.sfxHurt(), 60);
         }
+
+        if (state.hp > 0) {
+            state.runStats.monstersSlain++;
+        }
+
+        recordRunAction({
+            room: state.roomNumber,
+            actionNum: state.resolvedThisRoom + 1,
+            player: 'P1',
+            type: 'monster',
+            detail: `${cardLogCode(monster)} ${weaponUsedCode} [${startHp},${state.hp}]`
+        });
 
         consumeRoomSlot(slotIndex);
     }
@@ -2633,6 +2872,7 @@
         }
 
         if (state.resolvedThisRoom >= 3 && state.deck.length > 0) {
+            state.runStats.roomsCleared++;
             sfx.sfxAdvanceRoom();
             startRoomTransition('advance');
             return;
@@ -2717,9 +2957,38 @@
             goUndoBtn.disabled = state.history.length === 0;
         }
 
+        // Count final room as cleared if the player survived and emptied the room
+        const survivingRoomCards = state.room.filter(c => c !== null).length;
+        if (isVictory && state.hp > 0 && survivingRoomCards === 0) {
+            state.runStats.roomsCleared++;
+        }
+
         const goDeckIdEl = document.getElementById('go-deck-id');
         if (goDeckIdEl) {
             goDeckIdEl.textContent = state.deckId || '-----------';
+        }
+
+        let headerOutcome = 'Defeat';
+        let finalScore = 0;
+        if (isVictory && noMonstersRemain) {
+            headerOutcome = 'Victory';
+            finalScore = state.hp + heartsRemaining;
+        } else if (isPyrrhicVictory) {
+            headerOutcome = 'Monsters Defeated';
+            finalScore = -overkill;
+        } else {
+            const overkillDamage = Math.max(0, state.lastActionOverkillDamage || 0);
+            finalScore = -(monsterSum + overkillDamage);
+        }
+
+        const runLogEl = document.getElementById('go-run-log');
+        if (runLogEl) {
+            runLogEl.textContent = buildFormattedRunLog({
+                headerOutcome,
+                subtitle: sub.textContent,
+                score: finalScore
+            });
+            runLogEl.scrollTop = 0;
         }
 
         modal.classList.remove('hidden');
@@ -3006,6 +3275,527 @@
         ctx.imageSmoothingEnabled = false;
     }
 
+    // ----------------------------------------------------------------------------
+    // ROOM EMBELLISHMENTS (Lifted as-is from Room Embellishments Preview)
+    // ----------------------------------------------------------------------------
+    // Helper: exact floor seam Y from renderDungeon3D()
+    function getFloorSeamY(horizon, H, seamIndex) {
+        const t = Math.pow(seamIndex / 7, 1.8);
+        return Math.floor(horizon + t * (H - horizon));
+    }
+
+    // Helper: exact floor perspective ray X at y
+    function getFloorRayX(W, horizon, H, gx, y) {
+        const u = Math.max(0, Math.min(1, (y - horizon) / Math.max(1, H - horizon)));
+        const topX = W * 0.5 + gx * (W * 0.06);
+        const botX = W * 0.5 + gx * (W * 0.28);
+        return topX + (botX - topX) * u;
+    }
+
+    // (1) LINE OF MOSS BETWEEN FLOOR TILES (Lower-screen east-to-west & north-to-south floor tile cracks)
+    function drawFloorMoss(ctx, W, H, horizon) {
+        // Back wall base Y so moss stays strictly on the visible lower floor below the wall & portcullis
+        const backH = Math.floor(H * 0.56);
+        const backY = Math.floor(horizon - backH * 0.44);
+        const floorBackY = backY + backH;
+
+        // Lower-screen horizontal floor tile seam (i = 6 -> ~H * 0.852) & center north-to-south seam (x = W * 0.5)
+        const crossY = getFloorSeamY(horizon, H, 6);
+        const yTop   = Math.max(floorBackY + 3, getFloorSeamY(horizon, H, 5) + 2);
+        const yBot   = H - 4;
+
+        const xLeft  = Math.floor(W * 0.24);
+        const xRight = Math.floor(W * 0.76);
+        const cx     = Math.floor(W * 0.5);
+
+        // East-to-west moss creeping along the lower horizontal floor tile crack
+        for (let x = xLeft; x <= xRight; x += 2) {
+            const distFromCenter = Math.abs(x - cx) / Math.max(1, (xRight - xLeft) * 0.5);
+            const wave = Math.sin(x * 0.55) * 0.9;
+            const thick = distFromCenter < 0.45 ? 3 : 2;
+            ctx.fillStyle = '#14532d';
+            ctx.fillRect(x, Math.floor(crossY - 1 + wave), 2, thick);
+            if ((x % 4) === 0) {
+                ctx.fillStyle = '#3f6212';
+                ctx.fillRect(x, Math.floor(crossY - 1 + wave), 1, 1);
+            }
+            if ((x % 6) === 0 && distFromCenter < 0.7) {
+                ctx.fillStyle = '#65a30d';
+                ctx.fillRect(x, Math.floor(crossY + wave), 1, 1);
+            }
+        }
+
+        // North-to-south moss creeping along the center vertical floor seam (gx = 0) in the lower part of the screen
+        for (let y = yTop; y <= yBot; y += 1) {
+            const distFromCross = Math.abs(y - crossY);
+            const w = distFromCross < 5 ? 3 : 2;
+            const offset = Math.round(Math.sin(y * 0.7) * 0.6);
+            ctx.fillStyle = '#166534';
+            ctx.fillRect(cx - 1 + offset, y, w, 1);
+            if (y % 2 === 0) {
+                ctx.fillStyle = '#4d7c0f';
+                ctx.fillRect(cx + offset, y, 1, 1);
+            }
+        }
+    }
+
+    // (2) PILE OF BONES (Front-left open floor, clear of standing brazier at 0.10 and slot 1 at 0.21)
+    function drawPileOfBones(ctx, W, H, floorBackY) {
+        const cx = Math.floor(W * 0.26);
+        const cy = Math.floor(floorBackY + (H - floorBackY) * 0.64);
+        const sc = Math.max(0.85, Math.min(W, H) / 260);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+
+        // Ground contact shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+        ctx.beginPath();
+        ctx.ellipse(0, 5, 16, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crossed femurs underneath
+        ctx.fillStyle = '#a8a29e';
+        // Bone 1 (bottom-left to top-right)
+        ctx.fillRect(-12, 2, 22, 2);
+        ctx.fillRect(-13, 1, 2, 4);
+        ctx.fillRect(9, 1, 2, 4);
+        // Bone 2 (angled)
+        ctx.save();
+        ctx.rotate(-0.35);
+        ctx.fillStyle = '#d6d3d1';
+        ctx.fillRect(-11, 0, 20, 2);
+        ctx.fillRect(-12, -1, 2, 4);
+        ctx.fillRect(8, -1, 2, 4);
+        ctx.restore();
+
+        // Ribcage fragments
+        ctx.fillStyle = '#e7e5e4';
+        ctx.fillRect(3, -1, 7, 1);
+        ctx.fillRect(4, 1, 8, 1);
+        ctx.fillRect(5, 3, 6, 1);
+        ctx.fillStyle = '#78716c';
+        ctx.fillRect(3, 0, 2, 4);
+
+        // Weathered skull resting slightly tilted on the left
+        ctx.fillStyle = '#d6d3d1';
+        ctx.fillRect(-8, -6, 9, 7);
+        ctx.fillStyle = '#f5f5f4';
+        ctx.fillRect(-7, -7, 7, 2);
+        ctx.fillRect(-6, 1, 5, 2); // upper jaw
+        // Hollow eye sockets & nasal cavity
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(-7, -4, 2, 2);
+        ctx.fillRect(-3, -4, 2, 2);
+        ctx.fillRect(-5, -1, 1, 1);
+        // Teeth ticks
+        ctx.fillRect(-6, 2, 1, 1);
+        ctx.fillRect(-4, 2, 1, 1);
+        ctx.fillRect(-2, 2, 1, 1);
+
+        ctx.restore();
+    }
+
+    // (3) ROOTS HANGING FROM THE CEILING (Left & right ceiling bays, well clear of center lantern)
+    function drawCeilingRoots(ctx, W, H, backX, backY, backW) {
+        const leftRootX  = Math.floor(backX + backW * 0.27);
+        const rightRootX = Math.floor(backX + backW * 0.72);
+        const topY = Math.max(2, Math.floor(backY * 0.25));
+
+        function drawRootCluster(rx, lenScale, seedOffset) {
+            const sway = Math.sin(state.time * 1.3 + seedOffset) * 1.1;
+            // Ceiling soil/crack mound
+            ctx.fillStyle = '#1c1917';
+            ctx.fillRect(rx - 9, topY - 2, 18, 4);
+            ctx.fillStyle = '#3f2e21';
+            ctx.fillRect(rx - 6, topY, 12, 3);
+
+            // Main gnarled root strands
+            const strands = [
+                { dx: -4, len: Math.floor(24 * lenScale), w: 2, col: '#452715' },
+                { dx:  0, len: Math.floor(33 * lenScale), w: 3, col: '#5c3419' },
+                { dx:  4, len: Math.floor(21 * lenScale), w: 2, col: '#3b2110' },
+                { dx: -7, len: Math.floor(15 * lenScale), w: 1, col: '#6b4226' },
+                { dx:  7, len: Math.floor(17 * lenScale), w: 1, col: '#452715' }
+            ];
+
+            for (const st of strands) {
+                for (let py = 0; py < st.len; py += 2) {
+                    const t = py / st.len;
+                    const wiggle = Math.round(Math.sin(py * 0.28 + seedOffset) * 1.6 + sway * t);
+                    ctx.fillStyle = st.col;
+                    ctx.fillRect(rx + st.dx + wiggle, topY + 2 + py, st.w, 2);
+                    if (st.w >= 3 && py % 4 === 0) {
+                        ctx.fillStyle = '#784b2a';
+                        ctx.fillRect(rx + st.dx + wiggle, topY + 2 + py, 1, 2);
+                    }
+                }
+            }
+        }
+
+        drawRootCluster(leftRootX, 1.0, 0.4);
+        drawRootCluster(rightRootX, 0.88, 2.3);
+    }
+
+    // (4) PUDDLE ON THE FLOOR (Front-right-center open floor, clear of slots 3-4, chest, and knocked brazier)
+    function drawFloorPuddle(ctx, W, H, floorBackY) {
+        const cx = Math.floor(W * 0.67);
+        const cy = Math.floor(floorBackY + (H - floorBackY) * 0.66);
+        const rx = Math.max(18, Math.floor(W * 0.068));
+        const ry = Math.max(6, Math.floor(H * 0.028));
+
+        // Damp darkened stone rim
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx + 3, ry + 1.5, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Main dark water body
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle secondary lobe
+        ctx.beginPath();
+        ctx.ellipse(cx + rx * 0.65, cy + ry * 0.25, rx * 0.45, ry * 0.55, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner deep slate tint
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(cx - 2, cy - 0.5, rx * 0.72, ry * 0.62, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Animated torchlight & ceiling specular glints on water surface
+        const shimmer = Math.sin(state.time * 3.2);
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.fillRect(cx - Math.floor(rx * 0.45), cy - 1, Math.floor(rx * 0.55), 1);
+
+        if (shimmer > -0.3) {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.fillRect(cx + Math.floor(shimmer * 4), cy + 1, 4, 1);
+        }
+    }
+
+    // (5) CRACK OR MISSING BRICKS ON THE BACK WALL
+    function drawWallCracksAndMissingBricks(ctx, backX, backY, backW, backH) {
+        // Zone A: Missing recessed brick cavity + radiating crack on upper-left back wall (above & right of backLeft torch)
+        const bx = Math.floor(backX + backW * 0.25);
+        const by = Math.floor(backY + backH * 0.16);
+
+        // Deep recessed cavity where brick fell out
+        ctx.fillStyle = '#0c0c10';
+        ctx.fillRect(bx, by, 18, 9);
+        // Inner brick shadow & exposed dusty mortar ledge
+        ctx.fillStyle = '#1c1c22';
+        ctx.fillRect(bx + 2, by + 2, 16, 7);
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(bx, by + 8, 18, 1);
+
+        // Jagged crack descending from missing brick
+        ctx.fillStyle = '#09090b';
+        const crackLeft = [
+            [bx + 4, by + 9], [bx + 3, by + 12], [bx + 5, by + 15],
+            [bx + 4, by + 18], [bx + 6, by + 21], [bx + 5, by + 24]
+        ];
+        for (const [px, py] of crackLeft) {
+            ctx.fillRect(px, py, 2, 3);
+        }
+
+        // Zone B: Second missing brick & jagged fissure on mid-right back wall (between doorway and backRight torch)
+        const rx = Math.floor(backX + backW * 0.70);
+        const ry = Math.floor(backY + backH * 0.34);
+
+        ctx.fillStyle = '#0c0c10';
+        ctx.fillRect(rx, ry, 14, 8);
+        ctx.fillStyle = '#27272a';
+        ctx.fillRect(rx + 2, ry + 2, 12, 6);
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(rx, ry + 7, 14, 1);
+
+        // Crack running upward-left from right cavity
+        ctx.fillStyle = '#09090b';
+        const crackRight = [
+            [rx + 2, ry - 3], [rx + 1, ry - 6], [rx - 1, ry - 9],
+            [rx + 10, ry + 8], [rx + 11, ry + 11], [rx + 9, ry + 14]
+        ];
+        for (const [px, py] of crackRight) {
+            ctx.fillRect(px, py, 2, 3);
+        }
+    }
+
+    // (6) CHAINS / SHACKLES MOUNTED ON THE BACK WALL (Between left torch and doorway)
+    function drawWallChainsAndShackles(ctx, backX, backY, backW, backH) {
+        const cx = Math.floor(backX + backW * 0.30);
+        const cy = Math.floor(backY + backH * 0.44);
+        const sway = Math.sin(state.time * 1.9 + 0.7) * 0.8;
+
+        // Heavy wrought-iron wall mounting plate & anchor ring
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(cx - 4, cy - 4, 8, 8);
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(cx - 3, cy - 3, 6, 6);
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(cx - 1, cy - 1, 2, 2);
+
+        // Iron ring hanging from mount
+        ctx.strokeStyle = '#71717a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy + 3, 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Left & Right hanging chain strands ending in open wrist shackles
+        const strands = [
+            { dx: -4, len: 18, phase: 0 },
+            { dx:  4, len: 22, phase: 1.2 }
+        ];
+
+        for (const st of strands) {
+            const endX = Math.round(cx + st.dx + sway);
+            for (let ly = 0; ly < st.len; ly += 3) {
+                const lx = Math.round(cx + st.dx * (ly / st.len) + sway * (ly / st.len));
+                ctx.fillStyle = (ly % 6 === 0) ? '#71717a' : '#3f3f46';
+                ctx.fillRect(lx - 1, cy + 6 + ly, 3, 2);
+            }
+            // Open iron wrist cuff / shackle at bottom of chain
+            const cuffY = cy + 6 + st.len;
+            ctx.fillStyle = '#27272a';
+            ctx.fillRect(endX - 3, cuffY, 6, 5);
+            ctx.fillStyle = '#a1a1aa';
+            ctx.fillRect(endX - 3, cuffY, 6, 1);
+            ctx.fillRect(endX - 3, cuffY + 4, 2, 1);
+            ctx.fillRect(endX + 1, cuffY + 4, 2, 1);
+            // Hollow wrist opening
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(endX - 1, cuffY + 1, 2, 3);
+        }
+    }
+
+    // (7) DISCARDED SHIELD LEANING AGAINST THE BACK WALL (Right of doorway, behind slot 3/4 gap)
+    function drawDiscardedShield(ctx, backX, backY, backW, backH) {
+        const sx = Math.floor(backX + backW * 0.72);
+        const sy = Math.floor(backY + backH - 2);
+
+        ctx.save();
+        ctx.translate(sx, sy);
+
+        // Floor shadow under leaning shield
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.beginPath();
+        ctx.ellipse(1, 1, 13, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tilt slightly so it leans naturally against the stone wall
+        ctx.rotate(0.22);
+
+        // Heater shield outer iron rim
+        ctx.fillStyle = '#3f3f46';
+        ctx.beginPath();
+        ctx.moveTo(-10, -24);
+        ctx.lineTo(10, -24);
+        ctx.lineTo(9, -10);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(-9, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Weathered crimson & oak shield face
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.moveTo(-8, -22);
+        ctx.lineTo(8, -22);
+        ctx.lineTo(7, -11);
+        ctx.lineTo(0, -2);
+        ctx.lineTo(-7, -11);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vertical wood plank grain / heraldic stripe
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(-3, -22, 6, 17);
+
+        // Steel rim highlight & battle notch
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillRect(-10, -24, 20, 2);
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(6, -18, 4, 2); // sword nick in rim
+
+        // Central iron shield boss + corner rivets
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-3, -15, 6, 6);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-2, -14, 2, 2);
+        ctx.fillStyle = '#d4d4d8';
+        ctx.fillRect(-7, -20, 1, 1);
+        ctx.fillRect(6, -20, 1, 1);
+
+        ctx.restore();
+    }
+
+    // (8) SPIDER WEBS IN THE UPPER CORNERS (Top-left and top-right wall/ceiling corners)
+    function drawCornerSpiderWebs(ctx, backX, backY, backW) {
+        function drawWebCorner(cornerX, cornerY, dirX) {
+            const w = 34;
+            const h = 28;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.34)';
+            ctx.lineWidth = 1;
+
+            // Radial anchor threads fanning out from corner
+            const spokes = [
+                [dirX * w, 2],
+                [dirX * (w * 0.85), h * 0.42],
+                [dirX * (w * 0.62), h * 0.76],
+                [dirX * (w * 0.28), h * 0.95],
+                [dirX * 2, h]
+            ];
+
+            for (const [ex, ey] of spokes) {
+                ctx.beginPath();
+                ctx.moveTo(cornerX, cornerY);
+                ctx.lineTo(cornerX + ex, cornerY + ey);
+                ctx.stroke();
+            }
+
+            // Concentric scalloped web rings
+            const rings = [0.32, 0.58, 0.84];
+            for (const r of rings) {
+                ctx.beginPath();
+                for (let i = 0; i < spokes.length; i++) {
+                    const px = cornerX + spokes[i][0] * r;
+                    const py = cornerY + spokes[i][1] * r;
+                    if (i === 0) {
+                        ctx.moveTo(px, py);
+                    } else {
+                        const prevX = cornerX + spokes[i - 1][0] * r;
+                        const prevY = cornerY + spokes[i - 1][1] * r;
+                        const midX = (prevX + px) * 0.5 - dirX * 1.5;
+                        const midY = (prevY + py) * 0.5 - 1.5;
+                        ctx.quadraticCurveTo(midX, midY, px, py);
+                    }
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Top-left and top-right back-wall/ceiling corners (above torches)
+        drawWebCorner(backX + 1, backY + 1, 1);
+        drawWebCorner(backX + backW - 1, backY + 1, -1);
+    }
+
+    // (9) KNOCKED-OVER BRAZIER IN FRONT-RIGHT CORNER (Mirroring standing brazier at W * 0.10, 0.72)
+    function drawKnockedOverBrazier(ctx, W, H, floorBackY) {
+        const x = Math.floor(W * 0.89);
+        const y = Math.floor(floorBackY + (H - floorBackY) * 0.74);
+
+        // Ground shadow across tipped bowl and legs
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(x - 2, y + 6, 20, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spilled grey/charcoal ash heap pouring out to the left of the bowl
+        ctx.fillStyle = '#3f3f46';
+        ctx.beginPath();
+        ctx.ellipse(x - 13, y + 4, 11, 3.5, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#71717a';
+        ctx.fillRect(x - 18, y + 3, 9, 2);
+        ctx.fillRect(x - 13, y + 1, 5, 2);
+
+        // Faint dying embers glowing in the spilled ash (no bright room-lighting halo)
+        const emberPulse = 0.45 + 0.35 * Math.sin(state.time * 4.5);
+        ctx.fillStyle = `rgba(234, 88, 12, ${emberPulse.toFixed(2)})`;
+        ctx.fillRect(x - 14, y + 3, 2, 1);
+        ctx.fillRect(x - 9, y + 4, 2, 1);
+        ctx.fillStyle = `rgba(250, 204, 21, ${(emberPulse * 0.8).toFixed(2)})`;
+        ctx.fillRect(x - 11, y + 2, 1, 1);
+
+        // Tipped-over iron fire bowl lying on its side (mouth facing left)
+        ctx.save();
+        ctx.translate(x + 2, y);
+        ctx.rotate(-1.38);
+
+        // Tripod legs sticking out to the right
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(-10, 4, 3, 12);
+        ctx.fillRect(7, 4, 3, 12);
+        ctx.fillRect(-1, 5, 3, 11);
+
+        // Riveted iron bowl body
+        ctx.fillStyle = '#3f3f46';
+        ctx.fillRect(-13, -3, 26, 6);
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(-10, 2, 20, 4);
+        ctx.fillStyle = '#71717a';
+        ctx.fillRect(-11, -2, 2, 2);
+        ctx.fillRect(0, -2, 2, 2);
+        ctx.fillRect(9, -2, 2, 2);
+
+        // Dark charred interior rim
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(-11, -5, 22, 2);
+        ctx.restore();
+    }
+
+    // (10) OLD CHEST (Back-left corner against the back wall, cleanly behind slot 1 & below back-left torch)
+    function drawOldChest(ctx, W, H, floorBackY) {
+        const cx = Math.floor(W * 0.27);
+        const cy = Math.floor(floorBackY + (H - floorBackY) * 0.04);
+        const sc = Math.max(0.72, (Math.min(W, H) / 260) * 0.84);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 17, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Aged oak chest lower box
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(-14, -6, 28, 12);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-12, -5, 24, 10);
+
+        // Curved/domed wooden lid
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(-14, -12, 28, 6);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(-12, -14, 24, 3);
+
+        // Lid seam shadow
+        ctx.fillStyle = '#1c1917';
+        ctx.fillRect(-14, -6, 28, 2);
+
+        // Rusted wrought-iron reinforcing bands & corner brackets
+        ctx.fillStyle = '#3f3f46';
+        ctx.fillRect(-14, -13, 3, 19);
+        ctx.fillRect(11, -13, 3, 19);
+        ctx.fillRect(-2, -14, 4, 20);
+
+        // Iron rivets
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillRect(-13, -11, 1, 1); ctx.fillRect(-13, 3, 1, 1);
+        ctx.fillRect(12, -11, 1, 1);  ctx.fillRect(12, 3, 1, 1);
+
+        // Tarnished brass/iron lockplate & keyhole
+        ctx.fillStyle = '#ca8a04';
+        ctx.fillRect(-3, -8, 6, 7);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-2, -7, 4, 2);
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(-1, -5, 2, 3);
+
+        ctx.restore();
+    }
+
     function renderDungeon3D() {
         const W = canvas.width;
         const H = canvas.height;
@@ -3136,6 +3926,24 @@
             }
         }
 
+        // Render active dungeon room embellishments (20% chance each per room) in world depth order
+        const floorBackY = backY + backH;
+        const embellishments = state.roomEmbellishments || DEFAULT_ROOM_EMBELLISHMENTS;
+
+        // Back-wall & ceiling corner props
+        if (embellishments.spiderWebs) drawCornerSpiderWebs(ctx, backX, backY, backW);
+        if (embellishments.wallCracks) drawWallCracksAndMissingBricks(ctx, backX, backY, backW, backH);
+        if (embellishments.wallChains) drawWallChainsAndShackles(ctx, backX, backY, backW, backH);
+        if (embellishments.discardedShield) drawDiscardedShield(ctx, backX, backY, backW, backH);
+        if (embellishments.ceilingRoots) drawCeilingRoots(ctx, W, H, backX, backY, backW);
+
+        // Floor & mid-ground props
+        if (embellishments.floorMoss) drawFloorMoss(ctx, W, H, horizon);
+        if (embellishments.floorPuddle) drawFloorPuddle(ctx, W, H, floorBackY);
+        if (embellishments.oldChest) drawOldChest(ctx, W, H, floorBackY);
+        if (embellishments.pileOfBones) drawPileOfBones(ctx, W, H, floorBackY);
+        if (embellishments.knockedBrazier) drawKnockedOverBrazier(ctx, W, H, floorBackY);
+
         // Room Lighting: 4 lights is neutral; fewer darken the scene, extra lights brighten it.
         const lights = state.roomLights || DEFAULT_ROOM_LIGHTS;
         const lightCount = Object.values(lights).filter(Boolean).length;
@@ -3148,18 +3956,10 @@
         const sideProgress = 0.55;
         const sideTorchY = Math.floor((H * 0.44) * (1 - sideProgress) + (backY + backH * 0.40) * sideProgress);
 
-        if (lights.backLeft) {
-            drawWallTorch(ctx, backX + Math.floor(backW * 0.14), torchY, state.time);
-        }
-        if (lights.backRight) {
-            drawWallTorch(ctx, backX + Math.floor(backW * 0.86), torchY, state.time + 1.7);
-        }
-        if (lights.sideLeft) {
-            drawSideWallTorch(ctx, Math.floor(backX * sideProgress), sideTorchY, state.time, true);
-        }
-        if (lights.sideRight) {
-            drawSideWallTorch(ctx, Math.floor(W - (W - (backX + backW)) * sideProgress), sideTorchY, state.time + 1.5, false);
-        }
+        drawWallTorch(ctx, backX + Math.floor(backW * 0.14), torchY, state.time, 1.28, lights.backLeft);
+        drawWallTorch(ctx, backX + Math.floor(backW * 0.86), torchY, state.time + 1.7, 1.28, lights.backRight);
+        drawSideWallTorch(ctx, Math.floor(backX * sideProgress), sideTorchY, state.time, true, lights.sideLeft);
+        drawSideWallTorch(ctx, Math.floor(W - (W - (backX + backW)) * sideProgress), sideTorchY, state.time + 1.5, false, lights.sideRight);
         if (lights.lantern) {
             drawCeilingLantern(
                 ctx,
@@ -3243,21 +4043,24 @@
     }
 
     // L1: Exaggerated Back Wall Torches
-    function drawWallTorch(ctx, x, y, t, scale = 1.28) {
+    function drawWallTorch(ctx, x, y, t, scale = 1.28, isLit = true) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
 
-        const flicker = Math.sin(t * 19) * 1.8 + Math.cos(t * 27) * 1.2;
-        const glowR = 36 + flicker * 2.4;
-        const grad = ctx.createRadialGradient(0, -8, 1, 0, -8, glowR);
-        grad.addColorStop(0, 'rgba(251, 191, 36, 0.44)');
-        grad.addColorStop(0.55, 'rgba(249, 115, 22, 0.16)');
-        grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, -8, glowR, 0, Math.PI * 2);
-        ctx.fill();
+        const flicker = isLit ? (Math.sin(t * 19) * 1.8 + Math.cos(t * 27) * 1.2) : 0;
+
+        if (isLit) {
+            const glowR = 36 + flicker * 2.4;
+            const grad = ctx.createRadialGradient(0, -8, 1, 0, -8, glowR);
+            grad.addColorStop(0, 'rgba(251, 191, 36, 0.44)');
+            grad.addColorStop(0.55, 'rgba(249, 115, 22, 0.16)');
+            grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, -8, glowR, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         // Heavy wrought-iron wall sconce & ring
         ctx.fillStyle = '#18181b';
@@ -3272,35 +4075,47 @@
         ctx.fillStyle = '#3f3f46';
         ctx.fillRect(-4, -6, 8, 3);
 
-        // Tall roaring multi-tongue flame
-        ctx.fillStyle = '#ea580c';
-        ctx.fillRect(-4, -14 - flicker * 0.5, 8, 9);
-        ctx.fillStyle = '#f97316';
-        ctx.fillRect(-3, -17 - flicker * 0.6, 6, 11);
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(-2, -13 - flicker * 0.4, 4, 6);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-1, -11 - flicker * 0.3, 2, 3);
+        if (isLit) {
+            // Tall roaring multi-tongue flame
+            ctx.fillStyle = '#ea580c';
+            ctx.fillRect(-4, -14 - flicker * 0.5, 8, 9);
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(-3, -17 - flicker * 0.6, 6, 11);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(-2, -13 - flicker * 0.4, 4, 6);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-1, -11 - flicker * 0.3, 2, 3);
+        } else {
+            // Charred unlit torch head
+            ctx.fillStyle = '#1c1917';
+            ctx.fillRect(-3, -9, 6, 3);
+            ctx.fillStyle = '#292524';
+            ctx.fillRect(-2, -10, 4, 2);
+        }
+
         ctx.restore();
     }
 
     // L2: Exaggerated Perspective Side Wall Torches
-    function drawSideWallTorch(ctx, x, y, t, isLeft) {
+    function drawSideWallTorch(ctx, x, y, t, isLeft, isLit = true) {
         const dir = isLeft ? 1 : -1;
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(1.25, 1.25);
 
-        const flicker = Math.sin(t * 21 + (isLeft ? 0 : 2.1)) * 1.8;
-        const glowR = 42 + flicker * 2.4;
-        const grad = ctx.createRadialGradient(dir * 6, -10, 2, dir * 6, -10, glowR);
-        grad.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
-        grad.addColorStop(0.55, 'rgba(249, 115, 22, 0.16)');
-        grad.addColorStop(1, 'rgba(249, 115, 22, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(dir * 6, -10, glowR, 0, Math.PI * 2);
-        ctx.fill();
+        const flicker = isLit ? (Math.sin(t * 21 + (isLeft ? 0 : 2.1)) * 1.8) : 0;
+
+        if (isLit) {
+            const glowR = 42 + flicker * 2.4;
+            const grad = ctx.createRadialGradient(dir * 6, -10, 2, dir * 6, -10, glowR);
+            grad.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+            grad.addColorStop(0.55, 'rgba(249, 115, 22, 0.16)');
+            grad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(dir * 6, -10, glowR, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         // Heavy wall plate & angled iron arm
         ctx.fillStyle = '#18181b';
@@ -3314,13 +4129,22 @@
         ctx.fillStyle = '#3f3f46';
         ctx.fillRect(dir * 5 - 3, -8, 6, 3);
 
-        // Bright flame
-        ctx.fillStyle = '#ea580c';
-        ctx.fillRect(dir * 5 - 4, -15 - flicker * 0.5, 8, 8);
-        ctx.fillStyle = '#f97316';
-        ctx.fillRect(dir * 5 - 3, -18 - flicker * 0.6, 6, 10);
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(dir * 5 - 2, -14 - flicker * 0.4, 4, 6);
+        if (isLit) {
+            // Bright flame
+            ctx.fillStyle = '#ea580c';
+            ctx.fillRect(dir * 5 - 4, -15 - flicker * 0.5, 8, 8);
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(dir * 5 - 3, -18 - flicker * 0.6, 6, 10);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(dir * 5 - 2, -14 - flicker * 0.4, 4, 6);
+        } else {
+            // Charred unlit torch head
+            ctx.fillStyle = '#1c1917';
+            ctx.fillRect(dir * 5 - 3, -11, 6, 3);
+            ctx.fillStyle = '#292524';
+            ctx.fillRect(dir * 5 - 2, -12, 4, 2);
+        }
+
         ctx.restore();
     }
 
@@ -5010,6 +5834,45 @@
         if (deckIdError && !deckIdError.classList.contains('hidden')) {
             deckIdError.textContent = '';
             deckIdError.classList.add('hidden');
+        }
+    });
+
+    document.getElementById('go-copy-log-btn').addEventListener('click', () => {
+        const runLogEl = document.getElementById('go-run-log');
+        const logText = runLogEl ? runLogEl.textContent : '';
+        if (!logText) return;
+        const btn = document.getElementById('go-copy-log-btn');
+        const flashCopied = () => {
+            sfx.sfxEquip();
+            btn.textContent = '✓ COPIED!';
+            setTimeout(() => {
+                btn.textContent = '📋 COPY LOG';
+            }, 1500);
+        };
+
+        const fallbackCopy = () => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = logText;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '0';
+                ta.style.left = '0';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) flashCopied();
+            } catch (_) {}
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+            navigator.clipboard.writeText(logText).then(flashCopied).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
         }
     });
 
