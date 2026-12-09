@@ -21,167 +21,145 @@
             <h1 class="selector-title">Choose your deck,<br>Adventurer!</h1>
     
             <div class="theme-grid">
-    
-                <!-- DECK DUNGEON - WORKING -->
+
+                <!-- 2D DECK DUNGEON -->
                 <button class="theme-card deck-dungeon"
                         type="button"
                         onclick="selectTheme('dungeon')">
-        
-                    <img src="assets/dungeon/logo.png"
-                     class="theme-logo"
-                     alt="Deck Dungeon">
-        
+                    <img src="assets/dungeon/logo.png" class="theme-logo" alt="2D Deck Dungeon">
                     <div class="theme-description">
                         Monsters. Weapons. Potions.<br>
                         Can you escape alive?
                     </div>
-        
                     <div class="theme-description theme-action">
                         <strong>Enter the dungeon...</strong>
                     </div>
-        
                 </button>
-    
-                <!-- SHAUN OF THE DECK -->
-                <button class="theme-card deck-shaun"
-                        type="button"
-                        onclick="selectTheme('shaun')">
-        
-                    <img src="assets/shaun/logo.png"
-                     class="theme-logo"
-                     alt="Shaun of the Deck">
-        
+
+                <!-- 3D DECK DUNGEON -->
+                <a class="theme-card deck-dungeon deck-3d"
+                   href="./3d/index.html"
+                   aria-label="Play 3D Deck Dungeon">
+                    <img src="assets/dungeon/logo.png" class="theme-logo" alt="3D Deck Dungeon">
                     <div class="theme-description">
-                        Go to the Winchester, <br> have a nice cold pint, <br>
-                        and wait for all of this to blow over.
+                        Explore the dungeon in a first-person 3D adventure.
                     </div>
-        
                     <div class="theme-description theme-action">
-                        <strong>You've got red on you.</strong>
+                        <strong>Enter the 3D dungeon...</strong>
                     </div>
-        
-                </button>
-    
-                <!-- SPACE DECK -->
+                </a>
+
+                <!-- 2D SPACE DECK -->
                 <button class="theme-card deck-space"
                         type="button"
                         onclick="selectTheme('space')">
-        
-                    <img src="assets/space/logo.png"
-                     class="theme-logo"
-                     alt="Space Deck">
-        
+                    <img src="assets/space/logo.png" class="theme-logo" alt="2D Space Deck">
                     <div class="theme-description">
                         You dock your mercenary ship and enter the derelict freighter.<br>
                         Wait. Something's moving...
                     </div>
-        
                     <div class="theme-description theme-action">
                         <strong>Game over, man! Game over!</strong>
                     </div>
-        
                 </button>
-    
+
+                <!-- 3D SPACE DECK -->
+                <a class="theme-card deck-space deck-3d"
+                   href="./3d_space/index.html"
+                   aria-label="Play 3D Space Deck">
+                    <img src="assets/space/logo.png" class="theme-logo" alt="3D Space Deck">
+                    <div class="theme-description">
+                        Board the derelict freighter and face what lurks inside in 3D.
+                    </div>
+                    <div class="theme-description theme-action">
+                        <strong>Enter the 3D freighter...</strong>
+                    </div>
+                </a>
+
+                <!-- SHAUN OF THE DECK -->
+                <button class="theme-card deck-shaun"
+                        type="button"
+                        onclick="selectTheme('shaun')">
+                    <img src="assets/shaun/logo.png" class="theme-logo" alt="Shaun of the Deck">
+                    <div class="theme-description">
+                        Go to the Winchester, <br> have a nice cold pint, <br>
+                        and wait for all of this to blow over.
+                    </div>
+                    <div class="theme-description theme-action">
+                        <strong>You've got red on you.</strong>
+                    </div>
+                </button>
+
                 <!-- OCEAN DECK -->
                 <button class="theme-card deck-ocean"
                         type="button"
                         onclick="selectTheme('ocean')">
-        
-                    <img src="assets/ocean/logo.png"
-                     class="theme-logo"
-                     alt="Space Deck">
-        
+                    <img src="assets/ocean/logo.png" class="theme-logo" alt="Ocean Deck">
                     <div class="theme-description">
                         Explore the deep.<br>
                         What will you discover?
                     </div>
-        
                     <div class="theme-description theme-action">
                         <strong>Dive into the deep...</strong>
                     </div>
-        
                 </button>
 
-                <!-- PIRATE -->
+                <!-- ALL HANDS ON DECK -->
                 <button class="theme-card deck-pirate"
                         type="button"
                         onclick="selectTheme('pirate')">
-        
-                    <img src="assets/pirate/logo.png"
-                     class="theme-logo"
-                     alt="Deck Pirate">
-        
+                    <img src="assets/pirate/logo.png" class="theme-logo" alt="All Hands On Deck">
                     <div class="theme-description">
-                        'Arrgh me hearties! Set sail on the 7 seas.<br>
+                        Arrgh me hearties! Set sail on the 7 seas.<br>
                         Everyone is after yer gold, matey!
                     </div>
-        
                     <div class="theme-description theme-action">
                         <strong>Protect your booty</strong>
                     </div>
-        
                 </button>
 
-                <!-- DECK BATTLE - LIVE -->
+                <!-- DECK BATTLE -->
                 <button class="theme-card deck-battle"
                         type="button"
                         onclick="selectTheme('battle')">
-        
-                    <img src="assets/battle/logo.png"
-                         class="theme-logo"
-                         alt="Deck Battle">
-        
+                    <img src="assets/battle/logo.png" class="theme-logo" alt="Deck Battle">
                     <div class="theme-description">
                         The city is under attack!<br>
                         Rally the troops and protect your people!
                     </div>
-        
                     <div class="theme-description theme-action">
                         <strong>To Battle!!</strong>
                     </div>
-        
                 </button>
-    
+
                 <!-- NINJA - COMING SOON -->
                 <button class="theme-card deck-ninja coming-soon"
                         type="button"
                         disabled
                         aria-disabled="true">
-        
-                    <img src="assets/ninja/logo.png"
-                     class="theme-logo"
-                     alt="Deck of Shadows">
-        
+                    <img src="assets/ninja/logo.png" class="theme-logo" alt="Deck of Shadows">
                     <div class="theme-description">
                         Sneak into the Shogun's palace unseen...<br>
                         Steal back what was taken from you!
                     </div>
-        
                     <div class="theme-description theme-action">
                         <strong>Coming Soon</strong>
                     </div>
-        
                 </button>
-    
+
                 <!-- MATCH OF THE DECK - COMING SOON -->
                 <button class="theme-card deck-match coming-soon"
                         type="button"
                         disabled
                         aria-disabled="true">
-        
-                    <img src="assets/match/logo.png"
-                         class="theme-logo"
-                         alt="Match of the Deck">
-        
+                    <img src="assets/match/logo.png" class="theme-logo" alt="Match of the Deck">
                     <div class="theme-description">
                         Football. Cards. Glory.<br>
                         Match of the Deck is coming soon.
                     </div>
-        
                     <div class="theme-description theme-action">
                         <strong>Coming Soon</strong>
                     </div>
-        
                 </button>
 
             </div>
