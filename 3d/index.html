@@ -167,7 +167,7 @@
                 <span class="hidden md:inline-block text-xs px-2 py-0.5 bg-stone-800 border border-stone-600 text-stone-300 rounded">43-CARD DUNGEON</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <div id="mode-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded cursor-default select-none" title="Weapon degradation mode selected on the player creation screen">MODE: NORMAL (≤)</div>
+                <button type="button" id="mode-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded" title="Toggle entity labels">LABELS: ON</button>
                 <button id="sound-toggle-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm rounded" title="Toggle Retro Synth Audio">SFX: ON</button>
                 <button id="copy-deck-id-btn" class="doom-btn h-14 w-14 flex-none flex items-center justify-center text-center leading-tight px-1 py-1 text-xs sm:text-sm text-amber-300 rounded" title="Copy Current 11-Character Deck ID to Clipboard">COPY DECK ID</button>
                 <button id="rules-btn" class="doom-btn h-14 flex items-center justify-center text-center leading-tight px-2.5 py-1 text-xs sm:text-sm text-amber-300 rounded">RULES</button>
@@ -1986,6 +1986,7 @@
         maxHp: 20,
         weapon: null,
         hardMode: false,
+        showEntityLabels: true,
         hoveredSlot: -1,
         selectedSlot: -1,
         pendingMonsterSlot: -1,
@@ -3069,13 +3070,12 @@
         }
 
         const modeBtn = document.getElementById('mode-toggle-btn');
-        if (state.hardMode) {
-            modeBtn.textContent = 'MODE: HARD (<)';
-            modeBtn.className = 'doom-btn doom-btn-danger h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm rounded cursor-default select-none';
-        } else {
-            modeBtn.textContent = 'MODE: NORMAL (≤)';
-            modeBtn.className = 'doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded cursor-default select-none';
-        }
+        modeBtn.textContent = state.showEntityLabels ? 'LABELS: ON' : 'LABELS: OFF';
+        modeBtn.className = state.showEntityLabels
+            ? 'doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-emerald-300 rounded'
+            : 'doom-btn h-14 flex items-center justify-center text-center leading-tight px-2 py-1 text-xs sm:text-sm text-stone-400 rounded';
+        modeBtn.title = state.showEntityLabels ? 'Hide entity labels' : 'Show entity labels';
+        modeBtn.setAttribute('aria-pressed', String(state.showEntityLabels));
 
         const targetNeeded = Math.min(3, state.resolvedThisRoom + state.room.filter(c => c !== null).length);
         document.getElementById('room-progress-text').textContent = `${state.resolvedThisRoom}/${targetNeeded}`;
@@ -4343,25 +4343,27 @@
             ctx.restore();
 
             if (!isEscapingThroughDoor) {
-                const tagW = Math.max(46, Math.floor(size * 0.85));
-                const tagH = 14;
-                const tagX = Math.floor(centerX - tagW / 2);
-                const tagY = drawY - 15;
+                if (state.showEntityLabels) {
+                    const tagW = Math.max(46, Math.floor(size * 0.85));
+                    const tagH = 14;
+                    const tagX = Math.floor(centerX - tagW / 2);
+                    const tagY = drawY - 15;
 
-                ctx.fillStyle = isPinned ? '#78350f' : (isHighlighted ? '#451a03' : 'rgba(15, 15, 20, 0.85)');
-                ctx.fillRect(tagX, tagY, tagW, tagH);
-                ctx.strokeStyle = isHighlighted ? '#facc15' : (
-                    card.type === 'monster' ? '#dc2626' : (card.type === 'weapon' ? '#f59e0b' : '#10b981')
-                );
-                ctx.lineWidth = 1;
-                ctx.strokeRect(tagX + 0.5, tagY + 0.5, tagW - 1, tagH - 1);
+                    ctx.fillStyle = isPinned ? '#78350f' : (isHighlighted ? '#451a03' : 'rgba(15, 15, 20, 0.85)');
+                    ctx.fillRect(tagX, tagY, tagW, tagH);
+                    ctx.strokeStyle = isHighlighted ? '#facc15' : (
+                        card.type === 'monster' ? '#dc2626' : (card.type === 'weapon' ? '#f59e0b' : '#10b981')
+                    );
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(tagX + 0.5, tagY + 0.5, tagW - 1, tagH - 1);
 
-                ctx.font = 'bold 9px monospace';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = card.type === 'monster' ? '#fca5a5' : (card.type === 'weapon' ? '#fde047' : '#6ee7b7');
-                const tagText = card.value >= 11 ? `${card.rankLabel} ${card.value}` : card.rankLabel;
-                ctx.fillText(tagText, centerX, tagY + tagH / 2 + 0.5);
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = card.type === 'monster' ? '#fca5a5' : (card.type === 'weapon' ? '#fde047' : '#6ee7b7');
+                    const tagText = card.value >= 11 ? `${card.rankLabel} ${card.value}` : card.rankLabel;
+                    ctx.fillText(tagText, centerX, tagY + tagH / 2 + 0.5);
+                }
 
                 if (isHighlighted) {
                     drawTargetingReticle(ctx, drawX - 2, drawY - 2, size + 4, size + 4);
@@ -5728,6 +5730,13 @@
 
     document.getElementById('go-undo-btn').addEventListener('click', () => {
         undoLastAction();
+    });
+
+    document.getElementById('mode-toggle-btn').addEventListener('click', () => {
+        sfx.init();
+        state.showEntityLabels = !state.showEntityLabels;
+        sfx.sfxEquip();
+        updateHUD();
     });
 
     document.getElementById('sound-toggle-btn').addEventListener('click', () => {
