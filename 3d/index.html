@@ -6282,7 +6282,7 @@
                 consumeRoomSlot(equip.slotIndex);
             }
 
-            if (progress >= 1) {
+            if (equip.elapsed >= equip.duration) {
                 state.weaponEquipAnim = null;
             }
         }
