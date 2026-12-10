@@ -4471,11 +4471,11 @@
 
         // Matching cloth sleeve and cuff.
         ctx.fillStyle = clothes.main;
-        ctx.fillRect(-11, -35, 22, 25);
+        ctx.fillRect(-11, -35, 22, 120);
         ctx.fillStyle = clothes.trim;
-        ctx.fillRect(-11, -14, 22, 4);
+        ctx.fillRect(-11, 76, 22, 4);
         ctx.fillStyle = clothes.main;
-        ctx.fillRect(sideX, -35, 6, 25);
+        ctx.fillRect(sideX, -35, 6, 120);
 
         // Bare fist in the selected skin tone, with simple pixel knuckles.
         ctx.fillStyle = skin.face;
@@ -4715,9 +4715,9 @@
             const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
             const clothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
             ctx.fillStyle = clothes.main;
-            ctx.fillRect(-11, -18, 22, 20);
+            ctx.fillRect(-11, -18, 22, 110);
             ctx.fillStyle = clothes.trim;
-            ctx.fillRect(-11, -20, 22, 4);
+            ctx.fillRect(-11, 70, 22, 4);
             ctx.fillStyle = skin.face;
             ctx.fillRect(-9, -33, 20, 16);
             ctx.fillRect(-7, -36, 16, 4);
