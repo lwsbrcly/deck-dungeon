@@ -2002,6 +2002,7 @@
         attackAnim: 0,
         attackType: 'fists',
         weaponEquipAnim: null,
+        foodEatAnim: null,
         hurtFlash: 0,
         healFlash: 0,
         cameraShake: 0,
@@ -2484,6 +2485,7 @@
         state.roomTransition.swapped = false;
         state.attackAnim = 0;
         state.weaponEquipAnim = null;
+        state.foodEatAnim = null;
         state.hurtFlash = 0;
         state.healFlash = 0;
         state.cameraShake = 0;
@@ -2523,6 +2525,7 @@
         state.healFlash = 0;
         state.attackAnim = 0;
         state.weaponEquipAnim = null;
+        state.foodEatAnim = null;
         state.portraitMood = 'normal';
         state.history = [];
         state.runLog = [];
@@ -2723,7 +2726,8 @@
 
     function eatFoodFromSlot(slotIndex) {
         const card = state.room[slotIndex];
-        if (!card || card.type !== 'food') return;
+        if (!card || card.type !== 'food' || state.foodEatAnim || state.weaponEquipAnim || state.combatPending) return;
+        state.foodEatAnim = { elapsed: 0, duration: 0.38 };
         saveUndoSnapshot();
         const startHp = state.hp;
         state.runStats.totalHealingAvailable += card.value;
@@ -2799,7 +2803,7 @@
     }
 
     function interactWithSlot(slotIndex, forceDiscard = false) {
-        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim) return;
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || state.foodEatAnim) return;
         const card = state.room[slotIndex];
         if (!card) return;
 
@@ -4492,6 +4496,14 @@
             }
         }
 
+        if (state.foodEatAnim) {
+            const progress = Math.min(1, state.foodEatAnim.elapsed / state.foodEatAnim.duration);
+            const swipe = Math.sin(progress * Math.PI);
+            leftPunchX = swipe * (W * 0.30);
+            leftPunchY = -swipe * (H * 0.22);
+            leftPunchScale = 1.0 + swipe * 0.20;
+        }
+
         if (state.attackAnim > 0) {
             const p = Math.sin(state.attackAnim * Math.PI);
             if (state.attackType === 'fists') {
@@ -4511,6 +4523,10 @@
 
         ctx.save();
         ctx.translate(leftAnchorX, leftAnchorY);
+        if (state.foodEatAnim) {
+            const progress = Math.min(1, state.foodEatAnim.elapsed / state.foodEatAnim.duration);
+            ctx.rotate(-Math.sin(progress * Math.PI) * 0.42);
+        }
         ctx.scale(scale * 1.25 * leftPunchScale, scale * 1.25 * leftPunchScale);
         drawSleevedFist(ctx, true);
         ctx.restore();
@@ -5668,7 +5684,7 @@
 
     canvas.addEventListener('click', (e) => {
         sfx.init();
-        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || state.foodEatAnim || isModalOpen()) return;
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
         if (isHeldWeaponAt(x, y)) {
             openHeldWeaponDescription();
@@ -5689,7 +5705,7 @@
 
     canvas.addEventListener('touchstart', (e) => {
         sfx.init();
-        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || state.foodEatAnim || isModalOpen()) return;
         if (e.touches.length > 0) {
             const touch = e.touches[0];
             const { x, y } = getCanvasCoords(touch.clientX, touch.clientY);
@@ -6073,6 +6089,11 @@
             }
         }
 
+        if (state.foodEatAnim) {
+            state.foodEatAnim.elapsed = Math.min(state.foodEatAnim.duration, state.foodEatAnim.elapsed + dt);
+            if (state.foodEatAnim.elapsed >= state.foodEatAnim.duration) state.foodEatAnim = null;
+        }
+
         if (state.weaponEquipAnim) {
             const equip = state.weaponEquipAnim;
             equip.elapsed = Math.min(equip.duration, equip.elapsed + dt);
@@ -6128,7 +6149,7 @@
             }
             return;
         }
-        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || state.foodEatAnim) return;
 
         if (e.key === 'Escape') {
             if (!document.getElementById('held-weapon-modal').classList.contains('hidden')) {
