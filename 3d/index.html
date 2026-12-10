@@ -2727,8 +2727,22 @@
     function eatFoodFromSlot(slotIndex) {
         const card = state.room[slotIndex];
         if (!card || card.type !== 'food' || state.foodEatAnim || state.weaponEquipAnim || state.combatPending) return;
-        state.foodEatAnim = { elapsed: 0, duration: 0.38 };
         saveUndoSnapshot();
+        state.foodEatAnim = {
+            elapsed: 0,
+            duration: 0.38,
+            consumeAt: 0.50,
+            slotIndex,
+            consumed: false
+        };
+        if (state.selectedSlot !== -1 || state.pendingFoodSlot !== -1) {
+            clearSelection();
+        }
+    }
+
+    function resolveFoodConsumption(slotIndex) {
+        const card = state.room[slotIndex];
+        if (!card || card.type !== 'food') return;
         const startHp = state.hp;
         state.runStats.totalHealingAvailable += card.value;
         if (state.healedThisRoom) {
@@ -2741,28 +2755,29 @@
             });
             sfx.sfxWasteFood();
             consumeRoomSlot(slotIndex);
-        } else {
-            if (FOOD_DATA[card.value]?.animation === 'drink') {
-                sfx.sfxDrink();
-            } else {
-                sfx.sfxEat();
-            }
-            state.hp = Math.min(state.maxHp, state.hp + card.value);
-            const healedAmount = state.hp - startHp;
-            state.runStats.hpRestored += healedAmount;
-            recordRunAction({
-                room: state.roomNumber,
-                actionNum: state.resolvedThisRoom + 1,
-                player: 'P1',
-                type: 'food',
-                detail: `${cardLogCode(card)} [${startHp},${state.hp}]`
-            });
-            state.healedThisRoom = true;
-            state.healFlash = 0.35;
-            state.portraitMood = 'grin';
-            state.portraitMoodTimer = 1.2;
-            consumeRoomSlot(slotIndex);
+            return;
         }
+
+        if (FOOD_DATA[card.value]?.animation === 'drink') {
+            sfx.sfxDrink();
+        } else {
+            sfx.sfxEat();
+        }
+        state.hp = Math.min(state.maxHp, state.hp + card.value);
+        const healedAmount = state.hp - startHp;
+        state.runStats.hpRestored += healedAmount;
+        recordRunAction({
+            room: state.roomNumber,
+            actionNum: state.resolvedThisRoom + 1,
+            player: 'P1',
+            type: 'food',
+            detail: `${cardLogCode(card)} [${startHp},${state.hp}]`
+        });
+        state.healedThisRoom = true;
+        state.healFlash = 0.35;
+        state.portraitMood = 'grin';
+        state.portraitMoodTimer = 1.2;
+        consumeRoomSlot(slotIndex);
     }
 
     function clearSelection() {
@@ -2828,18 +2843,16 @@
         const monster = state.room[slotIndex];
         if (!monster || monster.type !== 'monster') return;
 
-        // Close the action popup first, then leave a brief beat before the attack starts.
+        // The popup is dismissed by the button handler; start the attack immediately.
         state.combatPending = true;
         if (state.selectedSlot !== -1 || state.pendingMonsterSlot !== -1 ||
             state.pendingWeaponSlot !== -1 || state.pendingFoodSlot !== -1) {
             clearSelection();
         }
-        setTimeout(() => {
-            state.combatPending = false;
-            if (!state.gameOver && !state.roomTransition.active && state.room[slotIndex]?.type === 'monster') {
-                resolveMonsterCombat(slotIndex, useWeapon);
-            }
-        }, 180);
+        state.combatPending = false;
+        if (!state.gameOver && !state.roomTransition.active && state.room[slotIndex]?.type === 'monster') {
+            resolveMonsterCombat(slotIndex, useWeapon);
+        }
     }
 
     function resolveMonsterCombat(slotIndex, useWeapon) {
@@ -5660,7 +5673,7 @@
     }
 
     canvas.addEventListener('mousemove', (e) => {
-        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || state.foodEatAnim || state.attackAnim > 0 || isModalOpen()) return;
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
         const overWeapon = isHeldWeaponAt(x, y);
         const hit = findSlotAt(x, y);
@@ -5906,10 +5919,12 @@
     });
 
     document.getElementById('insp-btn-eat').addEventListener('click', () => {
+        const slotIndex = state.pendingFoodSlot;
+        if (slotIndex === -1) return;
+        state.hoveredSlot = -1;
+        clearSelection();
         sfx.init();
-        if (state.pendingFoodSlot !== -1) {
-            eatFoodFromSlot(state.pendingFoodSlot);
-        }
+        eatFoodFromSlot(slotIndex);
     });
 
     document.getElementById('enter-dungeon-btn').addEventListener('click', () => {
@@ -6090,8 +6105,14 @@
         }
 
         if (state.foodEatAnim) {
-            state.foodEatAnim.elapsed = Math.min(state.foodEatAnim.duration, state.foodEatAnim.elapsed + dt);
-            if (state.foodEatAnim.elapsed >= state.foodEatAnim.duration) state.foodEatAnim = null;
+            const eat = state.foodEatAnim;
+            eat.elapsed = Math.min(eat.duration, eat.elapsed + dt);
+            const progress = eat.elapsed / eat.duration;
+            if (!eat.consumed && progress >= eat.consumeAt) {
+                eat.consumed = true;
+                resolveFoodConsumption(eat.slotIndex);
+            }
+            if (progress >= 1) state.foodEatAnim = null;
         }
 
         if (state.weaponEquipAnim) {
