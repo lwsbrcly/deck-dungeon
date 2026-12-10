@@ -1995,6 +1995,8 @@
         combatPending: false,
         gameOver: false,
         victory: false,
+        deathSequenceTimer: 0,
+        deathFinalCard: null;
         lastActionOverkillDamage: 0,
 
         // Animation & Visual Feedback Timers
@@ -2480,6 +2482,8 @@
 
         state.gameOver = false;
         state.victory = false;
+        state.deathSequenceTimer = 0;
+        state.deathFinalCard = null;
         state.lastActionOverkillDamage = 0;
         state.roomTransition.active = false;
         state.roomTransition.timer = 0;
@@ -2935,7 +2939,13 @@
         clearSelection();
 
         if (state.hp <= 0) {
-            triggerGameOver(false, lastCard);
+            // Let the final attack finish while a red death wash spreads across the view.
+            state.gameOver = true;
+            state.deathSequenceTimer = 1.0;
+            state.deathFinalCard = lastCard;
+            state.hurtFlash = 0;
+            clearSelection();
+            updateHUD();
             return;
         }
 
@@ -2985,6 +2995,8 @@
 
     function triggerGameOver(isVictory, finalCard) {
         state.gameOver = true;
+        state.deathSequenceTimer = 0;
+        state.deathFinalCard = null;
         state.victory = isVictory;
         clearSelection();
         updateHUD();
@@ -4090,7 +4102,17 @@
         }
 
         // 7. Screen Flash Overlays
-        if (state.hurtFlash > 0) {
+        if (state.deathSequenceTimer > 0) {
+            const progress = 1 - state.deathSequenceTimer;
+            const maxRadius = Math.hypot(W, H) * 0.62;
+            const radius = Math.max(1, maxRadius * progress);
+            const deathWash = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, radius);
+            deathWash.addColorStop(0, 'rgba(220, 20, 20, 0.30)');
+            deathWash.addColorStop(0.72, 'rgba(220, 20, 20, 0.40)');
+            deathWash.addColorStop(1, 'rgba(220, 20, 20, 0.48)');
+            ctx.fillStyle = deathWash;
+            ctx.fillRect(0, 0, W, H);
+        } else if (state.hurtFlash > 0) {
             ctx.fillStyle = `rgba(220, 20, 20, ${Math.min(0.45, state.hurtFlash)})`;
             ctx.fillRect(0, 0, W, H);
         }
@@ -6153,7 +6175,15 @@
             state.attackAnim += dt * 4.2;
             if (state.attackAnim >= 1) state.attackAnim = 0;
         }
-        if (state.hurtFlash > 0) state.hurtFlash = Math.max(0, state.hurtFlash - dt * 1.6);
+        if (state.deathSequenceTimer > 0) {
+            state.deathSequenceTimer = Math.max(0, state.deathSequenceTimer - dt);
+            if (state.deathSequenceTimer === 0) {
+                const finalCard = state.deathFinalCard;
+                state.deathFinalCard = null;
+                triggerGameOver(false, finalCard);
+            }
+        }
+        if (state.hurtFlash > 0 && state.deathSequenceTimer <= 0) state.hurtFlash = Math.max(0, state.hurtFlash - dt * 1.6);
         if (state.healFlash > 0) state.healFlash = Math.max(0, state.healFlash - dt * 1.4);
         if (state.cameraShake > 0) state.cameraShake = Math.max(0, state.cameraShake - dt * 38);
 
