@@ -2699,9 +2699,12 @@
         state.portraitMoodTimer = 1.4;
         state.weaponEquipAnim = {
             elapsed: 0,
-            duration: 0.62,
+            duration: 1.14,
+            flickDuration: 0.12,
+            tossStart: 0.12,
             tossDuration: 0.46,
-            swapAt: 0.50,
+            restUntil: 0.76,
+            swapAt: 0.895,
             slotIndex,
             oldWeapon: state.weapon ? { ...state.weapon } : null,
             target: getSlotTargetDirection(
@@ -4572,6 +4575,9 @@
         let rightEquipPunch = 0;
         let rightEquipTargetX = -0.7;
         let rightEquipTargetY = -0.7;
+        let rightEquipFlickX = 0;
+        let rightEquipFlickY = 0;
+        let rightEquipFlickAngle = 0;
         let rightEquipIsPunching = false;
 
         if (state.weaponEquipAnim) {
@@ -4579,16 +4585,29 @@
             const target = equip.target || { x: -0.7, y: -0.7 };
             rightEquipTargetX = target.x;
             rightEquipTargetY = target.y;
-            const progress = Math.min(1, equip.elapsed / equip.duration);
+            const elapsed = equip.elapsed;
+            const smooth = t => t * t * (3 - 2 * t);
 
-            if (progress < equip.swapAt) {
-                const punchProgress = Math.max(0, Math.min(1, progress / equip.swapAt));
-                rightEquipPunch = punchProgress * punchProgress * (3 - 2 * punchProgress);
+            // A quick sideways wrist flick releases the old weapon.
+            if (elapsed < equip.flickDuration) {
+                const flick = smooth(elapsed / equip.flickDuration);
+                rightEquipFlickX = flick * W * 0.085;
+                rightEquipFlickY = -flick * H * 0.015;
+                rightEquipFlickAngle = -flick * 0.58;
+                rightEquipIsPunching = true;
+            } else if (elapsed < equip.restUntil) {
+                // Briefly bring the empty hand all the way back to its idle pose.
+                rightEquipIsPunching = true;
+            } else if (elapsed < equip.duration * equip.swapAt) {
+                const reach = Math.max(0, Math.min(1,
+                    (elapsed - equip.restUntil) / (equip.duration * equip.swapAt - equip.restUntil)));
+                rightEquipPunch = smooth(reach);
                 rightEquipIsPunching = true;
             } else {
-                const returnProgress = (progress - equip.swapAt) / (1 - equip.swapAt);
-                const easedReturn = returnProgress * returnProgress * (3 - 2 * returnProgress);
-                rightEquipPunch = 1 - easedReturn;
+                // The new weapon is in hand; return from the grab.
+                const returnProgress = (elapsed - equip.duration * equip.swapAt) /
+                    (equip.duration - equip.duration * equip.swapAt);
+                rightEquipPunch = 1 - smooth(Math.max(0, Math.min(1, returnProgress)));
             }
         }
 
@@ -4616,21 +4635,22 @@
             }
         }
 
-        // Toss the old weapon sideways out of the frame while the right fist
-        // reaches for the replacement. The fast spin gives it a playful cartwheel.
+        // The old weapon leaves only after the hand flicks sideways, making
+        // exactly one full cartwheel before it exits to the right.
         if (state.weaponEquipAnim?.oldWeapon) {
             const equip = state.weaponEquipAnim;
-            const tossT = Math.min(1, equip.elapsed / (equip.tossDuration || 0.46));
-            if (tossT < 1) {
+            const tossElapsed = equip.elapsed - equip.tossStart;
+            const tossT = Math.max(0, Math.min(1, tossElapsed / equip.tossDuration));
+            if (equip.elapsed >= equip.tossStart && tossT < 1) {
                 const easedT = tossT * tossT * (3 - 2 * tossT);
-                const tossX = W * (2 / 3) + easedT * W * 0.78;
+                const tossX = W * (2 / 3) + easedT * W * 0.82;
                 const tossY = H - 76 - Math.sin(tossT * Math.PI) * H * 0.19;
                 const tossScale = scale * (1 - tossT * 0.12);
                 const tossed = equip.oldWeapon;
                 const info = WEAPON_DATA[tossed.value] || WEAPON_DATA[2];
                 ctx.save();
                 ctx.translate(tossX, tossY);
-                ctx.rotate(-0.35 - tossT * Math.PI * 5.5);
+                ctx.rotate(-Math.PI / 2 - tossT * Math.PI * 2);
                 ctx.scale(tossScale, tossScale);
                 ctx.fillStyle = '#78350f';
                 ctx.fillRect(-4, -17, 8, 34);
@@ -4659,12 +4679,14 @@
         ctx.restore();
 
         // 2. RIGHT HAND (Equipped Weapon or Right Fist on Bottom-Right)
-        const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX + rightEquipTargetX * rightEquipPunch * (W * 0.24));
-        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY + rightEquipTargetY * rightEquipPunch * (H * 0.20));
+        const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX +
+            rightEquipFlickX + rightEquipTargetX * rightEquipPunch * (W * 0.24));
+        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY +
+            rightEquipFlickY + rightEquipTargetY * rightEquipPunch * (H * 0.20));
 
         ctx.save();
         ctx.translate(rightAnchorX, rightAnchorY);
-        ctx.rotate(rightSlashAngle + rightEquipPunch * 0.12);
+        ctx.rotate(rightSlashAngle + rightEquipFlickAngle + rightEquipPunch * 0.12);
         const rightHandScale = scale * 1.25 * (rightEquipIsPunching ? 1 + rightEquipPunch * 0.24 : 1);
         ctx.scale(rightHandScale, rightHandScale);
 
