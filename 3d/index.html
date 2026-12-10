@@ -2700,9 +2700,10 @@
         state.weaponEquipAnim = {
             elapsed: 0,
             duration: 0.62,
-            dropEnd: 0.22,
+            tossDuration: 0.46,
             swapAt: 0.50,
             slotIndex,
+            oldWeapon: state.weapon ? { ...state.weapon } : null,
             target: getSlotTargetDirection(
                 slotIndex,
                 canvas.width * (2 / 3),
@@ -4568,8 +4569,6 @@
         let rightSlashX = 0;
         let rightSlashY = 0;
         let rightSlashAngle = 0;
-        let rightEquipDropY = 0;
-        let rightEquipDropAngle = 0;
         let rightEquipPunch = 0;
         let rightEquipTargetX = -0.7;
         let rightEquipTargetY = -0.7;
@@ -4582,13 +4581,8 @@
             rightEquipTargetY = target.y;
             const progress = Math.min(1, equip.elapsed / equip.duration);
 
-            if (progress < equip.dropEnd) {
-                const dropProgress = progress / equip.dropEnd;
-                const easedDrop = dropProgress * dropProgress;
-                rightEquipDropY = easedDrop * H * 0.56;
-                rightEquipDropAngle = easedDrop * 0.48;
-            } else if (progress < equip.swapAt) {
-                const punchProgress = (progress - equip.dropEnd) / (equip.swapAt - equip.dropEnd);
+            if (progress < equip.swapAt) {
+                const punchProgress = Math.max(0, Math.min(1, progress / equip.swapAt));
                 rightEquipPunch = punchProgress * punchProgress * (3 - 2 * punchProgress);
                 rightEquipIsPunching = true;
             } else {
@@ -4622,6 +4616,38 @@
             }
         }
 
+        // Toss the old weapon sideways out of the frame while the right fist
+        // reaches for the replacement. The fast spin gives it a playful cartwheel.
+        if (state.weaponEquipAnim?.oldWeapon) {
+            const equip = state.weaponEquipAnim;
+            const tossT = Math.min(1, equip.elapsed / (equip.tossDuration || 0.46));
+            if (tossT < 1) {
+                const easedT = tossT * tossT * (3 - 2 * tossT);
+                const tossX = W * (2 / 3) + easedT * W * 0.78;
+                const tossY = H - 76 - Math.sin(tossT * Math.PI) * H * 0.19;
+                const tossScale = scale * (1 - tossT * 0.12);
+                const tossed = equip.oldWeapon;
+                const info = WEAPON_DATA[tossed.value] || WEAPON_DATA[2];
+                ctx.save();
+                ctx.translate(tossX, tossY);
+                ctx.rotate(-0.35 - tossT * Math.PI * 5.5);
+                ctx.scale(tossScale, tossScale);
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(-4, -17, 8, 34);
+                ctx.fillStyle = info.color;
+                ctx.fillRect(-7, -48, 14, 31);
+                ctx.beginPath();
+                ctx.moveTo(-7, -48);
+                ctx.lineTo(0, -63);
+                ctx.lineTo(7, -48);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = info.accent;
+                ctx.fillRect(-11, -20, 22, 4);
+                ctx.restore();
+            }
+        }
+
         // 1. LEFT HAND (Barehanded Punching Fist on Bottom-Left)
         const leftAnchorX = Math.floor(W * (1 / 3) - walkBobX + leftPunchX);
         const leftAnchorY = Math.floor(H + 14 + walkBobY + leftPunchY);
@@ -4634,11 +4660,11 @@
 
         // 2. RIGHT HAND (Equipped Weapon or Right Fist on Bottom-Right)
         const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX + rightEquipTargetX * rightEquipPunch * (W * 0.24));
-        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY + rightEquipDropY + rightEquipTargetY * rightEquipPunch * (H * 0.20));
+        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY + rightEquipTargetY * rightEquipPunch * (H * 0.20));
 
         ctx.save();
         ctx.translate(rightAnchorX, rightAnchorY);
-        ctx.rotate(rightSlashAngle + rightEquipDropAngle + rightEquipPunch * 0.12);
+        ctx.rotate(rightSlashAngle + rightEquipPunch * 0.12);
         const rightHandScale = scale * 1.25 * (rightEquipIsPunching ? 1 + rightEquipPunch * 0.24 : 1);
         ctx.scale(rightHandScale, rightHandScale);
 
