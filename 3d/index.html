@@ -2835,7 +2835,7 @@
             if (!state.gameOver && !state.roomTransition.active && state.room[slotIndex]?.type === 'monster') {
                 resolveMonsterCombat(slotIndex, useWeapon);
             }
-        }, 400);
+        }, 180);
     }
 
     function resolveMonsterCombat(slotIndex, useWeapon) {
@@ -5644,7 +5644,7 @@
     }
 
     canvas.addEventListener('mousemove', (e) => {
-        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || isModalOpen()) return;
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
         const overWeapon = isHeldWeaponAt(x, y);
         const hit = findSlotAt(x, y);
@@ -5858,6 +5858,7 @@
     document.getElementById('insp-btn-weapon').addEventListener('click', () => {
         const slotIndex = state.pendingMonsterSlot;
         if (slotIndex === -1) return;
+        state.hoveredSlot = -1;
         clearSelection();
         sfx.init();
         queueMonsterCombat(true, slotIndex);
@@ -5866,6 +5867,7 @@
     document.getElementById('insp-btn-fists').addEventListener('click', () => {
         const slotIndex = state.pendingMonsterSlot;
         if (slotIndex === -1) return;
+        state.hoveredSlot = -1;
         clearSelection();
         sfx.init();
         queueMonsterCombat(false, slotIndex);
@@ -5874,6 +5876,7 @@
     document.getElementById('insp-btn-equip').addEventListener('click', () => {
         const slotIndex = state.pendingWeaponSlot;
         if (slotIndex === -1) return;
+        state.hoveredSlot = -1;
         clearSelection();
         sfx.init();
         equipWeaponFromSlot(slotIndex);
