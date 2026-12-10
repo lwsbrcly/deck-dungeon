@@ -2730,7 +2730,7 @@
         saveUndoSnapshot();
         state.foodEatAnim = {
             elapsed: 0,
-            duration: 0.38,
+            duration: 1 / 4.2,
             consumeAt: 0.50,
             slotIndex,
             consumed: false
@@ -4511,10 +4511,10 @@
 
         if (state.foodEatAnim) {
             const progress = Math.min(1, state.foodEatAnim.elapsed / state.foodEatAnim.duration);
-            const swipe = Math.sin(progress * Math.PI);
-            leftPunchX = swipe * (W * 0.30);
-            leftPunchY = -swipe * (H * 0.22);
-            leftPunchScale = 1.0 + swipe * 0.20;
+            const punch = Math.sin(progress * Math.PI);
+            leftPunchX = punch * (W * 0.24);
+            leftPunchY = -punch * (H * 0.20);
+            leftPunchScale = 1.0 + punch * 0.24;
         }
 
         if (state.attackAnim > 0) {
@@ -4536,10 +4536,6 @@
 
         ctx.save();
         ctx.translate(leftAnchorX, leftAnchorY);
-        if (state.foodEatAnim) {
-            const progress = Math.min(1, state.foodEatAnim.elapsed / state.foodEatAnim.duration);
-            ctx.rotate(-Math.sin(progress * Math.PI) * 0.42);
-        }
         ctx.scale(scale * 1.25 * leftPunchScale, scale * 1.25 * leftPunchScale);
         drawSleevedFist(ctx, true);
         ctx.restore();
