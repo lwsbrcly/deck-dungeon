@@ -6322,7 +6322,9 @@
         }
 
         if (state.attackAnim > 0) {
-            state.attackAnim += dt * 4.2;
+            // Weapon strikes get a heavier, more deliberate pace than quick fist punches.
+            const attackSpeed = state.attackType === 'weapon' ? 1.6 : 4.2;
+            state.attackAnim += dt * attackSpeed;
             if (state.attackAnim >= 1) state.attackAnim = 0;
         }
         if (state.deathSequenceTimer > 0) {
