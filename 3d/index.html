@@ -2698,6 +2698,12 @@
             dropEnd: 0.22,
             swapAt: 0.50,
             slotIndex,
+            target: getSlotTargetDirection(
+                slotIndex,
+                canvas.width * (2 / 3),
+                canvas.height + 8,
+                { x: -0.7, y: -0.7 }
+            ),
             newWeapon: {
                 value: card.value,
                 suit: card.suit,
@@ -2738,6 +2744,12 @@
             duration: 1 / 4.2,
             consumeAt: 0.50,
             slotIndex,
+            target: getSlotTargetDirection(
+                slotIndex,
+                canvas.width * (1 / 3),
+                canvas.height + 14,
+                { x: 0.7, y: -0.7 }
+            ),
             consumed: false
         };
         if (state.selectedSlot !== -1 || state.pendingFoodSlot !== -1) {
@@ -3337,6 +3349,18 @@
     const spCtx = splashPortraitCanvas.getContext('2d');
 
     let entityHitboxes = [null, null, null, null];
+
+    function getSlotTargetDirection(slotIndex, originX, originY, fallback) {
+        const hitbox = entityHitboxes[slotIndex];
+        if (!hitbox) return fallback;
+
+        const targetX = hitbox.x + hitbox.w / 2;
+        const targetY = hitbox.y + hitbox.h / 2;
+        const dx = targetX - originX;
+        const dy = targetY - originY;
+        const length = Math.hypot(dx, dy) || 1;
+        return { x: dx / length, y: dy / length };
+    }
 
     const wallTex = createPixelCanvas(64, 64, (wCtx) => {
         wCtx.fillStyle = '#2d2d35';
@@ -4524,10 +4548,15 @@
         let rightEquipDropY = 0;
         let rightEquipDropAngle = 0;
         let rightEquipPunch = 0;
+        let rightEquipTargetX = -0.7;
+        let rightEquipTargetY = -0.7;
         let rightEquipIsPunching = false;
 
         if (state.weaponEquipAnim) {
             const equip = state.weaponEquipAnim;
+            const target = equip.target || { x: -0.7, y: -0.7 };
+            rightEquipTargetX = target.x;
+            rightEquipTargetY = target.y;
             const progress = Math.min(1, equip.elapsed / equip.duration);
 
             if (progress < equip.dropEnd) {
@@ -4549,8 +4578,9 @@
         if (state.foodEatAnim) {
             const progress = Math.min(1, state.foodEatAnim.elapsed / state.foodEatAnim.duration);
             const punch = Math.sin(progress * Math.PI);
-            leftPunchX = punch * (W * 0.24);
-            leftPunchY = -punch * (H * 0.20);
+            const target = state.foodEatAnim.target || { x: 0.7, y: -0.7 };
+            leftPunchX = target.x * (W * 0.24) * punch;
+            leftPunchY = target.y * (H * 0.20) * punch;
             leftPunchScale = 1.0 + punch * 0.24;
         }
 
@@ -4579,8 +4609,8 @@
         ctx.restore();
 
         // 2. RIGHT HAND (Equipped Weapon or Right Fist on Bottom-Right)
-        const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX - rightEquipPunch * (W * 0.24));
-        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY + rightEquipDropY - rightEquipPunch * (H * 0.20));
+        const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX + rightEquipTargetX * rightEquipPunch * (W * 0.24));
+        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY + rightEquipDropY + rightEquipTargetY * rightEquipPunch * (H * 0.20));
 
         ctx.save();
         ctx.translate(rightAnchorX, rightAnchorY);
