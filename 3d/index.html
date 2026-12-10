@@ -2888,19 +2888,19 @@
         let damageTaken = monster.value;
         let weaponUsedCode = '--';
         state.attackAnim = 0.01;
-        if (useWeapon) {
-            const hitbox = entityHitboxes[slotIndex];
-            const targetX = hitbox ? hitbox.x + hitbox.w / 2 : canvas.width / 2;
-            const targetY = hitbox ? hitbox.y + hitbox.h / 2 : canvas.height * 0.55;
-            const dx = targetX - canvas.width * (2 / 3);
-            const dy = targetY - (canvas.height + 8);
-            const length = Math.hypot(dx, dy) || 1;
-            state.attackTarget = {
-                x: dx / length,
-                y: dy / length,
-                angle: Math.atan2(dy, dx) + Math.PI / 2
-            };
-        }
+        const attackOriginX = canvas.width * (useWeapon ? 2 / 3 : 1 / 3);
+        const attackOriginY = canvas.height + (useWeapon ? 8 : 14);
+        const fallbackTarget = useWeapon ? { x: -0.7, y: -0.7 } : { x: 0.7, y: -0.7 };
+        const targetDirection = getSlotTargetDirection(
+            slotIndex,
+            attackOriginX,
+            attackOriginY,
+            fallbackTarget
+        );
+        state.attackTarget = {
+            ...targetDirection,
+            angle: Math.atan2(targetDirection.y, targetDirection.x) + Math.PI / 2
+        };
 
         if (useWeapon && state.weapon && isWeaponValidAgainst(monster.value)) {
             state.attackType = 'weapon';
@@ -4587,8 +4587,9 @@
         if (state.attackAnim > 0) {
             const p = Math.sin(state.attackAnim * Math.PI);
             if (state.attackType === 'fists') {
-                leftPunchX = p * (W * 0.24);
-                leftPunchY = -p * (H * 0.20);
+                const target = state.attackTarget || { x: 0.7, y: -0.7 };
+                leftPunchX = target.x * (W * 0.24) * p;
+                leftPunchY = target.y * (H * 0.20) * p;
                 leftPunchScale = 1.0 + p * 0.24;
             } else {
                 const target = state.attackTarget || { x: -0.7, y: -0.7 };
