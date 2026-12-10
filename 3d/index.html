@@ -2699,8 +2699,11 @@
             swapped: false
         };
 
-        // Dismiss the weapon action popup as the drop animation begins.
-        clearSelection();
+        // The button handler dismisses the popup before starting this action.
+        if (state.selectedSlot !== -1 || state.pendingMonsterSlot !== -1 ||
+            state.pendingWeaponSlot !== -1 || state.pendingFoodSlot !== -1) {
+            clearSelection();
+        }
     }
 
     function discardWeaponFromSlot(slotIndex) {
@@ -2814,16 +2817,19 @@
         }
     }
 
-    function queueMonsterCombat(useWeapon) {
-        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || state.pendingMonsterSlot === -1) return;
+    function queueMonsterCombat(useWeapon, requestedSlotIndex = state.pendingMonsterSlot) {
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || requestedSlotIndex === -1) return;
 
-        const slotIndex = state.pendingMonsterSlot;
+        const slotIndex = requestedSlotIndex;
         const monster = state.room[slotIndex];
         if (!monster || monster.type !== 'monster') return;
 
         // Close the action popup first, then leave a brief beat before the attack starts.
         state.combatPending = true;
-        clearSelection();
+        if (state.selectedSlot !== -1 || state.pendingMonsterSlot !== -1 ||
+            state.pendingWeaponSlot !== -1 || state.pendingFoodSlot !== -1) {
+            clearSelection();
+        }
         setTimeout(() => {
             state.combatPending = false;
             if (!state.gameOver && !state.roomTransition.active && state.room[slotIndex]?.type === 'monster') {
@@ -5850,20 +5856,27 @@
     });
 
     document.getElementById('insp-btn-weapon').addEventListener('click', () => {
+        const slotIndex = state.pendingMonsterSlot;
+        if (slotIndex === -1) return;
+        clearSelection();
         sfx.init();
-        queueMonsterCombat(true);
+        queueMonsterCombat(true, slotIndex);
     });
 
     document.getElementById('insp-btn-fists').addEventListener('click', () => {
+        const slotIndex = state.pendingMonsterSlot;
+        if (slotIndex === -1) return;
+        clearSelection();
         sfx.init();
-        queueMonsterCombat(false);
+        queueMonsterCombat(false, slotIndex);
     });
 
     document.getElementById('insp-btn-equip').addEventListener('click', () => {
+        const slotIndex = state.pendingWeaponSlot;
+        if (slotIndex === -1) return;
+        clearSelection();
         sfx.init();
-        if (state.pendingWeaponSlot !== -1) {
-            equipWeaponFromSlot(state.pendingWeaponSlot);
-        }
+        equipWeaponFromSlot(slotIndex);
     });
 
     document.getElementById('insp-btn-discard').addEventListener('click', () => {
