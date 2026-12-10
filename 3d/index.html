@@ -2001,6 +2001,7 @@
         time: 0,
         attackAnim: 0,
         attackType: 'fists',
+        weaponEquipAnim: null,
         hurtFlash: 0,
         healFlash: 0,
         cameraShake: 0,
@@ -2443,7 +2444,7 @@
     }
 
     function undoLastAction() {
-        if (state.history.length === 0) return;
+        if (state.weaponEquipAnim || state.history.length === 0) return;
         const snap = state.history.pop();
         sfx.init();
         sfx.sfxEquip();
@@ -2482,6 +2483,7 @@
         state.roomTransition.timer = 0;
         state.roomTransition.swapped = false;
         state.attackAnim = 0;
+        state.weaponEquipAnim = null;
         state.hurtFlash = 0;
         state.healFlash = 0;
         state.cameraShake = 0;
@@ -2520,6 +2522,7 @@
         state.hurtFlash = 0;
         state.healFlash = 0;
         state.attackAnim = 0;
+        state.weaponEquipAnim = null;
         state.portraitMood = 'normal';
         state.history = [];
         state.runLog = [];
@@ -2621,7 +2624,7 @@
     }
 
     function fleeRoom() {
-        if (!canFleeRoom()) return;
+        if (state.weaponEquipAnim || !canFleeRoom()) return;
         saveUndoSnapshot();
         state.runStats.fleeCount++;
         recordRunAction({
@@ -2666,7 +2669,9 @@
 
     function equipWeaponFromSlot(slotIndex) {
         const card = state.room[slotIndex];
-        if (!card || card.type !== 'weapon') return;
+        if (!card || card.type !== 'weapon' || state.weaponEquipAnim ||
+            state.combatPending || state.roomTransition.active || state.gameOver) return;
+
         saveUndoSnapshot();
         recordRunAction({
             room: state.roomNumber,
@@ -2676,15 +2681,26 @@
             detail: `${cardLogCode(card)} E`
         });
         sfx.sfxEquip();
-        state.weapon = {
-            value: card.value,
-            suit: card.suit,
-            name: card.name,
-            lastKillValue: null
-        };
+
         state.portraitMood = 'grin';
         state.portraitMoodTimer = 1.4;
-        consumeRoomSlot(slotIndex);
+        state.weaponEquipAnim = {
+            elapsed: 0,
+            duration: 0.62,
+            dropEnd: 0.22,
+            swapAt: 0.50,
+            slotIndex,
+            newWeapon: {
+                value: card.value,
+                suit: card.suit,
+                name: card.name,
+                lastKillValue: null
+            },
+            swapped: false
+        };
+
+        // Dismiss the weapon action popup as the drop animation begins.
+        clearSelection();
     }
 
     function discardWeaponFromSlot(slotIndex) {
@@ -2780,7 +2796,7 @@
     }
 
     function interactWithSlot(slotIndex, forceDiscard = false) {
-        if (state.gameOver || state.roomTransition.active || state.combatPending) return;
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim) return;
         const card = state.room[slotIndex];
         if (!card) return;
 
@@ -2799,7 +2815,7 @@
     }
 
     function queueMonsterCombat(useWeapon) {
-        if (state.gameOver || state.roomTransition.active || state.combatPending || state.pendingMonsterSlot === -1) return;
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || state.pendingMonsterSlot === -1) return;
 
         const slotIndex = state.pendingMonsterSlot;
         const monster = state.room[slotIndex];
@@ -4445,6 +4461,30 @@
         let rightSlashX = 0;
         let rightSlashY = 0;
         let rightSlashAngle = 0;
+        let rightEquipDropY = 0;
+        let rightEquipDropAngle = 0;
+        let rightEquipPunch = 0;
+        let rightEquipIsPunching = false;
+
+        if (state.weaponEquipAnim) {
+            const equip = state.weaponEquipAnim;
+            const progress = Math.min(1, equip.elapsed / equip.duration);
+
+            if (progress < equip.dropEnd) {
+                const dropProgress = progress / equip.dropEnd;
+                const easedDrop = dropProgress * dropProgress;
+                rightEquipDropY = easedDrop * H * 0.56;
+                rightEquipDropAngle = easedDrop * 0.48;
+            } else if (progress < equip.swapAt) {
+                const punchProgress = (progress - equip.dropEnd) / (equip.swapAt - equip.dropEnd);
+                rightEquipPunch = punchProgress * punchProgress * (3 - 2 * punchProgress);
+                rightEquipIsPunching = true;
+            } else {
+                const returnProgress = (progress - equip.swapAt) / (1 - equip.swapAt);
+                const easedReturn = returnProgress * returnProgress * (3 - 2 * returnProgress);
+                rightEquipPunch = 1 - easedReturn;
+            }
+        }
 
         if (state.attackAnim > 0) {
             const p = Math.sin(state.attackAnim * Math.PI);
@@ -4470,15 +4510,16 @@
         ctx.restore();
 
         // 2. RIGHT HAND (Equipped Weapon or Right Fist on Bottom-Right)
-        const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX);
-        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY);
+        const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX - rightEquipPunch * (W * 0.24));
+        const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY + rightEquipDropY - rightEquipPunch * (H * 0.20));
 
         ctx.save();
         ctx.translate(rightAnchorX, rightAnchorY);
-        ctx.rotate(rightSlashAngle);
-        ctx.scale(scale * 1.25, scale * 1.25);
+        ctx.rotate(rightSlashAngle + rightEquipDropAngle + rightEquipPunch * 0.12);
+        const rightHandScale = scale * 1.25 * (rightEquipIsPunching ? 1 + rightEquipPunch * 0.24 : 1);
+        ctx.scale(rightHandScale, rightHandScale);
 
-        if (!state.weapon) {
+        if (rightEquipIsPunching || !state.weapon) {
             drawSleevedFist(ctx, false);
         } else {
             const wVal = state.weapon.value;
@@ -5597,7 +5638,7 @@
     }
 
     canvas.addEventListener('mousemove', (e) => {
-        if (state.gameOver || state.roomTransition.active || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || isModalOpen()) return;
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
         const overWeapon = isHeldWeaponAt(x, y);
         const hit = findSlotAt(x, y);
@@ -5621,7 +5662,7 @@
 
     canvas.addEventListener('click', (e) => {
         sfx.init();
-        if (state.gameOver || state.roomTransition.active || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || isModalOpen()) return;
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
         if (isHeldWeaponAt(x, y)) {
             openHeldWeaponDescription();
@@ -5642,7 +5683,7 @@
 
     canvas.addEventListener('touchstart', (e) => {
         sfx.init();
-        if (state.gameOver || state.roomTransition.active || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || isModalOpen()) return;
         if (e.touches.length > 0) {
             const touch = e.touches[0];
             const { x, y } = getCanvasCoords(touch.clientX, touch.clientY);
@@ -6016,6 +6057,22 @@
             }
         }
 
+        if (state.weaponEquipAnim) {
+            const equip = state.weaponEquipAnim;
+            equip.elapsed = Math.min(equip.duration, equip.elapsed + dt);
+            const progress = equip.elapsed / equip.duration;
+
+            if (!equip.swapped && progress >= equip.swapAt) {
+                equip.swapped = true;
+                state.weapon = { ...equip.newWeapon };
+                consumeRoomSlot(equip.slotIndex);
+            }
+
+            if (progress >= 1) {
+                state.weaponEquipAnim = null;
+            }
+        }
+
         if (state.attackAnim > 0) {
             state.attackAnim += dt * 4.2;
             if (state.attackAnim >= 1) state.attackAnim = 0;
@@ -6055,7 +6112,7 @@
             }
             return;
         }
-        if (state.gameOver || state.roomTransition.active) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim) return;
 
         if (e.key === 'Escape') {
             if (!document.getElementById('held-weapon-modal').classList.contains('hidden')) {
