@@ -4789,7 +4789,7 @@
                 const tossed = equip.oldWeapon;
                 ctx.save();
                 ctx.translate(tossX, tossY);
-                ctx.rotate(-Math.PI / 2 - tossT * Math.PI * 2);
+                ctx.rotate(tossT * Math.PI * 2); // Positive canvas rotation is clockwise: tip travels right, then down.
                 ctx.scale(tossScale, tossScale);
                 // Offset the shared hand-grip origin so the weapon tumbles around its centre.
                 ctx.translate(0, 16);
