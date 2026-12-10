@@ -1997,6 +1997,7 @@
         victory: false,
         deathSequenceTimer: 0,
         deathFinalCard: null,
+        victorySequenceTimer: 0,
         lastActionOverkillDamage: 0,
 
         // Animation & Visual Feedback Timers
@@ -2484,6 +2485,7 @@
         state.victory = false;
         state.deathSequenceTimer = 0;
         state.deathFinalCard = null;
+        state.victorySequenceTimer = 0;
         state.lastActionOverkillDamage = 0;
         state.roomTransition.active = false;
         state.roomTransition.timer = 0;
@@ -2525,6 +2527,9 @@
         state.pendingFoodSlot = -1;
         state.gameOver = false;
         state.victory = false;
+        state.deathSequenceTimer = 0;
+        state.deathFinalCard = null;
+        state.victorySequenceTimer = 0;
         state.lastActionOverkillDamage = 0;
         state.hurtFlash = 0;
         state.healFlash = 0;
@@ -2961,14 +2966,17 @@
             return;
         }
 
-        // Only evaluate monster-clear victory immediately after resolving a monster.
-        // This mirrors the proven 3D implementation: ordinary food/weapon actions
-        // must not decide whether the final monster has been defeated.
+        // Hold on the final monster's defeat, then walk through one last doorway
+        // into the light before showing the victory score.
         if (lastCard && lastCard.type === 'monster') {
             const monstersRemain = state.deck.some(c => c.type === 'monster') ||
                 state.room.some(c => c !== null && c.type === 'monster');
             if (!monstersRemain) {
-                triggerGameOver(true, null);
+                state.gameOver = true;
+                state.victorySequenceTimer = 0.55;
+                state.hoveredSlot = -1;
+                clearSelection();
+                updateHUD();
                 return;
             }
         }
@@ -3009,6 +3017,7 @@
         state.gameOver = true;
         state.deathSequenceTimer = 0;
         state.deathFinalCard = null;
+        state.victorySequenceTimer = 0;
         state.victory = isVictory;
         clearSelection();
         updateHUD();
@@ -3928,6 +3937,7 @@
         let roomLight = 1.0;
         let walkStrideBob = 0.0;
         let lateralPan = 0.0;
+        let finaleLight = 0.0;
 
         if (state.roomTransition.active) {
             const p = Math.min(1, state.roomTransition.timer / state.roomTransition.duration);
@@ -3947,8 +3957,17 @@
                     roomLight = 0.08 + easeOut * 0.92;
                     walkStrideBob = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 4.0;
                 }
+            } else if (state.roomTransition.mode === 'finale') {
+                const approach = Math.min(1, p * 2.2);
+                const easeIn = approach * approach;
+                gateLift = approach;
+                transZoom = 1.0 + easeIn * 0.78;
+                roomLight = 1.0;
+                walkStrideBob = Math.abs(Math.sin(p * Math.PI * 6)) * (1 - p * 0.35) * 5.5;
+                finaleLight = Math.pow(p, 1.65) * 0.94;
             } else {
-                const dash = Math.sin(p * Math.PI);                lateralPan = dash * W * 0.09;
+                const dash = Math.sin(p * Math.PI);
+                lateralPan = dash * W * 0.09;
                 transZoom = 1.0 - dash * 0.14;
                 roomLight = 1.0 - dash * 0.85;
                 walkStrideBob = Math.abs(Math.sin(p * Math.PI * 5)) * 5.0;
@@ -4126,6 +4145,10 @@
         }
 
         // 7. Screen Flash Overlays
+        if (finaleLight > 0) {
+            ctx.fillStyle = `rgba(255, 246, 220, ${finaleLight.toFixed(3)})`;
+            ctx.fillRect(0, 0, W, H);
+        }
         if (state.deathSequenceTimer > 0) {
             // Hold the full-screen damage flash until the game-over screen appears.
             ctx.fillStyle = 'rgba(220, 20, 20, 0.45)';
@@ -6160,12 +6183,25 @@
             const halfDur = state.roomTransition.duration * 0.5;
             if (!state.roomTransition.swapped && state.roomTransition.timer >= halfDur) {
                 state.roomTransition.swapped = true;
-                performTransitionSwap();
+                if (state.roomTransition.mode !== 'finale') performTransitionSwap();
             }
             if (state.roomTransition.timer >= state.roomTransition.duration) {
+                const completedMode = state.roomTransition.mode;
                 state.roomTransition.active = false;
                 state.roomTransition.timer = 0;
-                updateHUD();
+                if (completedMode === 'finale') {
+                    triggerGameOver(true, null);
+                } else {
+                    updateHUD();
+                }
+            }
+        }
+
+        if (state.victorySequenceTimer > 0) {
+            state.victorySequenceTimer = Math.max(0, state.victorySequenceTimer - dt);
+            if (state.victorySequenceTimer === 0 && !state.roomTransition.active) {
+                startRoomTransition('finale');
+                state.roomTransition.duration = 1.75;
             }
         }
 
