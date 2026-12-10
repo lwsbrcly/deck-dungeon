@@ -2912,6 +2912,7 @@
         );
         state.attackTarget = {
             ...targetDirection,
+            slotIndex,
             angle: Math.atan2(targetDirection.y, targetDirection.x) + Math.PI / 2
         };
 
@@ -4770,17 +4771,50 @@
         }
 
         if (state.attackAnim > 0) {
-            const p = Math.sin(state.attackAnim * Math.PI);
+            const p = Math.min(1, state.attackAnim);
             if (state.attackType === 'fists') {
                 const target = state.attackTarget || { x: 0.7, y: -0.7 };
-                leftPunchX = target.x * (W * 0.24) * p;
-                leftPunchY = target.y * (H * 0.20) * p;
-                leftPunchScale = 1.0 + p * 0.24;
+                const punch = Math.sin(p * Math.PI);
+                leftPunchX = target.x * (W * 0.24) * punch;
+                leftPunchY = target.y * (H * 0.20) * punch;
+                leftPunchScale = 1.0 + punch * 0.24;
             } else {
-                const target = state.attackTarget || { x: -0.7, y: -0.7 };
-                rightSlashX = target.x * (W * 0.24) * p;
-                rightSlashY = target.y * (H * 0.24) * p;
-                rightSlashAngle = target.angle * p;
+                const target = state.attackTarget || { x: -0.7, y: -0.7, slotIndex: 0 };
+                const ease = t => {
+                    const v = Math.max(0, Math.min(1, t));
+                    return v * v * (3 - 2 * v);
+                };
+                const mix = (a, b, t) => a + (b - a) * t;
+                const slot = target.slotIndex ?? 0;
+                const targetX = target.x * (W * 0.24);
+                const targetY = target.y * (H * 0.24);
+
+                // Each slot has its own backswing and blade rotation. The grip
+                // stays at the hand anchor while the weapon rotates through the strike.
+                const windups = [
+                    { x: W * 0.075, y: H * 0.012, angle: -0.38, impact: 1.12 },
+                    { x: W * 0.055, y: -H * 0.095, angle: -0.82, impact: 1.28 },
+                    { x: W * 0.005, y: -H * 0.115, angle: -0.18, impact: 1.42 },
+                    { x: W * 0.105, y: H * 0.065, angle: 0.82, impact: -1.22 }
+                ];
+                const move = windups[Math.max(0, Math.min(3, slot))];
+
+                if (p < 0.24) {
+                    const t = ease(p / 0.24);
+                    rightSlashX = mix(0, move.x, t);
+                    rightSlashY = mix(0, move.y, t);
+                    rightSlashAngle = mix(0, move.angle, t);
+                } else if (p < 0.68) {
+                    const t = ease((p - 0.24) / 0.44);
+                    rightSlashX = mix(move.x, targetX, t);
+                    rightSlashY = mix(move.y, targetY, t);
+                    rightSlashAngle = mix(move.angle, move.impact, t);
+                } else {
+                    const t = ease((p - 0.68) / 0.32);
+                    rightSlashX = mix(targetX, 0, t);
+                    rightSlashY = mix(targetY, 0, t);
+                    rightSlashAngle = mix(move.impact, 0, t);
+                }
             }
         }
 
