@@ -1992,6 +1992,7 @@
         pendingMonsterSlot: -1,
         pendingWeaponSlot: -1,
         pendingFoodSlot: -1,
+        combatPending: false,
         gameOver: false,
         victory: false,
         lastActionOverkillDamage: 0,
@@ -2779,7 +2780,7 @@
     }
 
     function interactWithSlot(slotIndex, forceDiscard = false) {
-        if (state.gameOver || state.roomTransition.active) return;
+        if (state.gameOver || state.roomTransition.active || state.combatPending) return;
         const card = state.room[slotIndex];
         if (!card) return;
 
@@ -2795,6 +2796,24 @@
         } else if (card.type === 'monster') {
             selectMonsterSlot(slotIndex);
         }
+    }
+
+    function queueMonsterCombat(useWeapon) {
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.pendingMonsterSlot === -1) return;
+
+        const slotIndex = state.pendingMonsterSlot;
+        const monster = state.room[slotIndex];
+        if (!monster || monster.type !== 'monster') return;
+
+        // Close the action popup first, then leave a brief beat before the attack starts.
+        state.combatPending = true;
+        clearSelection();
+        setTimeout(() => {
+            state.combatPending = false;
+            if (!state.gameOver && !state.roomTransition.active && state.room[slotIndex]?.type === 'monster') {
+                resolveMonsterCombat(slotIndex, useWeapon);
+            }
+        }, 180);
     }
 
     function resolveMonsterCombat(slotIndex, useWeapon) {
@@ -5791,16 +5810,12 @@
 
     document.getElementById('insp-btn-weapon').addEventListener('click', () => {
         sfx.init();
-        if (state.pendingMonsterSlot !== -1) {
-            resolveMonsterCombat(state.pendingMonsterSlot, true);
-        }
+        queueMonsterCombat(true);
     });
 
     document.getElementById('insp-btn-fists').addEventListener('click', () => {
         sfx.init();
-        if (state.pendingMonsterSlot !== -1) {
-            resolveMonsterCombat(state.pendingMonsterSlot, false);
-        }
+        queueMonsterCombat(false);
     });
 
     document.getElementById('insp-btn-equip').addEventListener('click', () => {
