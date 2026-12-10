@@ -2001,6 +2001,7 @@
         time: 0,
         attackAnim: 0,
         attackType: 'fists',
+        attackTarget: null,
         weaponEquipAnim: null,
         foodEatAnim: null,
         hurtFlash: 0,
@@ -2843,15 +2844,22 @@
         const monster = state.room[slotIndex];
         if (!monster || monster.type !== 'monster') return;
 
-        // The popup is dismissed by the button handler; start the attack immediately.
+        // Dismiss the popup immediately, then give weapon attacks a brief wind-up.
         state.combatPending = true;
         if (state.selectedSlot !== -1 || state.pendingMonsterSlot !== -1 ||
             state.pendingWeaponSlot !== -1 || state.pendingFoodSlot !== -1) {
             clearSelection();
         }
-        state.combatPending = false;
-        if (!state.gameOver && !state.roomTransition.active && state.room[slotIndex]?.type === 'monster') {
-            resolveMonsterCombat(slotIndex, useWeapon);
+        const startAttack = () => {
+            state.combatPending = false;
+            if (!state.gameOver && !state.roomTransition.active && state.room[slotIndex]?.type === 'monster') {
+                resolveMonsterCombat(slotIndex, useWeapon);
+            }
+        };
+        if (useWeapon) {
+            setTimeout(startAttack, 100);
+        } else {
+            startAttack();
         }
     }
 
@@ -2864,6 +2872,19 @@
         let damageTaken = monster.value;
         let weaponUsedCode = '--';
         state.attackAnim = 0.01;
+        if (useWeapon) {
+            const hitbox = entityHitboxes[slotIndex];
+            const targetX = hitbox ? hitbox.x + hitbox.w / 2 : canvas.width / 2;
+            const targetY = hitbox ? hitbox.y + hitbox.h / 2 : canvas.height * 0.55;
+            const dx = targetX - canvas.width * (2 / 3);
+            const dy = targetY - (canvas.height + 8);
+            const length = Math.hypot(dx, dy) || 1;
+            state.attackTarget = {
+                x: dx / length,
+                y: dy / length,
+                angle: Math.atan2(dy, dx) + Math.PI / 2
+            };
+        }
 
         if (useWeapon && state.weapon && isWeaponValidAgainst(monster.value)) {
             state.attackType = 'weapon';
@@ -4524,9 +4545,10 @@
                 leftPunchY = -p * (H * 0.20);
                 leftPunchScale = 1.0 + p * 0.24;
             } else {
-                rightSlashX = -p * (W * 0.22);
-                rightSlashY = -p * (H * 0.14);
-                rightSlashAngle = -p * 0.85;
+                const target = state.attackTarget || { x: -0.7, y: -0.7 };
+                rightSlashX = target.x * (W * 0.24) * p;
+                rightSlashY = target.y * (H * 0.24) * p;
+                rightSlashAngle = target.angle * p;
             }
         }
 
