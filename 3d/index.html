@@ -2699,12 +2699,16 @@
         state.portraitMoodTimer = 1.4;
         state.weaponEquipAnim = {
             elapsed: 0,
-            duration: 1.14,
+            duration: 0.756,
             flickDuration: 0.12,
+            handReturnStart: 0.12,
+            handReturnDuration: 0.12,
+            reachStart: 0.28,
+            reachDuration: 1 / 4.2,
+            swapAt: 0.28 + (1 / 4.2),
+            returnDuration: 1 / 4.2,
             tossStart: 0.12,
             tossDuration: 0.46,
-            restUntil: 0.62,
-            swapAt: 0.753,
             slotIndex,
             oldWeapon: state.weapon ? { ...state.weapon } : null,
             target: getSlotTargetDirection(
@@ -4728,25 +4732,30 @@
             const elapsed = equip.elapsed;
             const smooth = t => t * t * (3 - 2 * t);
 
-            // A quick sideways wrist flick releases the old weapon.
+            // Flick the old weapon away, then independently return the hand to centre.
             if (elapsed < equip.flickDuration) {
                 const flick = smooth(elapsed / equip.flickDuration);
                 rightEquipFlickX = flick * W * 0.085;
                 rightEquipFlickY = -flick * H * 0.015;
                 rightEquipFlickAngle = -flick * 0.58;
                 rightEquipIsPunching = true;
-            } else if (elapsed < equip.restUntil) {
-                // Briefly bring the empty hand all the way back to its idle pose.
+            } else if (elapsed < equip.handReturnStart + equip.handReturnDuration) {
+                const returnT = smooth((elapsed - equip.handReturnStart) / equip.handReturnDuration);
+                rightEquipFlickX = (1 - returnT) * W * 0.085;
+                rightEquipFlickY = -(1 - returnT) * H * 0.015;
+                rightEquipFlickAngle = -(1 - returnT) * 0.58;
                 rightEquipIsPunching = true;
-            } else if (elapsed < equip.duration * equip.swapAt) {
+            } else if (elapsed < equip.reachStart) {
+                // Hold at centre briefly before reaching for the replacement.
+                rightEquipIsPunching = true;
+            } else if (elapsed < equip.swapAt) {
                 const reach = Math.max(0, Math.min(1,
-                    (elapsed - equip.restUntil) / (equip.duration * equip.swapAt - equip.restUntil)));
+                    (elapsed - equip.reachStart) / equip.reachDuration));
                 rightEquipPunch = smooth(reach);
                 rightEquipIsPunching = true;
             } else {
                 // The new weapon is in hand; return from the grab.
-                const returnProgress = (elapsed - equip.duration * equip.swapAt) /
-                    (equip.duration - equip.duration * equip.swapAt);
+                const returnProgress = (elapsed - equip.swapAt) / equip.returnDuration;
                 rightEquipPunch = 1 - smooth(Math.max(0, Math.min(1, returnProgress)));
             }
         }
@@ -6266,9 +6275,8 @@
         if (state.weaponEquipAnim) {
             const equip = state.weaponEquipAnim;
             equip.elapsed = Math.min(equip.duration, equip.elapsed + dt);
-            const progress = equip.elapsed / equip.duration;
-
-            if (!equip.swapped && progress >= equip.swapAt) {
+            
+            if (!equip.swapped && equip.elapsed >= equip.swapAt) {
                 equip.swapped = true;
                 state.weapon = { ...equip.newWeapon };
                 consumeRoomSlot(equip.slotIndex);
