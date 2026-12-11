@@ -4785,10 +4785,6 @@
                     return v * v * (3 - 2 * v);
                 };
                 const mix = (a, b, t) => a + (b - a) * t;
-                const slot = target.slotIndex ?? 0;
-                const targetX = target.x * (W * 0.24);
-                const targetY = target.y * (H * 0.24);
-
                 // Drive the grip through a clear load, draw-back, launch and recovery.
                 // The blade points toward the target on impact; the arm is rebuilt
                 // from the moving wrist below, so the elbow follows this whole path.
