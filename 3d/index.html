@@ -2907,9 +2907,6 @@
         let weaponUsedCode = '--';
         state.attackAnim = 0.01;
         state.attackStartDelay = 0;
-        state.monsterAttackAnim = damageTaken > 0
-            ? { slotIndex, elapsed: 0, duration: 0.24 }
-            : null;
         const attackOriginX = canvas.width * (useWeapon ? 2 / 3 : 1 / 3);
         const attackOriginY = canvas.height + (useWeapon ? 8 : 14);
         const fallbackTarget = useWeapon ? { x: -0.7, y: -0.7 } : { x: 0.7, y: -0.7 };
@@ -2938,6 +2935,11 @@
             state.attackType = 'fists';
             sfx.sfxPunch();
         }
+
+        // Only retaliate if this combat actually removes HP from the player.
+        state.monsterAttackAnim = damageTaken > 0
+            ? { slotIndex, elapsed: 0, duration: 0.24 }
+            : null;
 
         state.lastActionOverkillDamage = 0;
         if (damageTaken > 0) {
