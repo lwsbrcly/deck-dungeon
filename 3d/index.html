@@ -5003,7 +5003,7 @@
         const leftArmLength = Math.hypot(leftWrist.x - leftShoulder.x, leftWrist.y - leftShoulder.y);
         const leftCompression = Math.max(0, Math.min(1, 1 - leftArmLength / (164 * scale)));
         const leftElbow = {
-            x: (leftShoulder.x + leftWrist.x) * 0.5 + 38 * scale * leftCompression * 0 + leftElbowOffsetX,
+            x: (leftShoulder.x + leftWrist.x) * 0.5 + leftElbowOffsetX,
             y: (leftShoulder.y + leftWrist.y) * 0.5 + 38 * scale * leftCompression + leftElbowOffsetY
         };
         const leftClothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
