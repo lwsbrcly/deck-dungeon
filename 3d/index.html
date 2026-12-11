@@ -4870,7 +4870,14 @@
             // A planted shoulder and two connected sleeve segments keep the arm
             // attached while the wrist and weapon move through the slash.
             const shoulder = { x: W * 0.93, y: H + 22 };
-            const wrist = { x: rightAnchorX, y: rightAnchorY + 5 * rightHandScale };
+            const handAngle = rightSlashAngle + rightEquipFlickAngle + rightEquipPunch * 0.12;
+            // The forearm meets the bottom edge of the gripping hand (local y=-17),
+            // not the weapon's grip origin. Rotate that joint offset with the hand.
+            const handBaseOffset = 17 * rightHandScale;
+            const wrist = {
+                x: rightAnchorX + Math.sin(handAngle) * handBaseOffset,
+                y: rightAnchorY - Math.cos(handAngle) * handBaseOffset
+            };
             const dx = wrist.x - shoulder.x;
             const dy = wrist.y - shoulder.y;
             const length = Math.max(1, Math.hypot(dx, dy));
@@ -4925,7 +4932,7 @@
             // The wrist, weapon, and gripping hand share one pivot.
             ctx.save();
             ctx.translate(rightAnchorX, rightAnchorY);
-            ctx.rotate(rightSlashAngle + rightEquipFlickAngle + rightEquipPunch * 0.12);
+            ctx.rotate(handAngle);
             ctx.scale(rightHandScale, rightHandScale);
             drawWeaponArtwork(ctx, state.weapon);
 
