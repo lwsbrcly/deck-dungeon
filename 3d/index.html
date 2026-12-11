@@ -4846,8 +4846,11 @@
                         return v * v * (3 - 2 * v);
                     };
                     const mix = (a, b, t) => a + (b - a) * t;
-                    const windupX = -W * 0.035;
-                    const windupY = H * 0.025;
+                    // Pull the fist back-left while the elbow flares twice as far left,
+                    // establishing the forearm angle before the forward punch.
+                    const windupX = -W * 0.10;
+                    const windupY = -H * 0.035;
+                    const windupElbowX = -W * 0.30;
                     const strikeX = target.x * W * 0.38;
                     const strikeY = target.y * H * 0.34;
 
@@ -4856,13 +4859,13 @@
                         const t = ease(p / 0.30);
                         leftPunchX = windupX * t;
                         leftPunchY = windupY * t;
-                        leftElbowOffsetX = -W * 0.15 * t;
+                        leftElbowOffsetX = windupElbowX * t;
                         leftElbowOffsetY = 14 * scale * t;
                     } else if (p < 0.43) {
                         // A distinct pause: hold the elbow out and let the setup read.
                         leftPunchX = windupX;
                         leftPunchY = windupY;
-                        leftElbowOffsetX = -W * 0.15;
+                        leftElbowOffsetX = windupElbowX
                         leftElbowOffsetY = 14 * scale;
                     } else if (p < 0.60) {
                         // Snap the fist toward the slot while the elbow stays planted.
@@ -4870,7 +4873,7 @@
                         const drive = t * t;
                         leftPunchX = mix(windupX, strikeX, drive);
                         leftPunchY = mix(windupY, strikeY, drive);
-                        leftElbowOffsetX = -W * 0.15;
+                        leftElbowOffsetX = windupElbowX
                         leftElbowOffsetY = 14 * scale;
                         leftPunchScale = 1.0 + drive * 0.28;
                     } else {
@@ -4878,7 +4881,7 @@
                         const t = ease((p - 0.60) / 0.40);
                         leftPunchX = mix(strikeX, 0, t);
                         leftPunchY = mix(strikeY, 0, t);
-                        leftElbowOffsetX = mix(-W * 0.15, 0, t);
+                        leftElbowOffsetX = mix(windupElbowX, 0, t);
                         leftElbowOffsetY = mix(14 * scale, 0, t);
                     }
                 } else {
