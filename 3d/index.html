@@ -4598,18 +4598,20 @@
         ctx.stroke();
     }
 
-    function drawSleevedFist(ctx, isLeft) {
+    function drawSleevedFist(ctx, isLeft, includeSleeve = true) {
         const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
         const clothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
         const sideX = isLeft ? -11 : 5;
 
-        // Matching cloth sleeve and cuff.
-        ctx.fillStyle = clothes.main;
-        ctx.fillRect(-11, -35, 22, 120);
-        ctx.fillStyle = clothes.trim;
-        ctx.fillRect(-11, 76, 22, 4);
-        ctx.fillStyle = clothes.main;
-        ctx.fillRect(sideX, -35, 6, 120);
+        // The articulated left arm already draws its sleeve in two segments.
+        if (includeSleeve) {
+            ctx.fillStyle = clothes.main;
+            ctx.fillRect(-11, -35, 22, 120);
+            ctx.fillStyle = clothes.trim;
+            ctx.fillRect(-11, 76, 22, 4);
+            ctx.fillStyle = clothes.main;
+            ctx.fillRect(sideX, -35, 6, 120);
+        }
 
         // Bare fist in the selected skin tone, with simple pixel knuckles.
         ctx.fillStyle = skin.face;
@@ -5062,7 +5064,7 @@
         ctx.save();
         ctx.translate(leftAnchorX, leftAnchorY);
         ctx.scale(leftHandScale, leftHandScale);
-        drawSleevedFist(ctx, true);
+        drawSleevedFist(ctx, true, false);
         ctx.restore();
 
         // 2. RIGHT HAND (Equipped Weapon or Right Fist on Bottom-Right)
