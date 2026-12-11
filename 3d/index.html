@@ -4888,21 +4888,22 @@
                         rightSlashAngle = mix(compactImpactAngle, 0, t);
                     }
                 } else if (target.slotIndex === 2) {
-                    // Slot 3: raise high, slash all the way down, then lift back to rest.
+                    // Slot 3: quick high lift, sharp accelerating downward slash, then upward reset.
                     const liftY = -H * 0.68;
-                    const strikeEndY = Math.max(targetY, H * 0.34);
+                    const strikeEndY = Math.max(targetY, H * 0.48);
                     if (p < 0.24) {
                         const t = ease(p / 0.24);
                         rightSlashY = mix(0, liftY, t);
                         rightSlashAngle = mix(0, -0.24, t);
-                    } else if (p < 0.78) {
-                        const t = ease((p - 0.24) / 0.54);
-                        rightSlashY = mix(liftY, strikeEndY, t);
-                        rightSlashAngle = mix(-0.24, 0.34, t);
+                    } else if (p < 0.54) {
+                        const t = (p - 0.24) / 0.30;
+                        const slashT = t * t;
+                        rightSlashY = mix(liftY, strikeEndY, slashT);
+                        rightSlashAngle = mix(-0.24, 0.42, slashT);
                     } else {
-                        const t = ease((p - 0.78) / 0.22);
+                        const t = ease((p - 0.54) / 0.46);
                         rightSlashY = mix(strikeEndY, 0, t);
-                        rightSlashAngle = mix(0.34, 0, t);
+                        rightSlashAngle = mix(0.42, 0, t);
                     }
                 } else if (p < 0.20) {
                     // Rotate the blade away first; keep the hand almost planted.
