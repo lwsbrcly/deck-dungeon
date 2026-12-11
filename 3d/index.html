@@ -4775,6 +4775,8 @@
         let leftPunchX = 0;
         let leftPunchY = 0;
         let leftPunchScale = 1.0;
+        let leftElbowOffsetX = 0;
+        let leftElbowOffsetY = 0;
 
         let rightSlashX = 0;
         let rightSlashY = 0;
@@ -4836,10 +4838,46 @@
             const p = Math.min(1, state.attackAnim);
             if (state.attackType === 'fists') {
                 const target = state.attackTarget || { x: 0.7, y: -0.7 };
-                const punch = Math.sin(p * Math.PI);
-                leftPunchX = target.x * (W * 0.24) * punch;
-                leftPunchY = target.y * (H * 0.20) * punch;
-                leftPunchScale = 1.0 + punch * 0.24;
+                if (target.slotIndex === 0) {
+                    // Slot 1: first flare the elbow out to the left, then drive
+                    // the fist up-and-right along the slot's perspective direction.
+                    const ease = t => {
+                        const v = Math.max(0, Math.min(1, t));
+                        return v * v * (3 - 2 * v);
+                    };
+                    const mix = (a, b, t) => a + (b - a) * t;
+                    const windupX = -W * 0.035;
+                    const windupY = H * 0.025;
+                    const strikeX = target.x * W * 0.38;
+                    const strikeY = target.y * H * 0.34;
+
+                    if (p < 0.25) {
+                        const t = ease(p / 0.25);
+                        leftPunchX = windupX * t;
+                        leftPunchY = windupY * t;
+                        leftElbowOffsetX = -W * 0.15 * t;
+                        leftElbowOffsetY = 14 * scale * t;
+                    } else if (p < 0.64) {
+                        const t = (p - 0.25) / 0.39;
+                        const drive = t * t;
+                        leftPunchX = mix(windupX, strikeX, drive);
+                        leftPunchY = mix(windupY, strikeY, drive);
+                        leftElbowOffsetX = mix(-W * 0.15, -W * 0.12, drive);
+                        leftElbowOffsetY = mix(14 * scale, 7 * scale, drive);
+                        leftPunchScale = 1.0 + drive * 0.28;
+                    } else {
+                        const t = ease((p - 0.64) / 0.36);
+                        leftPunchX = mix(strikeX, 0, t);
+                        leftPunchY = mix(strikeY, 0, t);
+                        leftElbowOffsetX = mix(-W * 0.12, 0, t);
+                        leftElbowOffsetY = mix(7 * scale, 0, t);
+                    }
+                } else {
+                    const punch = Math.sin(p * Math.PI);
+                    leftPunchX = target.x * (W * 0.24) * punch;
+                    leftPunchY = target.y * (H * 0.20) * punch;
+                    leftPunchScale = 1.0 + punch * 0.24;
+                }
             } else {
                 const target = state.attackTarget || { x: -0.7, y: -0.7, slotIndex: 0 };
                 const ease = t => {
@@ -4965,8 +5003,8 @@
         const leftArmLength = Math.hypot(leftWrist.x - leftShoulder.x, leftWrist.y - leftShoulder.y);
         const leftCompression = Math.max(0, Math.min(1, 1 - leftArmLength / (164 * scale)));
         const leftElbow = {
-            x: (leftShoulder.x + leftWrist.x) * 0.5,
-            y: (leftShoulder.y + leftWrist.y) * 0.5 + 38 * scale * leftCompression
+            x: (leftShoulder.x + leftWrist.x) * 0.5 + 38 * scale * leftCompression * 0 + leftElbowOffsetX,
+            y: (leftShoulder.y + leftWrist.y) * 0.5 + 38 * scale * leftCompression + leftElbowOffsetY
         };
         const leftClothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
 
