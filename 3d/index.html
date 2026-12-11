@@ -4856,24 +4856,24 @@
                     const strikeX = target.x * W * 0.38;
                     const strikeY = target.y * H * 0.34;
 
-                    if (p < (80 / 445)) {
+                    if (p < (80 / 605)) {
                         // Let the pop-up clear before the arm starts moving.
-                    } else if (p < (160 / 445)) {
+                    } else if (p < (240 / 605)) {
                         // Snap the elbow and fist into the angled guard position.
-                        const t = ease((p - 80 / 445) / (80 / 445));
+                        const t = ease((p - 80 / 605) / (160 / 605));
                         leftPunchX = windupX * t;
                         leftPunchY = windupY * t;
                         leftElbowOffsetX = windupElbowX * t;
                         leftElbowOffsetY = 14 * scale * t;
-                    } else if (p < (280 / 445)) {
+                    } else if (p < (400 / 605)) {
                         // Hold the fully formed forearm angle for a longer beat.
                         leftPunchX = windupX;
                         leftPunchY = windupY;
                         leftElbowOffsetX = windupElbowX;
                         leftElbowOffsetY = 14 * scale;
-                    } else if (p < (365 / 445)) {
+                    } else if (p < (485 / 605)) {
                         // Fast, accelerating punch from the established forearm angle.
-                        const t = (p - 280 / 445) / (85 / 445);
+                        const t = (p - 400 / 605) / (85 / 605);
                         const drive = t * t;
                         leftPunchX = mix(windupX, strikeX, drive);
                         leftPunchY = mix(windupY, strikeY, drive);
@@ -4882,13 +4882,12 @@
                         leftPunchScale = 1.0 + drive * 0.28;
                     } else {
                         // Recover the fist and draw the elbow back in together.
-                        const t = ease((p - 365 / 445) / (80 / 445));
+                        const t = ease((p - 485 / 605) / (120 / 605));
                         leftPunchX = mix(strikeX, 0, t);
                         leftPunchY = mix(strikeY, 0, t);
                         leftElbowOffsetX = mix(windupElbowX, 0, t);
                         leftElbowOffsetY = mix(14 * scale, 0, t);
-                    }
-                } else {
+                    }                } else {
                     const punch = Math.sin(p * Math.PI);
                     leftPunchX = target.x * (W * 0.24) * punch;
                     leftPunchY = target.y * (H * 0.20) * punch;
@@ -6616,12 +6615,12 @@
         if (state.attackAnim > 0) {
             // Weapon strikes get a heavier, more deliberate pace than quick fist punches.
             const slotOneFist = state.attackType === 'fists' && state.attackTarget?.slotIndex === 0;
-            const attackSpeed = state.attackType === 'weapon' ? 1.6 : (slotOneFist ? (1 / 0.445) : 4.2);
+            const attackSpeed = state.attackType === 'weapon' ? 1.6 : (slotOneFist ? (1 / 0.605) : 4.2);
             state.attackAnim = Math.min(1, state.attackAnim + dt * attackSpeed);
 
             // The weapon's launch phase reaches impact at 80% of the animation.
             // Resolve the monster only now, so it remains visible throughout the wind-up.
-            const impactProgress = slotOneFist ? (365 / 445) : 0.80;
+            const impactProgress = slotOneFist ? (485 / 605) : 0.80;
             if (state.attackImpactPending !== null && state.attackAnim >= impactProgress) {
                 const impactSlot = state.attackImpactPending;
                 state.attackImpactPending = null;
