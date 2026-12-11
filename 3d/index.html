@@ -2532,6 +2532,7 @@
         state.hurtFlash = 0;
         state.healFlash = 0;
         state.attackAnim = 0;
+        state.monsterDeathAnim = null;
         state.weaponEquipAnim = null;
         state.foodEatAnim = null;
         state.portraitMood = 'normal';
@@ -5957,7 +5958,7 @@
     }
 
     canvas.addEventListener('mousemove', (e) => {
-        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || state.foodEatAnim || state.attackAnim > 0 || isModalOpen()) return;
+        if (state.gameOver || state.roomTransition.active || state.combatPending || state.weaponEquipAnim || state.foodEatAnim || state.attackAnim > 0 || state.monsterDeathAnim || isModalOpen()) return;
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
         const overWeapon = isHeldWeaponAt(x, y);
         const hit = findSlotAt(x, y);
