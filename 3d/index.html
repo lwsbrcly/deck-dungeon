@@ -4857,27 +4857,79 @@
         const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY +
             rightEquipFlickY + rightEquipTargetY * rightEquipPunch * (H * 0.20));
 
-        ctx.save();
-        ctx.translate(rightAnchorX, rightAnchorY);
-        ctx.rotate(rightSlashAngle + rightEquipFlickAngle + rightEquipPunch * 0.12);
         const rightHandScale = scale * 1.25 * (rightEquipIsPunching ? 1 + rightEquipPunch * 0.24 : 1);
-        ctx.scale(rightHandScale, rightHandScale);
 
         if (rightEquipIsPunching || !state.weapon) {
+            ctx.save();
+            ctx.translate(rightAnchorX, rightAnchorY);
+            ctx.rotate(rightSlashAngle + rightEquipFlickAngle + rightEquipPunch * 0.12);
+            ctx.scale(rightHandScale, rightHandScale);
             drawSleevedFist(ctx, false);
+            ctx.restore();
         } else {
-            const wVal = state.weapon.value;
-            const info = WEAPON_DATA[wVal];
+            // A planted shoulder and two connected sleeve segments keep the arm
+            // attached while the wrist and weapon move through the slash.
+            const shoulder = { x: W * 0.93, y: H + 22 };
+            const wrist = { x: rightAnchorX, y: rightAnchorY + 5 * rightHandScale };
+            const dx = wrist.x - shoulder.x;
+            const dy = wrist.y - shoulder.y;
+            const length = Math.max(1, Math.hypot(dx, dy));
+            const nx = -dy / length;
+            const ny = dx / length;
+            const bend = 30 * scale;
+            const elbow = {
+                x: (shoulder.x + wrist.x) * 0.5 + nx * bend,
+                y: (shoulder.y + wrist.y) * 0.5 + ny * bend
+            };
+            const clothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
 
+            const drawSleeveSegment = (a, b, startWidth, endWidth) => {
+                const sx = b.x - a.x;
+                const sy = b.y - a.y;
+                const segLength = Math.max(1, Math.hypot(sx, sy));
+                const px = -sy / segLength;
+                const py = sx / segLength;
+                ctx.beginPath();
+                ctx.moveTo(a.x + px * startWidth * 0.5, a.y + py * startWidth * 0.5);
+                ctx.lineTo(b.x + px * endWidth * 0.5, b.y + py * endWidth * 0.5);
+                ctx.lineTo(b.x - px * endWidth * 0.5, b.y - py * endWidth * 0.5);
+                ctx.lineTo(a.x - px * startWidth * 0.5, a.y - py * startWidth * 0.5);
+                ctx.closePath();
+                ctx.fillStyle = clothes.main;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(a.x + px * startWidth * 0.22, a.y + py * startWidth * 0.22);
+                ctx.lineTo(b.x + px * endWidth * 0.22, b.y + py * endWidth * 0.22);
+                ctx.lineTo(b.x + px * endWidth * 0.02, b.y + py * endWidth * 0.02);
+                ctx.lineTo(a.x + px * startWidth * 0.02, a.y + py * startWidth * 0.02);
+                ctx.closePath();
+                ctx.fillStyle = clothes.trim;
+                ctx.globalAlpha = 0.42;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            };
+
+            ctx.save();
+            drawSleeveSegment(shoulder, elbow, 27 * scale, 23 * scale);
+            drawSleeveSegment(elbow, wrist, 23 * scale, 18 * scale);
+            ctx.fillStyle = clothes.trim;
+            ctx.beginPath();
+            ctx.arc(elbow.x, elbow.y, 11 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = clothes.main;
+            ctx.beginPath();
+            ctx.arc(elbow.x, elbow.y, 8 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // The wrist, weapon, and gripping hand share one pivot.
+            ctx.save();
+            ctx.translate(rightAnchorX, rightAnchorY);
+            ctx.rotate(rightSlashAngle + rightEquipFlickAngle + rightEquipPunch * 0.12);
+            ctx.scale(rightHandScale, rightHandScale);
             drawWeaponArtwork(ctx, state.weapon);
 
-            // Bare right hand gripping the hilt, emerging from a matching sleeve.
             const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
-            const clothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
-            ctx.fillStyle = clothes.main;
-            ctx.fillRect(-11, -18, 22, 110);
-            ctx.fillStyle = clothes.trim;
-            ctx.fillRect(-11, 70, 22, 4);
             ctx.fillStyle = skin.face;
             ctx.fillRect(-9, -33, 20, 16);
             ctx.fillRect(-7, -36, 16, 4);
@@ -4887,9 +4939,8 @@
             ctx.fillRect(-6, -32, 14, 3);
             ctx.fillStyle = skin.shade;
             ctx.fillRect(-9, -20, 20, 2);
+            ctx.restore();
         }
-
-        ctx.restore();
     }
 
     // ----------------------------------------------------------------------------
