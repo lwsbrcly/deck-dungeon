@@ -2905,8 +2905,8 @@
         const startHp = state.hp;
         let damageTaken = monster.value;
         let weaponUsedCode = '--';
-        state.attackAnim = 0;
-        state.attackStartDelay = damageTaken > 0 ? 0.24 : 0;
+        state.attackAnim = 0.01;
+        state.attackStartDelay = 0;
         state.monsterAttackAnim = damageTaken > 0
             ? { slotIndex, elapsed: 0, duration: 0.24 }
             : null;
@@ -6452,11 +6452,6 @@
             if (state.monsterAttackAnim.elapsed >= state.monsterAttackAnim.duration) {
                 state.monsterAttackAnim = null;
             }
-        }
-
-        if (state.attackStartDelay > 0) {
-            state.attackStartDelay = Math.max(0, state.attackStartDelay - dt);
-            if (state.attackStartDelay === 0 && !state.gameOver) state.attackAnim = 0.01;
         }
 
         if (state.monsterDeathAnim) {
