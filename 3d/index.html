@@ -1997,6 +1997,8 @@
         // Animation & Visual Feedback Timers
         time: 0,
         attackAnim: 0,
+        attackStartDelay: 0,
+        monsterAttackAnim: null,
         attackImpactPending: null,
         monsterDeathAnim: null,
         attackType: 'fists',
@@ -2487,6 +2489,8 @@
         state.roomTransition.timer = 0;
         state.roomTransition.swapped = false;
         state.attackAnim = 0;
+        state.attackStartDelay = 0;
+        state.monsterAttackAnim = null;
         state.attackImpactPending = null;
         state.monsterDeathAnim = null;
         state.weaponEquipAnim = null;
@@ -2532,6 +2536,8 @@
         state.hurtFlash = 0;
         state.healFlash = 0;
         state.attackAnim = 0;
+        state.attackStartDelay = 0;
+        state.monsterAttackAnim = null;
         state.monsterDeathAnim = null;
         state.weaponEquipAnim = null;
         state.foodEatAnim = null;
@@ -2899,7 +2905,11 @@
         const startHp = state.hp;
         let damageTaken = monster.value;
         let weaponUsedCode = '--';
-        state.attackAnim = 0.01;
+        state.attackAnim = 0;
+        state.attackStartDelay = damageTaken > 0 ? 0.24 : 0;
+        state.monsterAttackAnim = damageTaken > 0
+            ? { slotIndex, elapsed: 0, duration: 0.24 }
+            : null;
         const attackOriginX = canvas.width * (useWeapon ? 2 / 3 : 1 / 3);
         const attackOriginY = canvas.height + (useWeapon ? 8 : 14);
         const fallbackTarget = useWeapon ? { x: -0.7, y: -0.7 } : { x: 0.7, y: -0.7 };
@@ -4474,6 +4484,14 @@
             let size = Math.floor(baseSize * layout.depth * emergeScale * bossScale * (isHighlighted ? 1.08 : 1.0));
             let centerX = Math.floor(W * layout.xNorm);
             let footY = Math.floor(floorBackY + (H - floorBackY) * (layout.depth === 1 ? 0.24 : 0.31));
+            let attackLunge = 0;
+            if (state.monsterAttackAnim?.slotIndex === i && card.type === 'monster') {
+                const attack = state.monsterAttackAnim;
+                const progress = Math.max(0, Math.min(1, attack.elapsed / attack.duration));
+                attackLunge = Math.sin(progress * Math.PI);
+                footY += Math.floor(H * 0.105 * attackLunge);
+                size = Math.floor(size * (1 + 0.10 * attackLunge));
+            }
 
             let idleHop = card.type === 'monster'
                 ? Math.abs(Math.sin(state.time * 4 + i * 1.4)) * 3
@@ -6427,6 +6445,18 @@
             if (equip.elapsed >= equip.duration) {
                 state.weaponEquipAnim = null;
             }
+        }
+
+        if (state.monsterAttackAnim) {
+            state.monsterAttackAnim.elapsed += dt;
+            if (state.monsterAttackAnim.elapsed >= state.monsterAttackAnim.duration) {
+                state.monsterAttackAnim = null;
+            }
+        }
+
+        if (state.attackStartDelay > 0) {
+            state.attackStartDelay = Math.max(0, state.attackStartDelay - dt);
+            if (state.attackStartDelay === 0 && !state.gameOver) state.attackAnim = 0.01;
         }
 
         if (state.monsterDeathAnim) {
