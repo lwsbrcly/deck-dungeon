@@ -2003,6 +2003,7 @@
         // Animation & Visual Feedback Timers
         time: 0,
         attackAnim: 0,
+        attackImpactPending: null,
         attackType: 'fists',
         attackTarget: null,
         weaponEquipAnim: null,
@@ -2491,6 +2492,7 @@
         state.roomTransition.timer = 0;
         state.roomTransition.swapped = false;
         state.attackAnim = 0;
+        state.attackImpactPending = null;
         state.weaponEquipAnim = null;
         state.foodEatAnim = null;
         state.hurtFlash = 0;
@@ -2953,7 +2955,12 @@
             detail: `${cardLogCode(monster)} ${weaponUsedCode} [${startHp},${state.hp}]`
         });
 
-        consumeRoomSlot(slotIndex);
+        if (state.attackType === 'weapon') {
+            // Keep the monster in the room until the blade reaches its impact beat.
+            state.attackImpactPending = slotIndex;
+        } else {
+            consumeRoomSlot(slotIndex);
+        }
     }
 
     function consumeRoomSlot(slotIndex) {
@@ -6391,7 +6398,15 @@
         if (state.attackAnim > 0) {
             // Weapon strikes get a heavier, more deliberate pace than quick fist punches.
             const attackSpeed = state.attackType === 'weapon' ? 1.6 : 4.2;
-            state.attackAnim += dt * attackSpeed;
+            state.attackAnim = Math.min(1, state.attackAnim + dt * attackSpeed);
+
+            // The weapon's launch phase reaches impact at 80% of the animation.
+            // Resolve the monster only now, so it remains visible throughout the wind-up.
+            if (state.attackImpactPending !== null && state.attackAnim >= 0.80) {
+                const impactSlot = state.attackImpactPending;
+                state.attackImpactPending = null;
+                consumeRoomSlot(impactSlot);
+            }
             if (state.attackAnim >= 1) state.attackAnim = 0;
         }
         if (state.deathSequenceTimer > 0) {
