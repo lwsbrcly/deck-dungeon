@@ -4869,7 +4869,7 @@
         } else {
             // A planted shoulder and two connected sleeve segments keep the arm
             // attached while the wrist and weapon move through the slash.
-            const shoulder = { x: W * 0.93, y: H + 22 };
+            const shoulder = { x: W * (2 / 3), y: H + 22 };
             const handAngle = rightSlashAngle + rightEquipFlickAngle + rightEquipPunch * 0.12;
             // The forearm meets the bottom edge of the gripping hand (local y=-17),
             // not the weapon's grip origin. Rotate that joint offset with the hand.
