@@ -4523,7 +4523,8 @@
             }
             if (deathAnim) {
                 const fallEase = fallProgress * fallProgress * (3 - 2 * fallProgress);
-                const fallDirection = centerX < W * 0.5 ? -1 : 1;
+                // Inner slots fall toward the middle of the room: left pair tips right, right pair tips left.
+                const fallDirection = centerX < W * 0.5 ? 1 : -1;
                 ctx.globalAlpha *= 1 - fadeProgress;
                 ctx.translate(centerX, footY);
                 ctx.rotate(fallDirection * Math.PI * 0.5 * fallEase);
