@@ -4881,8 +4881,10 @@
                         rightSlashAngle = mix(compactLoadAngle, compactImpactAngle, t);
                     } else {
                         const t = ease((p - 0.78) / 0.22);
+                        // Continue the sweep around the lower edge instead of retracing the strike.
+                        const returnArc = Math.sin(t * Math.PI) * H * 0.40;
                         rightSlashX = mix(targetX, 0, t);
-                        rightSlashY = mix(targetY, 0, t);
+                        rightSlashY = mix(targetY, 0, t) + returnArc;
                         rightSlashAngle = mix(compactImpactAngle, 0, t);
                     }
                 } else if (target.slotIndex === 2) {
