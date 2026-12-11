@@ -4880,14 +4880,15 @@
             };
             const dx = wrist.x - shoulder.x;
             const dy = wrist.y - shoulder.y;
-            const length = Math.max(1, Math.hypot(dx, dy));
-            const nx = -dy / length;
-            const ny = dx / length;
-            // Keep the resting arm vertically aligned; let the elbow flex only as the wrist moves sideways.
-            const bend = Math.min(30 * scale, Math.abs(dx) * 0.22);
+            const length = Math.hypot(dx, dy);
+            // The arm foreshortens in depth: compressed arms let the elbow drop
+            // below the shoulder-to-wrist line instead of pushing it sideways.
+            // Segment lengths can shrink freely, but their combined reach is capped.
+            const maxArmReach = 164 * scale;
+            const compression = Math.max(0, Math.min(1, 1 - length / maxArmReach));
             const elbow = {
-                x: (shoulder.x + wrist.x) * 0.5 + nx * bend,
-                y: (shoulder.y + wrist.y) * 0.5 + ny * bend
+                x: (shoulder.x + wrist.x) * 0.5,
+                y: (shoulder.y + wrist.y) * 0.5 + 38 * scale * compression
             };
             const clothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
 
