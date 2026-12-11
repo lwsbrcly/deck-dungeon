@@ -4859,7 +4859,49 @@
                 const targetX = target.x * W * 0.31;
                 const targetY = target.y * H * 0.30;
 
-                if (p < 0.20) {
+                if (target.slotIndex === 0) {
+                    // Slot 1: a compact forehand lunge, with less draw-back than slot 2.
+                    const compactLoadAngle = targetAngle - turnSign * 0.68;
+                    const compactImpactAngle = targetAngle + turnSign * 0.30;
+                    const compactBackX = backX * 0.42;
+                    const compactBackY = backY * 0.42;
+                    if (p < 0.16) {
+                        const t = ease(p / 0.16);
+                        rightSlashAngle = mix(0, compactLoadAngle, t);
+                    } else if (p < 0.32) {
+                        const t = ease((p - 0.16) / 0.16);
+                        rightSlashX = mix(0, compactBackX, t);
+                        rightSlashY = mix(0, compactBackY, t);
+                        rightSlashAngle = compactLoadAngle;
+                    } else if (p < 0.78) {
+                        const t = ease((p - 0.32) / 0.46);
+                        const arc = Math.sin(t * Math.PI) * H * 0.045;
+                        rightSlashX = mix(compactBackX, targetX, t);
+                        rightSlashY = mix(compactBackY, targetY, t) - arc;
+                        rightSlashAngle = mix(compactLoadAngle, compactImpactAngle, t);
+                    } else {
+                        const t = ease((p - 0.78) / 0.22);
+                        rightSlashX = mix(targetX, 0, t);
+                        rightSlashY = mix(targetY, 0, t);
+                        rightSlashAngle = mix(compactImpactAngle, 0, t);
+                    }
+                } else if (target.slotIndex === 2) {
+                    // Slot 3: lift straight up, then bring the weapon down vertically.
+                    const liftY = -H * 0.40;
+                    if (p < 0.24) {
+                        const t = ease(p / 0.24);
+                        rightSlashY = mix(0, liftY, t);
+                        rightSlashAngle = mix(0, -0.10, t);
+                    } else if (p < 0.78) {
+                        const t = ease((p - 0.24) / 0.54);
+                        rightSlashY = mix(liftY, targetY, t);
+                        rightSlashAngle = mix(-0.10, 0.12, t);
+                    } else {
+                        const t = ease((p - 0.78) / 0.22);
+                        rightSlashY = mix(targetY, 0, t);
+                        rightSlashAngle = mix(0.12, 0, t);
+                    }
+                } else if (p < 0.20) {
                     // Rotate the blade away first; keep the hand almost planted.
                     const t = ease(p / 0.20);
                     rightSlashAngle = mix(0, loadAngle, t);
