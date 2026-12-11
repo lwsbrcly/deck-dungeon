@@ -4968,9 +4968,9 @@
 
         // 2. RIGHT HAND (Equipped Weapon or Right Fist on Bottom-Right)
         const rightAnchorX = Math.floor(W * (2 / 3) + walkBobX + rightSlashX +
-            rightEquipFlickX + rightEquipTargetX * rightEquipPunch * (W * 0.24));
+            rightEquipFlickX + rightEquipTargetX * rightEquipPunch * (W * 0.28));
         const rightAnchorY = Math.floor(H + 8 + walkBobY + rightSlashY +
-            rightEquipFlickY + rightEquipTargetY * rightEquipPunch * (H * 0.20));
+            rightEquipFlickY + rightEquipTargetY * rightEquipPunch * (H * 0.24));
 
         const rightHandScale = scale * 1.25 * (rightEquipIsPunching ? 1 + rightEquipPunch * 0.24 : 1);
 
