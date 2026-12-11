@@ -5063,15 +5063,18 @@
         ctx.fill();
         ctx.restore();
 
-        // Keep the fist's knuckle-to-wrist axis aligned with the forearm.
-        const leftHandAngle = Math.atan2(
+        // Give the fist a restrained angle that follows the forearm, rotating
+        // around the wrist joint so the hand stays visibly attached.
+        const forearmAngle = Math.atan2(
             leftWrist.x - leftElbow.x,
             leftElbow.y - leftWrist.y
         );
+        const leftHandAngle = Math.max(-0.30, Math.min(0.30, forearmAngle));
         ctx.save();
-        ctx.translate(leftAnchorX, leftAnchorY);
+        ctx.translate(leftWrist.x, leftWrist.y);
         ctx.rotate(leftHandAngle);
         ctx.scale(leftHandScale, leftHandScale);
+        ctx.translate(0, 35);
         drawSleevedFist(ctx, true, false);
         ctx.restore();
 
