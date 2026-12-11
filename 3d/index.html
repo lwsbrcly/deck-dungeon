@@ -884,12 +884,6 @@
         if (spriteCache[key]) return spriteCache[key];
 
         const sprite = createPixelCanvas(48, 48, (ctx) => {
-            // Ground contact shadow
-            ctx.fillStyle = 'rgba(0,0,0,0.55)';
-            ctx.beginPath();
-            ctx.ellipse(24, 44, 15, 3.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
             if (card.type === 'weapon') {
                 drawWeaponPedestalSprite(ctx, card.value);
             } else if (card.type === 'food') {
@@ -2004,6 +1998,7 @@
         time: 0,
         attackAnim: 0,
         attackImpactPending: null,
+        monsterDeathAnim: null,
         attackType: 'fists',
         attackTarget: null,
         weaponEquipAnim: null,
@@ -2493,6 +2488,7 @@
         state.roomTransition.swapped = false;
         state.attackAnim = 0;
         state.attackImpactPending = null;
+        state.monsterDeathAnim = null;
         state.weaponEquipAnim = null;
         state.foodEatAnim = null;
         state.hurtFlash = 0;
@@ -2965,6 +2961,14 @@
 
     function consumeRoomSlot(slotIndex) {
         const lastCard = state.room[slotIndex];
+        if (lastCard?.type === 'monster') {
+            state.monsterDeathAnim = {
+                slotIndex,
+                card: lastCard,
+                elapsed: 0,
+                duration: 0.68
+            };
+        }
         state.room[slotIndex] = null;
         state.resolvedThisRoom++;
         state.fledLastTurn = false;
@@ -4449,7 +4453,10 @@
         const activeFocusSlot = state.selectedSlot !== -1 ? state.selectedSlot : state.hoveredSlot;
 
         for (let i = 0; i < 4; i++) {
-            const card = state.room[i];
+            const deathAnim = state.monsterDeathAnim?.slotIndex === i
+                ? state.monsterDeathAnim
+                : null;
+            const card = state.room[i] || deathAnim?.card;
             if (!card) continue;
 
             const layout = slotLayout[i];
@@ -4484,7 +4491,7 @@
             const drawX = Math.floor(centerX - size / 2);
             const drawY = Math.floor(footY - size - idleHop);
 
-            if (!isTransitioning) {
+            if (!isTransitioning && !deathAnim) {
                 entityHitboxes[i] = {
                     x: drawX - 4,
                     y: drawY - 18,
@@ -4493,14 +4500,39 @@
                 };
             }
 
+            // Ground shadow is drawn separately so a falling monster rotates
+            // without dragging its shadow up onto the wall.
+            const deathProgress = deathAnim
+                ? Math.max(0, Math.min(1, deathAnim.elapsed / deathAnim.duration))
+                : 0;
+            const fallProgress = deathAnim ? Math.min(1, deathProgress / 0.62) : 0;
+            const fadeProgress = deathAnim ? Math.max(0, (deathProgress - 0.62) / 0.38) : 0;
+            const shadowAlpha = 0.55 * (deathAnim ? 1 - fadeProgress : 1);
+            ctx.save();
+            ctx.globalAlpha = shadowAlpha;
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.beginPath();
+            ctx.ellipse(centerX, footY - 1, size * (deathAnim ? 0.25 + fallProgress * 0.18 : 0.31), Math.max(2, size * (deathAnim ? 0.045 - fallProgress * 0.012 : 0.073)), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
             ctx.save();
             if (isEscapingThroughDoor && escapeT > 0.65) {
                 ctx.globalAlpha = Math.max(0, 1 - (escapeT - 0.65) / 0.35);
             }
-            ctx.drawImage(sprite, drawX, drawY, size, size);
+            if (deathAnim) {
+                const fallEase = fallProgress * fallProgress * (3 - 2 * fallProgress);
+                const fallDirection = centerX < W * 0.5 ? -1 : 1;
+                ctx.globalAlpha *= 1 - fadeProgress;
+                ctx.translate(centerX, footY);
+                ctx.rotate(fallDirection * Math.PI * 0.5 * fallEase);
+                ctx.drawImage(sprite, -size / 2, -size, size, size);
+            } else {
+                ctx.drawImage(sprite, drawX, drawY, size, size);
+            }
             ctx.restore();
 
-            if (!isEscapingThroughDoor) {
+            if (!isEscapingThroughDoor && !deathAnim) {
                 if (state.showEntityLabels) {
                     const tagW = Math.max(46, Math.floor(size * 0.85));
                     const tagH = 14;
@@ -6392,6 +6424,13 @@
 
             if (equip.elapsed >= equip.duration) {
                 state.weaponEquipAnim = null;
+            }
+        }
+
+        if (state.monsterDeathAnim) {
+            state.monsterDeathAnim.elapsed += dt;
+            if (state.monsterDeathAnim.elapsed >= state.monsterDeathAnim.duration) {
+                state.monsterDeathAnim = null;
             }
         }
 
