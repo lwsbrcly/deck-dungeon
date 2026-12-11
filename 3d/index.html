@@ -2965,8 +2965,9 @@
             detail: `${cardLogCode(monster)} ${weaponUsedCode} [${startHp},${state.hp}]`
         });
 
-        if (state.attackType === 'weapon') {
-            // Keep the monster in the room until the blade reaches its impact beat.
+        const slotOneFist = state.attackType === 'fists' && slotIndex === 0;
+        if (state.attackType === 'weapon' || slotOneFist) {
+            // Keep the monster visible until the weapon or slot 1 fist reaches impact.
             state.attackImpactPending = slotIndex;
         } else {
             consumeRoomSlot(slotIndex);
@@ -5062,8 +5063,14 @@
         ctx.fill();
         ctx.restore();
 
+        // Keep the fist's knuckle-to-wrist axis aligned with the forearm.
+        const leftHandAngle = Math.atan2(
+            leftWrist.x - leftElbow.x,
+            leftElbow.y - leftWrist.y
+        );
         ctx.save();
         ctx.translate(leftAnchorX, leftAnchorY);
+        ctx.rotate(leftHandAngle);
         ctx.scale(leftHandScale, leftHandScale);
         drawSleevedFist(ctx, true, false);
         ctx.restore();
