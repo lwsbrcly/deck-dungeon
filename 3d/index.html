@@ -4953,13 +4953,65 @@
             }
         }
 
-        // 1. LEFT HAND (Barehanded Punching Fist on Bottom-Left)
+        // 1. LEFT ARM AND HAND (Barehanded Punching Fist on Bottom-Left)
         const leftAnchorX = Math.floor(W * (1 / 3) - walkBobX + leftPunchX);
         const leftAnchorY = Math.floor(H + 14 + walkBobY + leftPunchY);
+        const leftHandScale = scale * 1.25 * leftPunchScale;
+        const leftShoulder = { x: W * (1 / 3), y: H + 22 };
+        const leftWrist = {
+            x: leftAnchorX,
+            y: leftAnchorY - 35 * leftHandScale
+        };
+        const leftArmLength = Math.hypot(leftWrist.x - leftShoulder.x, leftWrist.y - leftShoulder.y);
+        const leftCompression = Math.max(0, Math.min(1, 1 - leftArmLength / (164 * scale)));
+        const leftElbow = {
+            x: (leftShoulder.x + leftWrist.x) * 0.5,
+            y: (leftShoulder.y + leftWrist.y) * 0.5 + 38 * scale * leftCompression
+        };
+        const leftClothes = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
+
+        const drawLeftSleeveSegment = (a, b, startWidth, endWidth) => {
+            const sx = b.x - a.x;
+            const sy = b.y - a.y;
+            const segLength = Math.max(1, Math.hypot(sx, sy));
+            const px = -sy / segLength;
+            const py = sx / segLength;
+            ctx.beginPath();
+            ctx.moveTo(a.x + px * startWidth * 0.5, a.y + py * startWidth * 0.5);
+            ctx.lineTo(b.x + px * endWidth * 0.5, b.y + py * endWidth * 0.5);
+            ctx.lineTo(b.x - px * endWidth * 0.5, b.y - py * endWidth * 0.5);
+            ctx.lineTo(a.x - px * startWidth * 0.5, a.y - py * startWidth * 0.5);
+            ctx.closePath();
+            ctx.fillStyle = leftClothes.main;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(a.x + px * startWidth * 0.22, a.y + py * startWidth * 0.22);
+            ctx.lineTo(b.x + px * endWidth * 0.22, b.y + py * endWidth * 0.22);
+            ctx.lineTo(b.x + px * endWidth * 0.02, b.y + py * endWidth * 0.02);
+            ctx.lineTo(a.x + px * startWidth * 0.02, a.y + py * startWidth * 0.02);
+            ctx.closePath();
+            ctx.fillStyle = leftClothes.trim;
+            ctx.globalAlpha = 0.42;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        };
+
+        ctx.save();
+        drawLeftSleeveSegment(leftShoulder, leftElbow, 27 * scale, 23 * scale);
+        drawLeftSleeveSegment(leftElbow, leftWrist, 23 * scale, 18 * scale);
+        ctx.fillStyle = leftClothes.trim;
+        ctx.beginPath();
+        ctx.arc(leftElbow.x, leftElbow.y, 11 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = leftClothes.main;
+        ctx.beginPath();
+        ctx.arc(leftElbow.x, leftElbow.y, 8 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
         ctx.save();
         ctx.translate(leftAnchorX, leftAnchorY);
-        ctx.scale(scale * 1.25 * leftPunchScale, scale * 1.25 * leftPunchScale);
+        ctx.scale(leftHandScale, leftHandScale);
         drawSleevedFist(ctx, true);
         ctx.restore();
 
