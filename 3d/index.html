@@ -4856,31 +4856,31 @@
                     const strikeX = target.x * W * 0.38;
                     const strikeY = target.y * H * 0.34;
 
-                    if (p < 0.30) {
-                        // Move the elbow out deliberately before the fist commits.
-                        const t = ease(p / 0.30);
+                    if (p < 0.14) {
+                        // Snap the elbow and fist into the angled guard position.
+                        const t = ease(p / 0.14);
                         leftPunchX = windupX * t;
                         leftPunchY = windupY * t;
                         leftElbowOffsetX = windupElbowX * t;
                         leftElbowOffsetY = 14 * scale * t;
-                    } else if (p < 0.43) {
-                        // A distinct pause: hold the elbow out and let the setup read.
+                    } else if (p < 0.30) {
+                        // Hold the fully formed forearm angle for a clear beat.
                         leftPunchX = windupX;
                         leftPunchY = windupY;
-                        leftElbowOffsetX = windupElbowX
+                        leftElbowOffsetX = windupElbowX;
                         leftElbowOffsetY = 14 * scale;
-                    } else if (p < 0.60) {
+                    } else if (p < 0.47) {
                         // Snap the fist toward the slot while the elbow stays planted.
-                        const t = (p - 0.43) / 0.17;
+                        const t = (p - 0.30) / 0.17;
                         const drive = t * t;
                         leftPunchX = mix(windupX, strikeX, drive);
                         leftPunchY = mix(windupY, strikeY, drive);
-                        leftElbowOffsetX = windupElbowX
+                        leftElbowOffsetX = windupElbowX;
                         leftElbowOffsetY = 14 * scale;
                         leftPunchScale = 1.0 + drive * 0.28;
                     } else {
                         // Recover the fist and draw the elbow back in together.
-                        const t = ease((p - 0.60) / 0.40);
+                        const t = ease((p - 0.47) / 0.53);
                         leftPunchX = mix(strikeX, 0, t);
                         leftPunchY = mix(strikeY, 0, t);
                         leftElbowOffsetX = mix(windupElbowX, 0, t);
