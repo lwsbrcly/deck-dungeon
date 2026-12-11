@@ -2945,6 +2945,7 @@
         if (damageTaken > 0) {
             state.lastActionOverkillDamage = Math.max(0, damageTaken - state.hp);
             state.hp = Math.max(0, state.hp - damageTaken);
+            updateHUD(); // Show the HP loss on the same beat as the damage flash.
             state.hurtFlash = 0.45;
             state.cameraShake = 10;
             state.portraitMood = 'ouch';
