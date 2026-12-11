@@ -4799,18 +4799,27 @@
                 ];
                 const move = windups[Math.max(0, Math.min(3, slot))];
 
-                if (p < 0.24) {
-                    const t = ease(p / 0.24);
+                if (p < 0.16) {
+                    // First turn the blade away from the target while the grip
+                    // stays nearly planted, so the weapon visibly loads up.
+                    const t = ease(p / 0.16);
+                    rightSlashAngle = mix(0, move.angle, t);
+                } else if (p < 0.34) {
+                    // Then draw the whole hand and arm back into the backswing.
+                    const t = ease((p - 0.16) / 0.18);
                     rightSlashX = mix(0, move.x, t);
                     rightSlashY = mix(0, move.y, t);
-                    rightSlashAngle = mix(0, move.angle, t);
-                } else if (p < 0.68) {
-                    const t = ease((p - 0.24) / 0.44);
+                    rightSlashAngle = mix(move.angle, move.angle * 1.12, t);
+                } else if (p < 0.76) {
+                    // Launch forward in a shallow arc. The hand leads and the
+                    // connected arm follows as the weapon rotates through impact.
+                    const t = ease((p - 0.34) / 0.42);
+                    const arc = Math.sin(t * Math.PI) * H * 0.045;
                     rightSlashX = mix(move.x, targetX, t);
-                    rightSlashY = mix(move.y, targetY, t);
-                    rightSlashAngle = mix(move.angle, move.impact, t);
+                    rightSlashY = mix(move.y, targetY, t) - arc;
+                    rightSlashAngle = mix(move.angle * 1.12, move.impact, t);
                 } else {
-                    const t = ease((p - 0.68) / 0.32);
+                    const t = ease((p - 0.76) / 0.24);
                     rightSlashX = mix(targetX, 0, t);
                     rightSlashY = mix(targetY, 0, t);
                     rightSlashAngle = mix(move.impact, 0, t);
