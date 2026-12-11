@@ -4888,19 +4888,20 @@
                         rightSlashAngle = mix(compactImpactAngle, 0, t);
                     }
                 } else if (target.slotIndex === 2) {
-                    // Slot 3: raise high, then drive the weapon down in a clear overhead strike.
+                    // Slot 3: raise high, slash all the way down, then lift back to rest.
                     const liftY = -H * 0.68;
+                    const strikeEndY = Math.max(targetY, H * 0.34);
                     if (p < 0.24) {
                         const t = ease(p / 0.24);
                         rightSlashY = mix(0, liftY, t);
                         rightSlashAngle = mix(0, -0.24, t);
                     } else if (p < 0.78) {
                         const t = ease((p - 0.24) / 0.54);
-                        rightSlashY = mix(liftY, targetY, t);
+                        rightSlashY = mix(liftY, strikeEndY, t);
                         rightSlashAngle = mix(-0.24, 0.34, t);
                     } else {
                         const t = ease((p - 0.78) / 0.22);
-                        rightSlashY = mix(targetY, 0, t);
+                        rightSlashY = mix(strikeEndY, 0, t);
                         rightSlashAngle = mix(0.34, 0, t);
                     }
                 } else if (p < 0.20) {
