@@ -4789,40 +4789,42 @@
                 const targetX = target.x * (W * 0.24);
                 const targetY = target.y * (H * 0.24);
 
-                // Each slot has its own backswing and blade rotation. The grip
-                // stays at the hand anchor while the weapon rotates through the strike.
-                const windups = [
-                    { x: W * 0.075, y: H * 0.012, angle: -0.38, impact: 1.12 },
-                    { x: W * 0.055, y: -H * 0.095, angle: -0.82, impact: 1.28 },
-                    { x: W * 0.005, y: -H * 0.115, angle: -0.18, impact: 1.42 },
-                    { x: W * 0.105, y: H * 0.065, angle: 0.82, impact: -1.22 }
-                ];
-                const move = windups[Math.max(0, Math.min(3, slot))];
+                // Drive the grip through a clear load, draw-back, launch and recovery.
+                // The blade points toward the target on impact; the arm is rebuilt
+                // from the moving wrist below, so the elbow follows this whole path.
+                const targetAngle = Math.atan2(target.x, -target.y);
+                const turnSign = Math.sign(targetAngle) || 1;
+                const loadAngle = targetAngle - turnSign * 1.05;
+                const impactAngle = targetAngle + turnSign * 0.38;
+                const backX = -target.x * W * 0.13;
+                const backY = -target.y * H * 0.11;
+                const targetX = target.x * W * 0.31;
+                const targetY = target.y * H * 0.30;
 
-                if (p < 0.16) {
-                    // First turn the blade away from the target while the grip
-                    // stays nearly planted, so the weapon visibly loads up.
-                    const t = ease(p / 0.16);
-                    rightSlashAngle = mix(0, move.angle, t);
-                } else if (p < 0.34) {
-                    // Then draw the whole hand and arm back into the backswing.
-                    const t = ease((p - 0.16) / 0.18);
-                    rightSlashX = mix(0, move.x, t);
-                    rightSlashY = mix(0, move.y, t);
-                    rightSlashAngle = mix(move.angle, move.angle * 1.12, t);
-                } else if (p < 0.76) {
-                    // Launch forward in a shallow arc. The hand leads and the
-                    // connected arm follows as the weapon rotates through impact.
-                    const t = ease((p - 0.34) / 0.42);
-                    const arc = Math.sin(t * Math.PI) * H * 0.045;
-                    rightSlashX = mix(move.x, targetX, t);
-                    rightSlashY = mix(move.y, targetY, t) - arc;
-                    rightSlashAngle = mix(move.angle * 1.12, move.impact, t);
+                if (p < 0.20) {
+                    // Rotate the blade away first; keep the hand almost planted.
+                    const t = ease(p / 0.20);
+                    rightSlashAngle = mix(0, loadAngle, t);
+                } else if (p < 0.42) {
+                    // Pull the grip clearly back and down, loading the shoulder.
+                    const t = ease((p - 0.20) / 0.22);
+                    rightSlashX = mix(0, backX, t);
+                    rightSlashY = mix(0, backY, t);
+                    rightSlashAngle = loadAngle;
+                } else if (p < 0.80) {
+                    // Drive the hand toward the monster in an arc, with the
+                    // weapon rotating through the line of attack.
+                    const t = ease((p - 0.42) / 0.38);
+                    const arc = Math.sin(t * Math.PI) * H * 0.065;
+                    rightSlashX = mix(backX, targetX, t);
+                    rightSlashY = mix(backY, targetY, t) - arc;
+                    rightSlashAngle = mix(loadAngle, impactAngle, t);
                 } else {
-                    const t = ease((p - 0.76) / 0.24);
+                    // Let the strike finish, then bring the grip back to guard.
+                    const t = ease((p - 0.80) / 0.20);
                     rightSlashX = mix(targetX, 0, t);
                     rightSlashY = mix(targetY, 0, t);
-                    rightSlashAngle = mix(move.impact, 0, t);
+                    rightSlashAngle = mix(impactAngle, 0, t);
                 }
             }
         }
