@@ -2004,6 +2004,7 @@
         attackType: 'fists',
         attackTarget: null,
         weaponEquipAnim: null,
+        weaponDiscardAnim: null,
         foodEatAnim: null,
         hurtFlash: 0,
         healFlash: 0,
@@ -2750,6 +2751,12 @@
             detail: `${cardLogCode(card)} D`
         });
         sfx.sfxDiscard();
+        state.weaponDiscardAnim = {
+            slotIndex,
+            card: { ...card },
+            elapsed: 0,
+            duration: 0.48
+        };
         consumeRoomSlot(slotIndex);
     }
 
@@ -4471,7 +4478,10 @@
             const deathAnim = state.monsterDeathAnim?.slotIndex === i
                 ? state.monsterDeathAnim
                 : null;
-            const card = state.room[i] || deathAnim?.card;
+            const discardAnim = state.weaponDiscardAnim?.slotIndex === i
+                ? state.weaponDiscardAnim
+                : null;
+            const card = state.room[i] || deathAnim?.card || discardAnim?.card;
             if (!card) continue;
 
             const layout = slotLayout[i];
@@ -4514,7 +4524,7 @@
             const drawX = Math.floor(centerX - size / 2);
             const drawY = Math.floor(footY - size - idleHop);
 
-            if (!isTransitioning && !deathAnim) {
+            if (!isTransitioning && !deathAnim && !discardAnim) {
                 entityHitboxes[i] = {
                     x: drawX - 4,
                     y: drawY - 18,
@@ -4530,7 +4540,11 @@
                 : 0;
             const fallProgress = deathAnim ? Math.min(1, deathProgress / 0.62) : 0;
             const fadeProgress = deathAnim ? Math.max(0, (deathProgress - 0.62) / 0.38) : 0;
-            const shadowAlpha = 0.55 * (deathAnim ? 1 - fadeProgress : 1);
+            const discardProgress = discardAnim
+                ? Math.max(0, Math.min(1, discardAnim.elapsed / discardAnim.duration))
+                : 0;
+            const discardAlpha = 1 - (discardProgress * discardProgress * (3 - 2 * discardProgress));
+            const shadowAlpha = 0.55 * (deathAnim ? 1 - fadeProgress : (discardAnim ? discardAlpha : 1));
             ctx.save();
             ctx.globalAlpha = shadowAlpha;
             ctx.fillStyle = 'rgba(0,0,0,0.55)';
@@ -4552,6 +4566,7 @@
                 ctx.rotate(fallDirection * Math.PI * 0.5 * fallEase);
                 ctx.drawImage(sprite, -size / 2, -size, size, size);
             } else {
+                if (discardAnim) ctx.globalAlpha *= discardAlpha;
                 ctx.drawImage(sprite, drawX, drawY, size, size);
             }
             ctx.restore();
@@ -6623,6 +6638,13 @@
             }
         }
 
+        if (state.weaponDiscardAnim) {
+            state.weaponDiscardAnim.elapsed += dt;
+            if (state.weaponDiscardAnim.elapsed >= state.weaponDiscardAnim.duration) {
+                state.weaponDiscardAnim = null;
+            }
+        }
+
         if (state.monsterDeathAnim) {
             state.monsterDeathAnim.elapsed += dt;
             if (state.monsterDeathAnim.elapsed >= state.monsterDeathAnim.duration) {
@@ -6689,7 +6711,7 @@
             }
             return;
         }
-        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || state.foodEatAnim) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || state.weaponDiscardAnim || state.foodEatAnim) return;
 
         if (e.key === 'Escape') {
             if (!document.getElementById('held-weapon-modal').classList.contains('hidden')) {
