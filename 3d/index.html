@@ -5060,21 +5060,21 @@
                         rightSlashX = lateralX;
                         rightSlashY = mix(0, liftY, t);
                         rightSlashAngle = mix(-0.12, -0.30, t);
-                    } else if (p < 0.57) {
-                        // Accelerate diagonally down through the monster's bottom-left corner.
-                        const t = (p - 0.38) / 0.19;
+                    } else if (p < 0.74) {
+                        // Keep the actual diagonal strike at the shared 225 ms duration.
+                        const t = (p - 0.38) / 0.36;
                         const slashT = t * t;
                         rightSlashX = mix(lateralX, cornerX, slashT);
                         rightSlashY = mix(liftY, cornerY, slashT);
                         rightSlashAngle = mix(-0.30, 0.48, slashT);
-                    } else if (p < 0.69) {
-                        // Keep the blade moving beyond the corner for a committed follow-through.
-                        const t = ease((p - 0.57) / 0.12);
+                    } else if (p < 0.86) {
+                        // Keep the 75 ms follow-through separate from the strike itself.
+                        const t = ease((p - 0.74) / 0.12);
                         rightSlashX = mix(cornerX, followThroughX, t);
                         rightSlashY = mix(cornerY, followThroughY, t);
                         rightSlashAngle = mix(0.48, 0.62, t);
                     } else {
-                        const t = ease((p - 0.69) / 0.31);
+                        const t = ease((p - 0.86) / 0.14);
                         rightSlashX = mix(followThroughX, 0, t);
                         rightSlashY = mix(followThroughY, 0, t);
                         rightSlashAngle = mix(0.62, 0, t);
@@ -5089,17 +5089,16 @@
                     rightSlashX = mix(0, backX, t);
                     rightSlashY = mix(0, backY, t);
                     rightSlashAngle = loadAngle;
-                } else if (p < 0.80) {
-                    // Drive the hand toward the monster in an arc, with the
-                    // weapon rotating through the line of attack.
-                    const t = ease((p - 0.42) / 0.38);
+                } else if (p < 0.78) {
+                    // Drive the hand through the strike over the shared 225 ms duration.
+                    const t = ease((p - 0.42) / 0.36);
                     const arc = Math.sin(t * Math.PI) * H * 0.065;
                     rightSlashX = mix(backX, targetX, t);
                     rightSlashY = mix(backY, targetY, t) - arc;
                     rightSlashAngle = mix(loadAngle, impactAngle, t);
                 } else {
                     // Let the strike finish, then bring the grip back to guard.
-                    const t = ease((p - 0.80) / 0.20);
+                    const t = ease((p - 0.78) / 0.22);
                     rightSlashX = mix(targetX, 0, t);
                     rightSlashY = mix(targetY, 0, t);
                     rightSlashAngle = mix(impactAngle, 0, t);
