@@ -2005,6 +2005,7 @@
         attackTarget: null,
         weaponEquipAnim: null,
         weaponDiscardAnim: null,
+        foodDiscardAnim: null,
         foodEatAnim: null,
         hurtFlash: 0,
         healFlash: 0,
@@ -2752,6 +2753,27 @@
         });
         sfx.sfxDiscard();
         state.weaponDiscardAnim = {
+            slotIndex,
+            card: { ...card },
+            elapsed: 0,
+            duration: 0.48
+        };
+        consumeRoomSlot(slotIndex);
+    }
+
+    function discardFoodFromSlot(slotIndex) {
+        const card = state.room[slotIndex];
+        if (!card || card.type !== 'food' || state.foodEatAnim || state.weaponEquipAnim) return;
+        saveUndoSnapshot();
+        recordRunAction({
+            room: state.roomNumber,
+            actionNum: state.resolvedThisRoom + 1,
+            player: 'P1',
+            type: 'food',
+            detail: `${cardLogCode(card)} D`
+        });
+        sfx.sfxDiscard();
+        state.foodDiscardAnim = {
             slotIndex,
             card: { ...card },
             elapsed: 0,
@@ -4480,7 +4502,7 @@
                 : null;
             const discardAnim = state.weaponDiscardAnim?.slotIndex === i
                 ? state.weaponDiscardAnim
-                : null;
+                : (state.foodDiscardAnim?.slotIndex === i ? state.foodDiscardAnim : null);
             const card = state.room[i] || deathAnim?.card || discardAnim?.card;
             if (!card) continue;
 
@@ -6412,7 +6434,11 @@
         state.hoveredSlot = -1;
         clearSelection();
         sfx.init();
-        eatFoodFromSlot(slotIndex);
+        if (state.healedThisRoom) {
+            discardFoodFromSlot(slotIndex);
+        } else {
+            eatFoodFromSlot(slotIndex);
+        }
     });
 
     document.getElementById('enter-dungeon-btn').addEventListener('click', () => {
@@ -6644,6 +6670,12 @@
                 state.weaponDiscardAnim = null;
             }
         }
+        if (state.foodDiscardAnim) {
+            state.foodDiscardAnim.elapsed += dt;
+            if (state.foodDiscardAnim.elapsed >= state.foodDiscardAnim.duration) {
+                state.foodDiscardAnim = null;
+            }
+        }
 
         if (state.monsterDeathAnim) {
             state.monsterDeathAnim.elapsed += dt;
@@ -6711,7 +6743,7 @@
             }
             return;
         }
-        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || state.weaponDiscardAnim || state.foodEatAnim) return;
+        if (state.gameOver || state.roomTransition.active || state.weaponEquipAnim || state.weaponDiscardAnim || state.foodDiscardAnim || state.foodEatAnim) return;
 
         if (e.key === 'Escape') {
             if (!document.getElementById('held-weapon-modal').classList.contains('hidden')) {
