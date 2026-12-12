@@ -4895,6 +4895,12 @@
                     leftPunchX = target.x * (W * 0.24) * punch;
                     leftPunchY = target.y * (H * 0.20) * punch;
                     leftPunchScale = 1.0 + punch * 0.24;
+                    if (target.slotIndex === 2) {
+                        // Give the angled slot 3 punch a little elbow flare,
+                        // keeping the forearm from reading as a rigid straight line.
+                        leftElbowOffsetX = -Math.sign(target.x || 1) * W * 0.12 * punch;
+                        leftElbowOffsetY = -8 * scale * punch;
+                    }
                 }
             } else {
                 const target = state.attackTarget || { x: -0.7, y: -0.7, slotIndex: 0 };
