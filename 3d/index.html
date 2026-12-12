@@ -4962,7 +4962,7 @@
                     // Slot 1: lift into a high backswing, accelerate down to the slot,
                     // then loop back to rest along a broad low arc.
                     const liftX = -target.x * W * 0.10;
-                    const liftY = -H * 0.68;
+                    const liftY = -H * 0.42;
                     const impactAngle = targetAngle + turnSign * 0.30;
                     if (p < 0.24) {
                         const t = ease(p / 0.24);
@@ -4985,19 +4985,23 @@
                     }
                 } else if (target.slotIndex === 2) {
                     // Slot 3: quick high lift, sharp accelerating downward slash, then upward reset.
-                    const liftY = -H * 0.68;
+                    const liftX = -target.x * W * 0.10;
+                    const liftY = -H * 0.42;
                     const strikeEndY = Math.max(targetY, H * 0.48);
                     if (p < 0.24) {
                         const t = ease(p / 0.24);
+                        rightSlashX = mix(0, liftX, t);
                         rightSlashY = mix(0, liftY, t);
                         rightSlashAngle = mix(0, -0.24, t);
                     } else if (p < 0.54) {
                         const t = (p - 0.24) / 0.30;
                         const slashT = t * t;
+                        rightSlashX = mix(liftX, targetX, slashT);
                         rightSlashY = mix(liftY, strikeEndY, slashT);
                         rightSlashAngle = mix(-0.24, 0.42, slashT);
                     } else {
                         const t = ease((p - 0.54) / 0.46);
+                        rightSlashX = mix(targetX, 0, t);
                         rightSlashY = mix(strikeEndY, 0, t);
                         rightSlashAngle = mix(0.42, 0, t);
                     }
