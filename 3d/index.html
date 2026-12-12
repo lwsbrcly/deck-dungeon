@@ -5040,10 +5040,14 @@
                         rightSlashAngle = mix(impactAngle, 0, t);
                     }
                 } else if (target.slotIndex === 2) {
-                    // Slot 3: move laterally first, lift vertically, then slash diagonally down to the target.
+                    // Slot 3: lateral setup, vertical lift, then a diagonal slash through the monster's bottom-left corner.
                     const lateralX = -target.x * W * 0.78;
                     const liftY = -H * 0.42;
-                    const strikeEndY = Math.max(targetY, H * 0.48);
+                    // Aim left and down from centre to reach the bottom-left edge, then carry past it.
+                    const cornerX = targetX - W * 0.20;
+                    const cornerY = Math.max(targetY + H * 0.20, H * 0.48);
+                    const followThroughX = cornerX - W * 0.18;
+                    const followThroughY = cornerY + H * 0.20;
                     if (p < 0.18) {
                         // Establish a clear sideways displacement before lifting.
                         const t = ease(p / 0.18);
@@ -5056,18 +5060,24 @@
                         rightSlashX = lateralX;
                         rightSlashY = mix(0, liftY, t);
                         rightSlashAngle = mix(-0.12, -0.30, t);
-                    } else if (p < 0.60) {
-                        // A fast, accelerating diagonal strike from the high outside position.
-                        const t = (p - 0.38) / 0.22;
+                    } else if (p < 0.57) {
+                        // Accelerate diagonally down through the monster's bottom-left corner.
+                        const t = (p - 0.38) / 0.19;
                         const slashT = t * t;
-                        rightSlashX = mix(lateralX, targetX, slashT);
-                        rightSlashY = mix(liftY, strikeEndY, slashT);
+                        rightSlashX = mix(lateralX, cornerX, slashT);
+                        rightSlashY = mix(liftY, cornerY, slashT);
                         rightSlashAngle = mix(-0.30, 0.48, slashT);
+                    } else if (p < 0.69) {
+                        // Keep the blade moving beyond the corner for a committed follow-through.
+                        const t = ease((p - 0.57) / 0.12);
+                        rightSlashX = mix(cornerX, followThroughX, t);
+                        rightSlashY = mix(cornerY, followThroughY, t);
+                        rightSlashAngle = mix(0.48, 0.62, t);
                     } else {
-                        const t = ease((p - 0.60) / 0.40);
-                        rightSlashX = mix(targetX, 0, t);
-                        rightSlashY = mix(strikeEndY, 0, t);
-                        rightSlashAngle = mix(0.48, 0, t);
+                        const t = ease((p - 0.69) / 0.31);
+                        rightSlashX = mix(followThroughX, 0, t);
+                        rightSlashY = mix(followThroughY, 0, t);
+                        rightSlashAngle = mix(0.62, 0, t);
                     }
                 } else if (p < 0.20) {
                     // Rotate the blade away first; keep the hand almost planted.
