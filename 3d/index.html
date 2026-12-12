@@ -5040,26 +5040,34 @@
                         rightSlashAngle = mix(impactAngle, 0, t);
                     }
                 } else if (target.slotIndex === 2) {
-                    // Slot 3: quick high lift, sharp accelerating downward slash, then upward reset.
-                    const liftX = -target.x * W * 1.05;
+                    // Slot 3: move laterally first, lift vertically, then slash diagonally down to the target.
+                    const lateralX = -target.x * W * 0.78;
                     const liftY = -H * 0.42;
                     const strikeEndY = Math.max(targetY, H * 0.48);
-                    if (p < 0.24) {
-                        const t = ease(p / 0.24);
-                        rightSlashX = mix(0, liftX, t);
+                    if (p < 0.18) {
+                        // Establish a clear sideways displacement before lifting.
+                        const t = ease(p / 0.18);
+                        rightSlashX = mix(0, lateralX, t);
+                        rightSlashY = 0;
+                        rightSlashAngle = mix(0, -0.12, t);
+                    } else if (p < 0.38) {
+                        // Hold the lateral position and raise the weapon.
+                        const t = ease((p - 0.18) / 0.20);
+                        rightSlashX = lateralX;
                         rightSlashY = mix(0, liftY, t);
-                        rightSlashAngle = mix(0, -0.24, t);
-                    } else if (p < 0.54) {
-                        const t = (p - 0.24) / 0.30;
+                        rightSlashAngle = mix(-0.12, -0.30, t);
+                    } else if (p < 0.60) {
+                        // A fast, accelerating diagonal strike from the high outside position.
+                        const t = (p - 0.38) / 0.22;
                         const slashT = t * t;
-                        rightSlashX = mix(liftX, targetX, slashT);
+                        rightSlashX = mix(lateralX, targetX, slashT);
                         rightSlashY = mix(liftY, strikeEndY, slashT);
-                        rightSlashAngle = mix(-0.24, 0.42, slashT);
+                        rightSlashAngle = mix(-0.30, 0.48, slashT);
                     } else {
-                        const t = ease((p - 0.54) / 0.46);
+                        const t = ease((p - 0.60) / 0.40);
                         rightSlashX = mix(targetX, 0, t);
                         rightSlashY = mix(strikeEndY, 0, t);
-                        rightSlashAngle = mix(0.42, 0, t);
+                        rightSlashAngle = mix(0.48, 0, t);
                     }
                 } else if (p < 0.20) {
                     // Rotate the blade away first; keep the hand almost planted.
