@@ -3090,6 +3090,12 @@
                 state.room.some(c => c !== null && c.type === 'monster');
             if (!monstersRemain) {
                 state.gameOver = true;
+                // The final doorway is an ending, not a room advance: clear any
+                // leftover room cards so they cannot reappear during the whiteout.
+                state.room = [null, null, null, null];
+                state.foodDiscardAnim = null;
+                state.weaponDiscardAnim = null;
+                state.monsterDeathAnim = null;
                 state.victorySequenceTimer = 0.55;
                 state.hoveredSlot = -1;
                 clearSelection();
@@ -4078,13 +4084,16 @@
                     walkStrideBob = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 4.0;
                 }
             } else if (state.roomTransition.mode === 'finale') {
-                const approach = Math.min(1, p * 2.2);
+                // Keep the walk measured across most of the finale, then let
+                // the doorway light take over for a clean white fade.
+                const approach = Math.min(1, p / 0.78);
                 const easeIn = approach * approach;
                 gateLift = approach;
                 transZoom = 1.0 + easeIn * 0.78;
                 roomLight = 1.0;
-                walkStrideBob = Math.abs(Math.sin(p * Math.PI * 6)) * (1 - p * 0.35) * 5.5;
-                finaleLight = Math.pow(p, 1.65) * 0.94;
+                walkStrideBob = Math.abs(Math.sin(p * Math.PI * 4)) * (1 - p * 0.25) * 3.8;
+                const fadeT = Math.max(0, (p - 0.68) / 0.32);
+                finaleLight = Math.pow(fadeT, 1.35) * 0.98;
             } else {
                 const dash = Math.sin(p * Math.PI);
                 lateralPan = dash * W * 0.09;
