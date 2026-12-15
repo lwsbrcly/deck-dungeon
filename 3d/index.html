@@ -271,21 +271,20 @@
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="portrait-label" class="character-hud-name font-pixel text-[10px] sm:text-xs text-stone-300 tracking-wide truncate">HERO</span>
                         <div class="flex-1 min-w-0 h-3 sm:h-4 bg-black border border-stone-700 p-[2px] flex gap-px" id="hp-bar-segments" aria-label="Health"></div>
-                        <span id="hud-hp-num" class="character-hud-hp font-pixel text-xs sm:text-sm text-green-400 whitespace-nowrap">20/20</span>
+                        <span id="hud-hp-num" class="character-hud-hp font-pixel text-[10px] sm:text-xs text-green-400 whitespace-nowrap">20/20</span>
                     </div>
                     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                         <canvas id="hud-weapon-sprite" width="48" height="48" class="hud-weapon-art" role="img" aria-label="Equipped weapon"></canvas>
                         <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <div class="flex items-baseline gap-2 min-w-0">
-                                    <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 truncate">DAGGER 2</span>
-                                    <span id="hud-weapon-atk" class="hidden">ATK 2</span>
-                                </div>
-                                <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap">MAX TARGET: ANY</span>
+                            <div class="min-w-0">
+                                <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 block truncate leading-tight">DAGGER 2</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 block leading-tight">Max target ≤ Any</span>
                             </div>
                             <div class="flex items-center gap-1 min-w-0">
-                                <span class="character-hud-history font-pixel text-[9px] sm:text-[10px] text-amber-200/80 shrink-0">SLAIN:</span>
-                                <span id="hud-weapon-history" class="character-hud-history font-pixel text-[9px] sm:text-[10px] text-amber-200 truncate">—</span>
+                                <span class="character-hud-history font-vt text-base sm:text-lg text-amber-200/80 shrink-0 leading-none">Slain:</span>
+                                <span id="hud-weapon-history" class="character-hud-history font-vt text-base sm:text-lg text-amber-200 truncate leading-none">—</span>
                             </div>
                         </div>
                         <span id="hud-food-status" class="hidden">HUNGRY</span>
@@ -3261,7 +3260,7 @@
         const hpNum = document.getElementById('hud-hp-num');
         hpNum.textContent = `${state.hp}/${state.maxHp}`;
         const hpHue = Math.max(0, Math.min(19, state.hp - 1)) * (120 / 19);
-        hpNum.className = `font-pixel text-base sm:text-xl drop-shadow-[1px_1px_0_#000] ${state.hp <= 5 ? 'animate-pulse' : ''}`;
+        hpNum.className = `character-hud-hp font-pixel text-[10px] sm:text-xs drop-shadow-[1px_1px_0_#000] ${state.hp <= 5 ? 'animate-pulse' : ''}`;
         hpNum.style.color = `hsl(${hpHue}, 85%, 48%)`;
 
         const segs = document.getElementById('hp-bar-segments').children;
@@ -3297,24 +3296,24 @@
 
         if (!state.weapon) {
             wNameEl.textContent = "Bare Fists";
-            wNameEl.className = "text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
+            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-stone-400 block truncate leading-tight";
             wAtkEl.textContent = "ATK 0";
             wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
-            wCapEl.textContent = "MAX TARGET: NONE";
-            wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-stone-500 whitespace-nowrap";
+            wCapEl.textContent = "Max target: None";
+            wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-stone-500 block leading-tight";
             wHistoryEl.textContent = "—";
         } else {
             wNameEl.textContent = state.weapon.name + " " + state.weapon.value;
-            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 truncate";
+            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 block truncate leading-tight";
             wAtkEl.textContent = "";
             wHistoryEl.textContent = (state.weapon.killHistory || []).join(' → ') || "—";
 
             if (state.weapon.lastKillValue === null) {
-                wCapEl.textContent = "MAX TARGET: ANY";
-                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap";
+                wCapEl.textContent = "Max target: Any";
+                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 block leading-tight";
             } else {
                 const op = state.hardMode ? '<' : '≤';
-                wCapEl.textContent = `MAX TARGET ${op} ${state.weapon.lastKillValue}`;
+                wCapEl.textContent = `Max target ${op} ${state.weapon.lastKillValue}`;
                 wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap";
             }
         }
