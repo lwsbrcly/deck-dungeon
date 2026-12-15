@@ -278,6 +278,7 @@
                         <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
                             <div class="min-w-0">
                                 <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 block truncate leading-tight">DAGGER 2</span>
+                                <span id="hud-weapon-atk" class="hidden">ATK 2</span>
                             </div>
                             <div class="min-w-0">
                                 <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 block leading-tight">Max target ≤ Any</span>
@@ -3314,7 +3315,7 @@
             } else {
                 const op = state.hardMode ? '<' : '≤';
                 wCapEl.textContent = `Max target ${op} ${state.weapon.lastKillValue}`;
-                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap";
+                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 block leading-tight";
             }
         }
 
