@@ -145,7 +145,7 @@
         .character-hud-inset{background:linear-gradient(180deg,#17171e,#202027);border:3px solid #0b0b10;box-shadow:inset 0 2px 7px rgba(0,0,0,.9),2px 2px 0 #45454f}
         .hud-weapon-art{width:clamp(42px,7vw,68px);height:clamp(42px,7vw,68px);flex:0 0 auto;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #08080b)}
         .hud-action-row .doom-btn{min-height:34px}
-        @media(max-width:520px){.character-hud{padding:6px!important;gap:7px!important}.character-hud-portrait{width:54px!important;height:68px!important}.character-hud-portrait canvas{width:48px!important;height:48px!important}.character-hud-main{gap:5px!important}.character-hud-name{font-size:9px!important}.character-hud-hp{font-size:12px!important}.character-hud-weapon-name{font-size:10px!important}.character-hud-cap{font-size:9px!important}.hud-action-row button{padding-left:10px!important;padding-right:10px!important}}
+        @media(max-width:520px){.character-hud{padding:6px!important;gap:7px!important}.character-hud-portrait{width:54px!important;height:68px!important}.character-hud-portrait canvas{width:48px!important;height:48px!important}.character-hud-main{gap:5px!important}.character-hud-name{font-size:9px!important}.character-hud-hp{font-size:12px!important}.character-hud-weapon-name{font-size:10px!important}.character-hud-cap{font-size:10px!important}.character-hud-history{font-size:10px!important}.hud-action-row button{padding-left:10px!important;padding-right:10px!important}}
 
         /* Cap aspect ratio so the 3D dungeon never stretches ultra-wide or squashes flat */
         #game-shell {
@@ -3297,25 +3297,25 @@
 
         if (!state.weapon) {
             wNameEl.textContent = "Bare Fists (0)";
-            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-stone-400 block truncate leading-tight";
+            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] text-stone-400 block truncate leading-tight";
             wAtkEl.textContent = "ATK 0";
             wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
             wCapEl.textContent = "Max target - None";
-            wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-stone-500 block leading-tight";
+            wCapEl.className = "character-hud-cap font-pixel text-[10px] text-stone-500 block leading-tight";
             wHistoryEl.textContent = "—";
         } else {
             wNameEl.textContent = `${state.weapon.name} (${state.weapon.value})`;
-            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 block truncate leading-tight";
+            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] text-amber-300 block truncate leading-tight";
             wAtkEl.textContent = "";
             wHistoryEl.textContent = (state.weapon.killHistory || []).join(', ') || "—";
 
             if (state.weapon.lastKillValue === null) {
                 wCapEl.textContent = "Max target - Any";
-                wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight";
+                wCapEl.className = "character-hud-cap font-pixel text-[10px] text-sky-400 block leading-tight";
             } else {
                 const op = state.hardMode ? '<' : '≤';
                 wCapEl.textContent = `Max target - ${state.weapon.lastKillValue}`;
-                wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight";
+                wCapEl.className = "character-hud-cap font-pixel text-[10px] text-sky-400 block leading-tight";
             }
         }
 
