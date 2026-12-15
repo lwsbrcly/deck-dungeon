@@ -277,15 +277,15 @@
                         <canvas id="hud-weapon-sprite" width="48" height="48" class="hud-weapon-art" role="img" aria-label="Equipped weapon"></canvas>
                         <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
                             <div class="min-w-0">
-                                <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 block truncate leading-tight">DAGGER 2</span>
+                                <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] text-amber-300 block truncate leading-tight">DAGGER (2)</span>
                                 <span id="hud-weapon-atk" class="hidden">ATK 2</span>
                             </div>
                             <div class="min-w-0">
-                                <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight">Max target ≤ Any</span>
+                                <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[10px] text-sky-400 block leading-tight">Max target - Any</span>
                             </div>
                             <div class="flex items-center gap-1 min-w-0">
-                                <span class="font-pixel text-[10px] sm:text-xs text-amber-200/80 shrink-0 leading-tight">Slain:</span>
-                                <span id="hud-weapon-history" class="character-hud-history font-pixel text-[10px] sm:text-xs text-amber-200 truncate leading-tight">—</span>
+                                <span class="font-pixel text-[10px] text-amber-200/80 shrink-0 leading-tight">Slain -</span>
+                                <span id="hud-weapon-history" class="character-hud-history font-pixel text-[10px] text-amber-200 truncate leading-tight">—</span>
                             </div>
                         </div>
                         <span id="hud-food-status" class="hidden">HUNGRY</span>
@@ -3296,25 +3296,25 @@
         }
 
         if (!state.weapon) {
-            wNameEl.textContent = "Bare Fists";
+            wNameEl.textContent = "Bare Fists (0)";
             wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-stone-400 block truncate leading-tight";
             wAtkEl.textContent = "ATK 0";
             wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
-            wCapEl.textContent = "Max target: None";
+            wCapEl.textContent = "Max target - None";
             wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-stone-500 block leading-tight";
             wHistoryEl.textContent = "—";
         } else {
-            wNameEl.textContent = state.weapon.name + " " + state.weapon.value;
+            wNameEl.textContent = `${state.weapon.name} (${state.weapon.value})`;
             wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 block truncate leading-tight";
             wAtkEl.textContent = "";
-            wHistoryEl.textContent = (state.weapon.killHistory || []).join('>') || "—";
+            wHistoryEl.textContent = (state.weapon.killHistory || []).join(', ') || "—";
 
             if (state.weapon.lastKillValue === null) {
-                wCapEl.textContent = "Max target: Any";
+                wCapEl.textContent = "Max target - Any";
                 wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight";
             } else {
                 const op = state.hardMode ? '<' : '≤';
-                wCapEl.textContent = `Max target ${op} ${state.weapon.lastKillValue}`;
+                wCapEl.textContent = `Max target - ${state.weapon.lastKillValue}`;
                 wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight";
             }
         }
