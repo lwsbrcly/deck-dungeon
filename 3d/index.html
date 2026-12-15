@@ -271,15 +271,15 @@
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="portrait-label" class="character-hud-name font-pixel text-[10px] sm:text-xs text-stone-300 tracking-wide truncate">HERO</span>
                         <div class="flex-1 min-w-0 h-3 sm:h-4 bg-black border border-stone-700 p-[2px] flex gap-px" id="hp-bar-segments" aria-label="Health"></div>
-                        <span id="hud-hp-num" class="character-hud-hp font-pixel text-sm sm:text-lg text-green-400 whitespace-nowrap">20/20</span>
+                        <span id="hud-hp-num" class="character-hud-hp font-pixel text-xs sm:text-sm text-green-400 whitespace-nowrap">20/20</span>
                     </div>
                     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                         <canvas id="hud-weapon-sprite" width="48" height="48" class="hud-weapon-art" role="img" aria-label="Equipped weapon"></canvas>
                         <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
                             <div class="flex items-center justify-between gap-2 min-w-0">
                                 <div class="flex items-baseline gap-2 min-w-0">
-                                    <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 truncate">DAGGER</span>
-                                    <span id="hud-weapon-atk" class="font-pixel text-[10px] sm:text-xs text-amber-300 whitespace-nowrap">ATK 2</span>
+                                    <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 truncate">DAGGER 2</span>
+                                    <span id="hud-weapon-atk" class="hidden">ATK 2</span>
                                 </div>
                                 <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap">MAX TARGET: ANY</span>
                             </div>
@@ -901,8 +901,9 @@
         return sprite;
     }
 
-    function drawWeaponPedestalSprite(ctx, val) {
+    function drawWeaponPedestalSprite(ctx, val, includePedestal = true) {
         const info = WEAPON_DATA[val];
+        if (includePedestal) {
         // Stone pedestal base
         ctx.fillStyle = '#4b5563';
         ctx.fillRect(15, 36, 18, 8);
@@ -916,6 +917,7 @@
         ctx.beginPath();
         ctx.arc(24, 22, 13, 0, Math.PI * 2);
         ctx.fill();
+        }
 
         ctx.save();
         ctx.translate(24, 22);
@@ -3285,14 +3287,12 @@
         const weaponSpriteCtx = weaponSpriteCanvas.getContext('2d');
         weaponSpriteCtx.clearRect(0, 0, weaponSpriteCanvas.width, weaponSpriteCanvas.height);
         if (state.weapon) {
-            // Reuse the exact pixel-art entity sprite used for weapon cards in the room.
-            const billboardWeaponSprite = getEntitySprite({
-                type: 'weapon',
-                value: state.weapon.value,
-                suit: state.weapon.suit || 'diamonds'
+            // Reuse the billboard weapon artwork without its pedestal or aura.
+            const weaponOnlySprite = createPixelCanvas(48, 48, (ctx) => {
+                drawWeaponPedestalSprite(ctx, state.weapon.value, false);
             });
             weaponSpriteCtx.imageSmoothingEnabled = false;
-            weaponSpriteCtx.drawImage(billboardWeaponSprite, 0, 0, 48, 48);
+            weaponSpriteCtx.drawImage(weaponOnlySprite, 0, 0, 48, 48);
         }
 
         if (!state.weapon) {
@@ -3304,10 +3304,9 @@
             wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-stone-500 whitespace-nowrap";
             wHistoryEl.textContent = "—";
         } else {
-            wNameEl.textContent = state.weapon.name;
+            wNameEl.textContent = state.weapon.name + " " + state.weapon.value;
             wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 truncate";
-            wAtkEl.textContent = state.weapon.value === 10 ? "ATK 10" : `ATK ${state.weapon.value}`;
-            wAtkEl.className = "font-pixel text-[10px] sm:text-xs text-amber-300 whitespace-nowrap";
+            wAtkEl.textContent = "";
             wHistoryEl.textContent = (state.weapon.killHistory || []).join(' → ') || "—";
 
             if (state.weapon.lastKillValue === null) {
