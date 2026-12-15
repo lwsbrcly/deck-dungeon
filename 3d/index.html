@@ -281,11 +281,11 @@
                                 <span id="hud-weapon-atk" class="hidden">ATK 2</span>
                             </div>
                             <div class="min-w-0">
-                                <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 block leading-tight">Max target ≤ Any</span>
+                                <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight">Max target ≤ Any</span>
                             </div>
                             <div class="flex items-center gap-1 min-w-0">
-                                <span class="font-pixel text-[8px] sm:text-[9px] text-amber-200/80 shrink-0 leading-tight">Slain:</span>
-                                <span id="hud-weapon-history" class="character-hud-history font-vt text-lg sm:text-xl tracking-[-0.04em] text-amber-200 truncate leading-none">—</span>
+                                <span class="font-pixel text-[10px] sm:text-xs text-amber-200/80 shrink-0 leading-tight">Slain:</span>
+                                <span id="hud-weapon-history" class="character-hud-history font-pixel text-[10px] sm:text-xs text-amber-200 truncate leading-tight">—</span>
                             </div>
                         </div>
                         <span id="hud-food-status" class="hidden">HUNGRY</span>
@@ -3301,21 +3301,21 @@
             wAtkEl.textContent = "ATK 0";
             wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
             wCapEl.textContent = "Max target: None";
-            wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-stone-500 block leading-tight";
+            wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-stone-500 block leading-tight";
             wHistoryEl.textContent = "—";
         } else {
             wNameEl.textContent = state.weapon.name + " " + state.weapon.value;
             wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 block truncate leading-tight";
             wAtkEl.textContent = "";
-            wHistoryEl.textContent = (state.weapon.killHistory || []).join('›') || "—";
+            wHistoryEl.textContent = (state.weapon.killHistory || []).join('>') || "—";
 
             if (state.weapon.lastKillValue === null) {
                 wCapEl.textContent = "Max target: Any";
-                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 block leading-tight";
+                wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight";
             } else {
                 const op = state.hardMode ? '<' : '≤';
                 wCapEl.textContent = `Max target ${op} ${state.weapon.lastKillValue}`;
-                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 block leading-tight";
+                wCapEl.className = "character-hud-cap font-pixel text-[10px] sm:text-xs text-sky-400 block leading-tight";
             }
         }
 
