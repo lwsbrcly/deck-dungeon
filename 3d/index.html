@@ -3020,7 +3020,7 @@
                 (state.runStats.weaponDamageByName[state.weapon.name] || 0) + weaponDamageDealt;
             damageTaken = Math.max(0, monster.value - state.weapon.value);
             if (!Array.isArray(state.weapon.killHistory)) state.weapon.killHistory = [];
-            state.weapon.killHistory.push(cardLogCode(monster));
+            state.weapon.killHistory.push(formatRank(monster.value));
             state.weapon.lastKillValue = monster.value;
         } else {
             state.attackType = 'fists';
