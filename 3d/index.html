@@ -3313,8 +3313,8 @@
                 wCapEl.textContent = "Max target - Any";
                 wCapEl.className = "character-hud-cap font-pixel text-[10px] text-sky-400 block leading-tight";
             } else {
-                const op = state.hardMode ? '<' : '≤';
-                wCapEl.textContent = `Max target - ${state.weapon.lastKillValue}`;
+                const maxTarget = state.hardMode ? state.weapon.lastKillValue - 1 : state.weapon.lastKillValue;
+                wCapEl.textContent = `Max target = ${maxTarget}`;
                 wCapEl.className = "character-hud-cap font-pixel text-[10px] text-sky-400 block leading-tight";
             }
         }
