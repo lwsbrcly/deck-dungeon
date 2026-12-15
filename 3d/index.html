@@ -141,6 +141,12 @@
             animation: pulse-border 1s infinite;
         }
 
+        .character-hud{background:linear-gradient(180deg,#303039 0%,#1d1d25 100%);border:4px solid #777782;border-top-color:#a0a0aa;border-left-color:#92929d;box-shadow:inset 0 0 0 3px #111116,inset 0 0 18px rgba(0,0,0,.75),0 3px 0 #09090d}
+        .character-hud-inset{background:linear-gradient(180deg,#17171e,#202027);border:3px solid #0b0b10;box-shadow:inset 0 2px 7px rgba(0,0,0,.9),2px 2px 0 #45454f}
+        .hud-weapon-art{width:clamp(42px,7vw,68px);height:clamp(42px,7vw,68px);flex:0 0 auto;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #08080b)}
+        .hud-action-row .doom-btn{min-height:34px}
+        @media(max-width:520px){.character-hud{padding:6px!important;gap:7px!important}.character-hud-portrait{width:54px!important;height:68px!important}.character-hud-portrait canvas{width:48px!important;height:48px!important}.character-hud-main{gap:5px!important}.character-hud-name{font-size:9px!important}.character-hud-hp{font-size:12px!important}.character-hud-weapon-name{font-size:10px!important}.character-hud-history{font-size:9px!important}.character-hud-cap{font-size:9px!important}.hud-action-row button{padding-left:10px!important;padding-right:10px!important}}
+
         /* Cap aspect ratio so the 3D dungeon never stretches ultra-wide or squashes flat */
         #game-shell {
             width: min(100%, calc((100dvh - 1.5rem) * 4 / 3), 1024px);
@@ -190,20 +196,13 @@
                     </div>
                 </div>
             </div>
-            <!-- Single Non-Wrapping Top HUD Row inside 3D Viewport -->
+            <!-- Compact room progress and deck counters; actions live in the bottom HUD -->
             <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 pointer-events-none">
                 <div class="doom-panel px-2 py-1 sm:px-2.5 sm:py-1.5 rounded pointer-events-auto flex items-center gap-2 sm:gap-3 shrink-0">
                     <div>
                         <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-stone-400 leading-none">PROGRESS</div>
                         <div id="room-progress-text" class="text-base sm:text-xl font-bold text-amber-300 leading-tight">0/3</div>
                     </div>
-                    <div class="h-6 sm:h-7 w-[2px] bg-stone-600"></div>
-                    <button id="flee-btn" class="doom-btn doom-btn-gold px-4 sm:px-6 min-w-[6.75rem] sm:min-w-[8.25rem] py-1 text-xs sm:text-base font-bold rounded flex items-center justify-center gap-1 whitespace-nowrap">
-                        <span>🏃 FLEE</span>
-                    </button>
-                    <button id="undo-btn" class="doom-btn px-2.5 sm:px-3 py-1 text-xs sm:text-base font-bold text-cyan-300 rounded flex items-center justify-center gap-1 whitespace-nowrap" title="Undo Last Action [U / Ctrl+Z]" disabled>
-                        <span>↶ UNDO</span>
-                    </button>
                 </div>
 
                 <!-- Deck & Room Counter Pill -->
@@ -262,40 +261,46 @@
             </div>
         </div>
 
-        <!-- Bottom Classic 90s DOOM HUD Status Bar -->
-        <div class="doom-panel shrink-0 p-2 sm:p-2.5 flex items-stretch gap-2">
-            
-            <!-- Left Section: HP & Hunger Status -->
-            <div class="flex-1 min-w-0 doom-inset p-2 rounded flex flex-col justify-between">
-                <div class="flex items-center justify-start">
-                    <span class="font-pixel text-[10px] sm:text-xs text-stone-400">HP</span>
+        <!-- Unified character status and action console -->
+        <div class="shrink-0 p-2 sm:p-2.5 flex flex-col gap-2">
+            <section class="character-hud rounded-lg p-2 sm:p-3 flex items-center gap-2 sm:gap-3 min-w-0">
+                <div class="character-hud-portrait character-hud-inset shrink-0 w-[68px] h-[82px] rounded flex items-center justify-center p-1">
+                    <canvas id="portrait-canvas" width="64" height="64" class="w-14 h-14 object-contain"></canvas>
                 </div>
-                <div class="flex items-center justify-start">
-                    <span id="hud-hp-num" class="font-pixel text-base sm:text-xl text-green-500 drop-shadow-[1px_1px_0_#000]">20/20</span>
+                <div class="character-hud-main flex-1 min-w-0 flex flex-col justify-center gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="portrait-label" class="character-hud-name font-pixel text-[10px] sm:text-xs text-stone-300 tracking-wide truncate">HERO</span>
+                        <div class="flex-1 min-w-0 h-3 sm:h-4 bg-black border border-stone-700 p-[2px] flex gap-px" id="hp-bar-segments" aria-label="Health"></div>
+                        <span id="hud-hp-num" class="character-hud-hp font-pixel text-sm sm:text-lg text-green-400 whitespace-nowrap">20/20</span>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                        <svg class="hud-weapon-art" viewBox="0 0 64 64" role="img" aria-label="Equipped weapon">
+                            <path d="M12 52 L20 44 L26 50 L18 58 Z" fill="#6b351c"/>
+                            <path d="M24 46 L43 8 L51 13 L32 51 Z" fill="#c9cbd0"/>
+                            <path d="M42 8 L50 3 L55 8 L51 13 Z" fill="#f3f0dc"/>
+                            <path d="M20 42 L34 49 L30 55 L16 48 Z" fill="#d99a20"/>
+                            <path d="M8 55 L20 47 L24 52 L13 61 Z" fill="#5d2419"/>
+                        </svg>
+                        <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                            <div class="flex items-center justify-between gap-2 min-w-0">
+                                <div class="flex items-baseline gap-2 min-w-0">
+                                    <span id="hud-weapon-name" class="character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 truncate">DAGGER</span>
+                                    <span id="hud-weapon-atk" class="font-pixel text-[10px] sm:text-xs text-amber-300 whitespace-nowrap">ATK 2</span>
+                                </div>
+                                <span id="hud-weapon-cap-badge" class="character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap">MAX TARGET: ANY</span>
+                            </div>
+                            <div class="flex items-center gap-1 min-w-0">
+                                <span class="character-hud-history font-pixel text-[9px] sm:text-[10px] text-amber-200/80 shrink-0">SLAIN:</span>
+                                <span id="hud-weapon-history" class="character-hud-history font-pixel text-[9px] sm:text-[10px] text-amber-200 truncate">—</span>
+                            </div>
+                        </div>
+                        <span id="hud-food-status" class="hidden">HUNGRY</span>
+                    </div>
                 </div>
-                <!-- Segmented Retro Health Bar -->
-                <div class="w-full h-4 sm:h-5 bg-stone-950 border border-stone-700 p-0.5 rounded-sm my-1 flex gap-[2px]" id="hp-bar-segments">
-                    <!-- Populated via JS (20 segments) -->
-                </div>
-                <div class="flex items-center justify-start">
-                    <span id="hud-food-status" class="text-base sm:text-xl font-bold text-sky-400 truncate leading-tight">HUNGRY (CAN HEAL)</span>
-                </div>
-            </div>
-
-            <!-- Center Section: Animated 1993 DOOM Portrait -->
-            <div class="shrink-0 w-20 sm:w-24 doom-inset p-1.5 rounded flex flex-col items-center justify-center">
-                <canvas id="portrait-canvas" width="64" height="64" class="w-14 h-14 sm:w-16 sm:h-16 object-contain"></canvas>
-                <div id="portrait-label" class="font-pixel text-[8px] sm:text-[9px] text-stone-400 mt-1 tracking-tighter w-full text-center whitespace-nowrap overflow-hidden">HERO</div>
-            </div>
-
-            <!-- Right Section: Equipped Weapon & Degradation Rule -->
-            <div class="flex-1 min-w-0 doom-inset p-2 rounded flex flex-col justify-between">
-                <div class="flex items-center justify-start">
-                    <span class="font-pixel text-[10px] sm:text-xs text-stone-400 shrink-0">WEAPON</span>
-                </div>
-                <div id="hud-weapon-atk" class="font-pixel text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">ATK 2</div>
-                <div id="hud-weapon-name" class="text-base sm:text-xl font-bold text-amber-300 truncate leading-tight">Dagger</div>
-                <div id="hud-weapon-cap-badge" class="text-base sm:text-xl font-bold text-sky-400 truncate leading-tight">MAX TARGET: ANY</div>
+            </section>
+            <div class="hud-action-row flex items-stretch gap-2">
+                <button id="flee-btn" class="doom-btn doom-btn-gold flex-1 px-4 py-1.5 text-xs sm:text-sm font-bold rounded whitespace-nowrap" type="button">FLEE</button>
+                <button id="undo-btn" class="doom-btn flex-1 px-4 py-1.5 text-xs sm:text-sm font-bold text-cyan-300 rounded whitespace-nowrap" type="button" title="Undo Last Action [U / Ctrl+Z]" disabled>UNDO</button>
             </div>
         </div>
     </div>
@@ -2488,7 +2493,7 @@
             fledLastTurn: state.fledLastTurn,
             roomNumber: state.roomNumber,
             hp: state.hp,
-            weapon: state.weapon ? { ...state.weapon } : null,
+            weapon: state.weapon ? { ...state.weapon, killHistory: [...(state.weapon.killHistory || [])] } : null,
             runLog: state.runLog.map(e => ({ ...e })),
             runStats: {
                 monstersSlain: state.runStats.monstersSlain,
@@ -2516,7 +2521,7 @@
         state.fledLastTurn = snap.fledLastTurn;
         state.roomNumber = snap.roomNumber;
         state.hp = snap.hp;
-        state.weapon = snap.weapon;
+        state.weapon = snap.weapon ? { ...snap.weapon, killHistory: [...(snap.weapon.killHistory || [])] } : null;
         state.runLog = snap.runLog ? snap.runLog.map(e => ({ ...e })) : [];
         state.runStats = snap.runStats ? {
             monstersSlain: snap.runStats.monstersSlain,
@@ -2575,7 +2580,8 @@
             value: 2,
             suit: 'diamonds',
             name: WEAPON_DATA[2].name,
-            lastKillValue: null
+            lastKillValue: null,
+            killHistory: []
         };
         state.hoveredSlot = -1;
         state.selectedSlot = -1;
@@ -2781,7 +2787,8 @@
                 value: card.value,
                 suit: card.suit,
                 name: card.name,
-                lastKillValue: null
+                lastKillValue: null,
+                killHistory: []
             },
             swapped: false
         };
@@ -3012,6 +3019,8 @@
             state.runStats.weaponDamageByName[state.weapon.name] =
                 (state.runStats.weaponDamageByName[state.weapon.name] || 0) + weaponDamageDealt;
             damageTaken = Math.max(0, monster.value - state.weapon.value);
+            if (!Array.isArray(state.weapon.killHistory)) state.weapon.killHistory = [];
+            state.weapon.killHistory.push(cardLogCode(monster));
             state.weapon.lastKillValue = monster.value;
         } else {
             state.attackType = 'fists';
@@ -3272,17 +3281,12 @@
         }
 
         const foodEl = document.getElementById('hud-food-status');
-        if (state.healedThisRoom) {
-            foodEl.textContent = "FULL (NO HEAL)";
-            foodEl.className = "text-base sm:text-xl font-bold text-slate-400 truncate leading-tight";
-        } else {
-            foodEl.textContent = "HUNGRY";
-            foodEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
-        }
+        if (foodEl) foodEl.textContent = state.healedThisRoom ? "FULL (NO HEAL)" : "HUNGRY";
 
         const wNameEl = document.getElementById('hud-weapon-name');
         const wAtkEl = document.getElementById('hud-weapon-atk');
         const wCapEl = document.getElementById('hud-weapon-cap-badge');
+        const wHistoryEl = document.getElementById('hud-weapon-history');
 
         if (!state.weapon) {
             wNameEl.textContent = "Bare Fists";
@@ -3290,20 +3294,22 @@
             wAtkEl.textContent = "ATK 0";
             wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-stone-400 truncate leading-tight";
             wCapEl.textContent = "MAX TARGET: NONE";
-            wCapEl.className = "text-base sm:text-xl font-bold text-stone-500 truncate leading-tight";
+            wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-stone-500 whitespace-nowrap";
+            wHistoryEl.textContent = "—";
         } else {
             wNameEl.textContent = state.weapon.name;
-            wNameEl.className = "text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
-            wAtkEl.textContent = state.weapon.value === 10 ? "ATK10" : `ATK ${state.weapon.value}`;
-            wAtkEl.className = "font-pixel text-base sm:text-xl font-bold text-amber-300 truncate leading-tight";
+            wNameEl.className = "character-hud-weapon-name font-pixel text-[10px] sm:text-xs text-amber-300 truncate";
+            wAtkEl.textContent = state.weapon.value === 10 ? "ATK 10" : `ATK ${state.weapon.value}`;
+            wAtkEl.className = "font-pixel text-[10px] sm:text-xs text-amber-300 whitespace-nowrap";
+            wHistoryEl.textContent = (state.weapon.killHistory || []).join(' → ') || "—";
 
             if (state.weapon.lastKillValue === null) {
                 wCapEl.textContent = "MAX TARGET: ANY";
-                wCapEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
+                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap";
             } else {
                 const op = state.hardMode ? '<' : '≤';
                 wCapEl.textContent = `MAX TARGET ${op} ${state.weapon.lastKillValue}`;
-                wCapEl.className = "text-base sm:text-xl font-bold text-sky-400 truncate leading-tight";
+                wCapEl.className = "character-hud-cap font-pixel text-[9px] sm:text-[11px] text-sky-400 whitespace-nowrap";
             }
         }
 
