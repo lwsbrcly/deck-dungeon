@@ -196,28 +196,7 @@
                     </div>
                 </div>
             </div>
-            <!-- Compact room progress and deck counters; actions live in the bottom HUD -->
-            <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 pointer-events-none">
-                <div class="doom-panel px-2 py-1 sm:px-2.5 sm:py-1.5 rounded pointer-events-auto flex items-center gap-2 sm:gap-3 shrink-0">
-                    <div>
-                        <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-stone-400 leading-none">PROGRESS</div>
-                        <div id="room-progress-text" class="text-base sm:text-xl font-bold text-amber-300 leading-tight">0/3</div>
-                    </div>
-                </div>
-
-                <!-- Deck & Room Counter Pill -->
-                <div class="doom-panel px-2 py-1 sm:px-3 sm:py-1.5 rounded pointer-events-auto flex items-center gap-2 sm:gap-3 text-right shrink-0">
-                    <div>
-                        <div class="text-[10px] sm:text-[11px] uppercase text-stone-400 leading-none">ROOM</div>
-                        <div id="hud-room-num" class="text-base sm:text-xl font-bold text-stone-100 leading-tight">1/14</div>
-                    </div>
-                    <div class="h-6 sm:h-7 w-[2px] bg-stone-600"></div>
-                    <div>
-                        <div class="text-[10px] sm:text-[11px] uppercase text-stone-400 leading-none">DECK</div>
-                        <div id="hud-deck-count" class="text-base sm:text-xl font-bold text-cyan-300 leading-tight">39/43</div>
-                    </div>
-                </div>
-            </div>
+            <span id="room-progress-text" class="hidden">0/3</span>
 
             <!-- Compact Target Inspector Banner (Handles Hover Info + Inline Monster/Weapon/Potion Actions) -->
             <div id="target-inspector" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto sm:min-w-[350px] max-w-md doom-panel px-3.5 py-2 rounded pointer-events-auto z-20 border-2 border-amber-400">
@@ -293,8 +272,19 @@
                 </div>
             </section>
             <div class="hud-action-row flex items-stretch gap-2">
-                <button id="flee-btn" class="doom-btn doom-btn-gold flex-1 px-4 py-1.5 text-xs sm:text-sm font-bold rounded whitespace-nowrap" type="button">FLEE</button>
-                <button id="undo-btn" class="doom-btn flex-1 px-4 py-1.5 text-xs sm:text-sm font-bold text-cyan-300 rounded whitespace-nowrap" type="button" title="Undo Last Action [U / Ctrl+Z]" disabled>UNDO</button>
+                <button id="flee-btn" class="doom-btn doom-btn-gold flex-1 px-3 py-1.5 text-xs sm:text-sm font-bold rounded whitespace-nowrap" type="button">FLEE</button>
+                <div class="doom-panel px-2 py-1 sm:px-3 sm:py-1.5 rounded flex items-center justify-center gap-2 sm:gap-3 text-center shrink-0">
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] uppercase text-stone-400 leading-none">ROOM</div>
+                        <div id="hud-room-num" class="text-sm sm:text-base font-bold text-stone-100 leading-tight">1/14</div>
+                    </div>
+                    <div class="h-5 sm:h-6 w-[2px] bg-stone-600"></div>
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] uppercase text-stone-400 leading-none">DECK</div>
+                        <div id="hud-deck-count" class="text-sm sm:text-base font-bold text-cyan-300 leading-tight">39/43</div>
+                    </div>
+                </div>
+                <button id="undo-btn" class="doom-btn flex-1 px-3 py-1.5 text-xs sm:text-sm font-bold text-cyan-300 rounded whitespace-nowrap" type="button" title="Undo Last Action [U / Ctrl+Z]" disabled>UNDO</button>
             </div>
         </div>
     </div>
