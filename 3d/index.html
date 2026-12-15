@@ -274,13 +274,7 @@
                         <span id="hud-hp-num" class="character-hud-hp font-pixel text-sm sm:text-lg text-green-400 whitespace-nowrap">20/20</span>
                     </div>
                     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                        <svg class="hud-weapon-art" viewBox="0 0 64 64" role="img" aria-label="Equipped weapon">
-                            <path d="M12 52 L20 44 L26 50 L18 58 Z" fill="#6b351c"/>
-                            <path d="M24 46 L43 8 L51 13 L32 51 Z" fill="#c9cbd0"/>
-                            <path d="M42 8 L50 3 L55 8 L51 13 Z" fill="#f3f0dc"/>
-                            <path d="M20 42 L34 49 L30 55 L16 48 Z" fill="#d99a20"/>
-                            <path d="M8 55 L20 47 L24 52 L13 61 Z" fill="#5d2419"/>
-                        </svg>
+                        <canvas id="hud-weapon-sprite" width="48" height="48" class="hud-weapon-art" role="img" aria-label="Equipped weapon"></canvas>
                         <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
                             <div class="flex items-center justify-between gap-2 min-w-0">
                                 <div class="flex items-baseline gap-2 min-w-0">
@@ -3287,6 +3281,19 @@
         const wAtkEl = document.getElementById('hud-weapon-atk');
         const wCapEl = document.getElementById('hud-weapon-cap-badge');
         const wHistoryEl = document.getElementById('hud-weapon-history');
+        const weaponSpriteCanvas = document.getElementById('hud-weapon-sprite');
+        const weaponSpriteCtx = weaponSpriteCanvas.getContext('2d');
+        weaponSpriteCtx.clearRect(0, 0, weaponSpriteCanvas.width, weaponSpriteCanvas.height);
+        if (state.weapon) {
+            // Reuse the exact pixel-art entity sprite used for weapon cards in the room.
+            const billboardWeaponSprite = getEntitySprite({
+                type: 'weapon',
+                value: state.weapon.value,
+                suit: state.weapon.suit || 'diamonds'
+            });
+            weaponSpriteCtx.imageSmoothingEnabled = false;
+            weaponSpriteCtx.drawImage(billboardWeaponSprite, 0, 0, 48, 48);
+        }
 
         if (!state.weapon) {
             wNameEl.textContent = "Bare Fists";
