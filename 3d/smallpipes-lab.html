@@ -30,6 +30,12 @@ main{max-width:900px;margin:0 auto;padding:36px 20px 64px}h1{font-weight:400;let
 </div>
 <div class="panel">
 <h2>The drones</h2>
+<div class="drone-toggles">
+<label class="drone-toggle"><input type="checkbox" id="enable-c3" checked> Bass · C3</label>
+<label class="drone-toggle"><input type="checkbox" id="enable-g3" checked> Middle · G3</label>
+<label class="drone-toggle"><input type="checkbox" id="enable-c4" checked> Upper · C4</label>
+</div>
+<p class="hint">Switch drones on and off independently to hear one at a time or compare any pair for tuning.</p>
 <div class="grid">
 <div class="control"><label for="c3">Bass drone · C3 <output id="c3v">130.81 Hz</output></label><input id="c3" type="range" min="-20" max="20" value="0"></div>
 <div class="control"><label for="g3">Middle drone · G3 <output id="g3v">196.00 Hz</output></label><input id="g3" type="range" min="-20" max="20" value="0"></div>
