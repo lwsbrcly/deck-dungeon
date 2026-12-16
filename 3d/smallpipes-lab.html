@@ -37,8 +37,8 @@ main{max-width:900px;margin:0 auto;padding:36px 20px 64px}h1{font-weight:400;let
 </div>
 <p class="hint">Switch drones on and off independently to hear one at a time or compare any pair for tuning.</p>
 <div class="grid">
-<div class="control"><label for="c3">Bass drone · C3 <output id="c3v">103.81 Hz</output></label><input id="c3" type="range" min="-150" max="150" step="1" value="0"></div>
-<div class="control"><label for="g3">Middle drone · G3 <output id="g3v">196.23 Hz</output></label><input id="g3" type="range" min="-100" max="100" step="1" value="0"></div>
+<div class="control"><label for="c3">Bass drone · C3 <output id="c3v">98.55 Hz</output></label><input id="c3" type="range" min="-150" max="150" step="1" value="0"></div>
+<div class="control"><label for="g3">Middle drone · G3 <output id="g3v">196.68 Hz</output></label><input id="g3" type="range" min="-100" max="100" step="1" value="0"></div>
 <div class="control"><label for="c4">Upper drone · C4 <output id="c4v">261.63 Hz</output></label><input id="c4" type="range" min="-100" max="100" step="1" value="0"></div>
 </div>
 <p class="hint">Fine-tune each drone independently in cents around your saved starting pitch. The starting values are your current calibration.</p>
@@ -48,7 +48,7 @@ main{max-width:900px;margin:0 auto;padding:36px 20px 64px}h1{font-weight:400;let
 <div class="grid">
 <div class="control"><label for="chanter-brightness">Chanter brightness <output id="chanter-brightnessv">72%</output></label><input id="chanter-brightness" type="range" min="10" max="100" value="72"></div>
 <div class="control"><label for="chanter-reed">Chanter reed buzz <output id="chanter-reedv">45%</output></label><input id="chanter-reed" type="range" min="0" max="100" value="45"></div>
-<div class="control"><label for="chanter-level">Chanter level <output id="chanter-levelv">85%</output></label><input id="chanter-level" type="range" min="10" max="150" value="85"></div>
+<div class="control"><label for="chanter-level">Chanter level <output id="chanter-levelv">85%</output></label><input id="chanter-level" type="range" min="10" max="150" value="150"></div>
 <div class="control"><label for="volume">Master volume <output id="volumev">37%</output></label><input id="volume" type="range" min="0" max="100" value="37"></div>
 </div>
 <p class="hint">The drones stay at their fixed 37% brightness. These three controls affect only the chanter.</p>
@@ -72,7 +72,7 @@ const $=id=>document.getElementById(id), A4=440;
 const midiFreq=m=>A4*Math.pow(2,(m-69)/12);
 const notes=[['C',60],['D',62],['E',64],['F',65],['G',67],['A',69],['B♭',70],['C5',72]];
 let ctx=null,master=null,droneNodes=[],chanter=null,phraseTimer=null,looping=false,phraseIndex=0;
-const base=[103.81,196.23,261.63], ids=['c3','g3','c4'];
+const base=[98.55,196.68,261.63], ids=['c3','g3','c4'];
 const droneBrightness=.37, droneReed=.45;
 function setStatus(s){$('status').textContent=s}
 function params(){return {chanterBright:+$('chanter-brightness').value/100,chanterReed:+$('chanter-reed').value/100,chanterLevel:+$('chanter-level').value/100,volume:+$('volume').value/100}}
