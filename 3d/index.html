@@ -929,17 +929,49 @@
                 ctx.fillRect(4, y, 2, 2);   // right edge
                 ctx.fillRect(-1, y, 2, 2);  // middle
             }
-        } else if (val === 4 || val === 6 || val === 10) {
-            // 4♦ Short Sword, 6♦ Longsword, 10♦ Greatsword
-            const len = val === 4 ? 14 : (val === 6 ? 19 : 23);
-            const wid = val === 10 ? 5 : (val === 6 ? 4 : 3);
-            ctx.fillStyle = '#451a03'; ctx.fillRect(-2, 5, 4, 8);
-            ctx.fillStyle = info.accent; ctx.fillRect(-6 - (val === 10 ? 3 : 0), 4, 12 + (val === 10 ? 6 : 0), 2);
-            ctx.fillStyle = info.color; ctx.fillRect(-Math.floor(wid / 2), 4 - len, wid, len);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 3 - len, 1, len - 1);
-            if (val === 10) {
-                ctx.fillStyle = '#dc2626'; ctx.fillRect(-1, -10, 2, 12);
+        } else if (val === 10) {
+            // Logo Greatsword, compacted for the 48px billboard sprite.
+            ctx.save();
+            ctx.scale(0.72, 0.72);
+            // Blue-striped grip and large ring pommel.
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(-2, 4, 4, 12);
+            for (const y of [5, 9, 13]) { ctx.fillStyle = '#94a3b8'; ctx.fillRect(-2, y, 4, 2); }
+            ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, 19, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(0, 19, 2, 0, Math.PI * 2); ctx.fill();
+            // Broad steel blade with central ridge.
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(-5, -20); ctx.lineTo(0, -27); ctx.lineTo(5, -20); ctx.lineTo(5, 1); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, -19); ctx.lineTo(0, -25); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -25); ctx.lineTo(4, -19); ctx.lineTo(4, 0); ctx.closePath(); ctx.fill();
+            // Upswept gold guard with circular terminals and ruby diamond.
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath(); ctx.moveTo(-3, 1); ctx.lineTo(-21, -4); ctx.lineTo(-20, 2); ctx.lineTo(-3, 5); ctx.lineTo(3, 5); ctx.lineTo(20, 2); ctx.lineTo(21, -4); ctx.lineTo(3, 1); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.moveTo(-3, 1); ctx.lineTo(-19, -3); ctx.lineTo(-18, 1); ctx.lineTo(-3, 3); ctx.lineTo(3, 3); ctx.lineTo(18, 1); ctx.lineTo(19, -3); ctx.lineTo(3, 1); ctx.closePath(); ctx.fill();
+            for (const x of [-20, 20]) {
+                ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(x, -3, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(x, -3.5, 2.5, 0, Math.PI * 2); ctx.fill();
             }
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(7, 0); ctx.lineTo(0, 8); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#991b1b';
+            ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+            ctx.restore();
+        } else if (val === 4 || val === 6) {
+            // Short sword has a blue grip; longsword carries the red blade stripe.
+            const len = val === 4 ? 14 : 19;
+            const wid = val === 4 ? 3 : 4;
+            ctx.fillStyle = val === 4 ? '#1d4ed8' : '#78350f'; ctx.fillRect(-2, 4, 4, 9);
+            if (val === 4) {
+                ctx.fillStyle = '#60a5fa';
+                for (const y of [5, 8, 11]) ctx.fillRect(-2, y, 4, 1);
+            }
+            ctx.fillStyle = info.accent; ctx.fillRect(-6, 3, 12, 2);
+            ctx.fillStyle = info.color; ctx.fillRect(-Math.floor(wid / 2), 3 - len, wid, len);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 2 - len, 1, len - 1);
+            if (val === 6) { ctx.fillStyle = '#dc2626'; ctx.fillRect(-1, -10, 2, 12); }
         } else if (val === 5) {
             ctx.save();
             ctx.scale(0.72, 0.72);
