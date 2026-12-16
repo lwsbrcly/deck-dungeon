@@ -98,7 +98,8 @@ const phrases=[
 function playPhrase(which=0){if(!ctx)return;clearTimeout(phraseTimer);let seq=phrases[which],i=0;function step(){if(!ctx)return;if(i>=seq.length){if(looping){phraseTimer=setTimeout(()=>{i=0;step()},900)}else setStatus('Phrase finished. Drones continue.');return}let [n,d]=seq[i++];playNote(n,d);phraseTimer=setTimeout(step,(d+.16)*1000)}step();setStatus('Playing melodic sketch…')}
 function makeKeys(){notes.forEach(([name,midi])=>{let b=document.createElement('button');b.className='key';b.textContent=name;b.addEventListener('pointerdown',()=>{if(!ctx)return;playNote(midi,1.4);b.classList.add('active');setTimeout(()=>b.classList.remove('active'),180)});$('keys').appendChild(b)})}
 makeKeys();$('start').onclick=start;$('stop').onclick=stop;$('phrase').onclick=()=>playPhrase(0);$('phrase2').onclick=()=>playPhrase(1);$('release').onclick=releaseNote;$('loop').onclick=()=>{looping=!looping;$('loop').textContent='Loop phrase: '+(looping?'on':'off');if(looping&&ctx)playPhrase(0)};
-ids.forEach(id=>$(id).addEventListener('input',updateDroneTuning));\nids.forEach(id=>$('enable-'+id).addEventListener('change',updateMix));
+ids.forEach(id=>$(id).addEventListener('input',updateDroneTuning));
+ids.forEach(id=>$('enable-'+id).addEventListener('change',updateMix));
 ['brightness','reed','breath','volume'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'v').textContent=$(id).value+'%';updateMix()}));
 })();
 </script>
