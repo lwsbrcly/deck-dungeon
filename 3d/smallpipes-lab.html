@@ -11,7 +11,7 @@ main{max-width:900px;margin:0 auto;padding:36px 20px 64px}h1{font-weight:400;let
 .sub{color:var(--muted);margin:8px 0 28px}.panel{background:linear-gradient(145deg,#22221d,#191916);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0;box-shadow:0 12px 35px #0004}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.btn{background:#332d21;color:var(--ink);border:1px solid #65563b;padding:11px 18px;border-radius:7px;font:inherit;cursor:pointer}.btn.primary{background:#8b6c3e;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.control{display:grid;gap:7px}.control label{color:var(--muted);font-size:14px}.control output{color:var(--gold);float:right}input[type=range]{width:100%;accent-color:var(--gold)}
-.note{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:7px 12px;margin:4px;color:#e4d4b4;background:#24231d}.status{color:var(--muted);min-height:24px;margin-top:12px}.hint{font-size:13px;color:var(--muted)}.keyboard{display:flex;gap:5px;flex-wrap:wrap}.key{min-width:54px;padding:13px 8px;background:#292820;border:1px solid #514b3b;color:var(--ink);border-radius:6px;cursor:pointer}.key:active,.key.active{background:#8b6c3e}.footer{color:#827b6d;font-size:12px;margin-top:24px}
+.drone-toggles{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}.drone-toggle{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:#24231d;color:var(--ink)}.drone-toggle input{accent-color:var(--gold);width:17px;height:17px}.note{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:7px 12px;margin:4px;color:#e4d4b4;background:#24231d}.status{color:var(--muted);min-height:24px;margin-top:12px}.hint{font-size:13px;color:var(--muted)}.keyboard{display:flex;gap:5px;flex-wrap:wrap}.key{min-width:54px;padding:13px 8px;background:#292820;border:1px solid #514b3b;color:var(--ink);border-radius:6px;cursor:pointer}.key:active,.key.active{background:#8b6c3e}.footer{color:#827b6d;font-size:12px;margin-top:24px}
 </style>
 </head>
 <body>
@@ -78,7 +78,7 @@ function makeReed(freq,level,destination,bright,reed){
  return {osc,gain,filter}
 }
 function updateDroneTuning(){if(!ctx)return;ids.forEach((id,i)=>{let f=cents(base[i],+$ (id).value);$(''+id+'v').textContent=f.toFixed(2)+' Hz';if(droneNodes[i])droneNodes[i].osc.frequency.setTargetAtTime(f,ctx.currentTime,.08)})}
-function updateMix(){if(!ctx)return;let p=params();master.gain.setTargetAtTime(p.volume*.42,ctx.currentTime,.08);droneNodes.forEach((d,i)=>{d.filter.frequency.setTargetAtTime(650+p.bright*6000,ctx.currentTime,.08);d.gain.gain.setTargetAtTime([.58,.38,.32][i],ctx.currentTime,.08)})}
+function updateMix(){if(!ctx)return;let p=params();master.gain.setTargetAtTime(p.volume*.42,ctx.currentTime,.08);droneNodes.forEach((d,i)=>{d.filter.frequency.setTargetAtTime(650+p.bright*6000,ctx.currentTime,.08);d.gain.gain.setTargetAtTime($('enable-'+ids[i]).checked?[.58,.38,.32][i]:0,ctx.currentTime,.08)})}
 async function start(){if(ctx){ctx.resume();return}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=params().volume*.42;master.connect(ctx.destination);
  ids.forEach((id,i)=>{let f=cents(base[i],+$ (id).value),d=makeReed(f,[.22,.14,.12][i],master,params().bright,params().reed);d.filter.frequency.value=650+params().bright*6000;droneNodes.push(d)});
  $('start').disabled=true;$('stop').disabled=false;$('phrase').disabled=false;$('phrase2').disabled=false;$('loop').disabled=false;$('release').disabled=false;setStatus('Drones sounding: C3 · G3 · C4.');updateDroneTuning();updateMix()}
@@ -92,7 +92,7 @@ const phrases=[
 function playPhrase(which=0){if(!ctx)return;clearTimeout(phraseTimer);let seq=phrases[which],i=0;function step(){if(!ctx)return;if(i>=seq.length){if(looping){phraseTimer=setTimeout(()=>{i=0;step()},900)}else setStatus('Phrase finished. Drones continue.');return}let [n,d]=seq[i++];playNote(n,d);phraseTimer=setTimeout(step,(d+.16)*1000)}step();setStatus('Playing melodic sketch…')}
 function makeKeys(){notes.forEach(([name,midi])=>{let b=document.createElement('button');b.className='key';b.textContent=name;b.addEventListener('pointerdown',()=>{if(!ctx)return;playNote(midi,1.4);b.classList.add('active');setTimeout(()=>b.classList.remove('active'),180)});$('keys').appendChild(b)})}
 makeKeys();$('start').onclick=start;$('stop').onclick=stop;$('phrase').onclick=()=>playPhrase(0);$('phrase2').onclick=()=>playPhrase(1);$('release').onclick=releaseNote;$('loop').onclick=()=>{looping=!looping;$('loop').textContent='Loop phrase: '+(looping?'on':'off');if(looping&&ctx)playPhrase(0)};
-ids.forEach(id=>$(id).addEventListener('input',updateDroneTuning));
+ids.forEach(id=>$(id).addEventListener('input',updateDroneTuning));\nids.forEach(id=>$('enable-'+id).addEventListener('change',updateMix));
 ['brightness','reed','breath','volume'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'v').textContent=$(id).value+'%';updateMix()}));
 })();
 </script>
