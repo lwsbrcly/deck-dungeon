@@ -37,20 +37,21 @@ main{max-width:900px;margin:0 auto;padding:36px 20px 64px}h1{font-weight:400;let
 </div>
 <p class="hint">Switch drones on and off independently to hear one at a time or compare any pair for tuning.</p>
 <div class="grid">
-<div class="control"><label for="c3">Bass drone · C3 <output id="c3v">130.81 Hz</output></label><input id="c3" type="range" min="-20" max="20" value="0"></div>
-<div class="control"><label for="g3">Middle drone · G3 <output id="g3v">196.00 Hz</output></label><input id="g3" type="range" min="-20" max="20" value="0"></div>
-<div class="control"><label for="c4">Upper drone · C4 <output id="c4v">261.63 Hz</output></label><input id="c4" type="range" min="-20" max="20" value="0"></div>
+<div class="control"><label>Bass drone · C3</label><output>103.81 Hz · locked</output></div>
+<div class="control"><label>Middle drone · G3</label><output>196.23 Hz · locked</output></div>
+<div class="control"><label>Upper drone · C4</label><output>261.63 Hz · locked</output></div>
 </div>
-<p class="hint">Each slider fine-tunes its drone in cents. The drones remain continuous beneath the chanter.</p>
+<p class="hint">Drone tuning and tone are fixed to your calibrated settings.</p>
 </div>
 <div class="panel">
-<h2>Reed character</h2>
+<h2>Chanter character</h2>
 <div class="grid">
-<div class="control"><label for="brightness">Brightness <output id="brightnessv">55%</output></label><input id="brightness" type="range" min="10" max="100" value="55"></div>
-<div class="control"><label for="reed">Reed buzz <output id="reedv">45%</output></label><input id="reed" type="range" min="0" max="100" value="45"></div>
-<div class="control"><label for="breath">Breath movement <output id="breathv">18%</output></label><input id="breath" type="range" min="0" max="50" value="18"></div>
-<div class="control"><label for="volume">Master volume <output id="volumev">35%</output></label><input id="volume" type="range" min="0" max="100" value="35"></div>
+<div class="control"><label for="chanter-brightness">Chanter brightness <output id="chanter-brightnessv">72%</output></label><input id="chanter-brightness" type="range" min="10" max="100" value="72"></div>
+<div class="control"><label for="chanter-reed">Chanter reed buzz <output id="chanter-reedv">45%</output></label><input id="chanter-reed" type="range" min="0" max="100" value="45"></div>
+<div class="control"><label for="chanter-level">Chanter level <output id="chanter-levelv">85%</output></label><input id="chanter-level" type="range" min="10" max="150" value="85"></div>
+<div class="control"><label for="volume">Master volume <output id="volumev">37%</output></label><input id="volume" type="range" min="0" max="100" value="37"></div>
 </div>
+<p class="hint">The drones stay at their fixed 37% brightness. These three controls affect only the chanter.</p>
 </div>
 <div class="panel">
 <h2>Chanter · C Mixolydian</h2>
@@ -71,10 +72,10 @@ const $=id=>document.getElementById(id), A4=440;
 const midiFreq=m=>A4*Math.pow(2,(m-69)/12);
 const notes=[['C',60],['D',62],['E',64],['F',65],['G',67],['A',69],['B♭',70],['C5',72]];
 let ctx=null,master=null,droneNodes=[],chanter=null,phraseTimer=null,looping=false,phraseIndex=0;
-const base=[130.8128,196,261.6256], ids=['c3','g3','c4'];
-function cents(f,c){return f*Math.pow(2,c/1200)}
+const base=[103.81,196.23,261.63], ids=['c3','g3','c4'];
+const droneBrightness=.37, droneReed=.45;
 function setStatus(s){$('status').textContent=s}
-function params(){return {bright:+$('brightness').value/100,reed:+$('reed').value/100,breath:+$('breath').value/100,volume:+$('volume').value/100}}
+function params(){return {chanterBright:+$('chanter-brightness').value/100,chanterReed:+$('chanter-reed').value/100,chanterLevel:+$('chanter-level').value/100,volume:+$('volume').value/100}}
 function makeReed(freq,level,destination,bright,reed){
  const osc=ctx.createOscillator(),shaper=ctx.createWaveShaper(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
  const n=2048,curve=new Float32Array(n);for(let i=0;i<n;i++){let x=i*2/(n-1)-1;curve[i]=(1+reed*5)*x/(1+reed*5*Math.abs(x))}
@@ -83,13 +84,13 @@ function makeReed(freq,level,destination,bright,reed){
  gain.gain.value=level;osc.connect(shaper);shaper.connect(filter);filter.connect(gain);gain.connect(destination);osc.start();
  return {osc,gain,filter}
 }
-function updateDroneTuning(){if(!ctx)return;ids.forEach((id,i)=>{let f=cents(base[i],+$ (id).value);$(''+id+'v').textContent=f.toFixed(2)+' Hz';if(droneNodes[i])droneNodes[i].osc.frequency.setTargetAtTime(f,ctx.currentTime,.08)})}
-function updateMix(){if(!ctx)return;let p=params();master.gain.setTargetAtTime(p.volume*.42,ctx.currentTime,.08);droneNodes.forEach((d,i)=>{d.filter.frequency.setTargetAtTime(650+p.bright*6000,ctx.currentTime,.08);d.gain.gain.setTargetAtTime($('enable-'+ids[i]).checked?[.58,.38,.32][i]:0,ctx.currentTime,.08)})}
+function updateDroneTuning(){}
+function updateMix(){if(!ctx)return;let p=params();master.gain.setTargetAtTime(p.volume*.42,ctx.currentTime,.08);droneNodes.forEach((d,i)=>{d.gain.gain.setTargetAtTime($('enable-'+ids[i]).checked?[.58,.38,.32][i]:0,ctx.currentTime,.08)});if(chanter){chanter.filter.frequency.setTargetAtTime(900+p.chanterBright*6500,ctx.currentTime,.08);chanter.gain.gain.setTargetAtTime(.34*p.chanterLevel,ctx.currentTime,.04)}}
 async function start(){if(ctx){ctx.resume();return}ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=params().volume*.42;master.connect(ctx.destination);
- ids.forEach((id,i)=>{let f=cents(base[i],+$ (id).value),d=makeReed(f,[.22,.14,.12][i],master,params().bright,params().reed);d.filter.frequency.value=650+params().bright*6000;droneNodes.push(d)});
+ ids.forEach((id,i)=>{let d=makeReed(base[i],[.22,.14,.12][i],master,droneBrightness,droneReed);d.filter.frequency.value=650+droneBrightness*6000;droneNodes.push(d)});
  $('start').disabled=true;$('stop').disabled=false;$('phrase').disabled=false;$('phrase2').disabled=false;$('loop').disabled=false;$('release').disabled=false;setStatus('Drones sounding: C3 · G3 · C4.');updateDroneTuning();updateMix()}
 function stop(){if(!ctx)return;clearTimeout(phraseTimer);looping=false;if(chanter){chanter.osc.stop();chanter=null}ctx.close();ctx=null;master=null;droneNodes=[];$('start').disabled=false;$('stop').disabled=true;$('phrase').disabled=true;$('phrase2').disabled=true;$('loop').disabled=true;$('release').disabled=true;$('loop').textContent='Loop phrase: off';setStatus('Stopped.')}
-function playNote(midi,duration=1.1){if(!ctx)return;releaseNote();let p=params(),freq=midiFreq(midi),g=ctx.createGain();g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.34,ctx.currentTime+.045);g.gain.setTargetAtTime(.0001,ctx.currentTime+duration-.18,.09);g.connect(master);let reed=makeReed(freq,.65,g,p.bright,p.reed);reed.osc.detune.value=(Math.random()-.5)*1.8;chanter={osc:reed.osc,gain:g};setTimeout(()=>{if(chanter&&chanter.osc===reed.osc){try{reed.osc.stop()}catch(e){}chanter=null}},(duration+.3)*1000)}
+function playNote(midi,duration=1.1){if(!ctx)return;releaseNote();let p=params(),freq=midiFreq(midi),g=ctx.createGain();g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.34*p.chanterLevel,ctx.currentTime+.045);g.gain.setTargetAtTime(.0001,ctx.currentTime+duration-.18,.09);g.connect(master);let reed=makeReed(freq,.65,g,p.chanterBright,p.chanterReed);reed.osc.detune.value=(Math.random()-.5)*1.8;chanter={osc:reed.osc,gain:g,filter:reed.filter};setTimeout(()=>{if(chanter&&chanter.osc===reed.osc){try{reed.osc.stop()}catch(e){}chanter=null}},(duration+.3)*1000)}
 function releaseNote(){if(!chanter||!ctx)return;let c=chanter;chanter=null;c.gain.gain.cancelScheduledValues(ctx.currentTime);c.gain.gain.setTargetAtTime(.0001,ctx.currentTime,.06);setTimeout(()=>{try{c.osc.stop()}catch(e){}},500)}
 const phrases=[
  [[60,.9],[64,.55],[67,1.2],[65,.6],[64,.9],[62,.6],[60,1.5],[67,.7],[70,1.2],[67,.6],[65,1.1],[64,.7],[62,1.1],[60,1.8]],
@@ -98,9 +99,8 @@ const phrases=[
 function playPhrase(which=0){if(!ctx)return;clearTimeout(phraseTimer);let seq=phrases[which],i=0;function step(){if(!ctx)return;if(i>=seq.length){if(looping){phraseTimer=setTimeout(()=>{i=0;step()},900)}else setStatus('Phrase finished. Drones continue.');return}let [n,d]=seq[i++];playNote(n,d);phraseTimer=setTimeout(step,(d+.16)*1000)}step();setStatus('Playing melodic sketch…')}
 function makeKeys(){notes.forEach(([name,midi])=>{let b=document.createElement('button');b.className='key';b.textContent=name;b.addEventListener('pointerdown',()=>{if(!ctx)return;playNote(midi,1.4);b.classList.add('active');setTimeout(()=>b.classList.remove('active'),180)});$('keys').appendChild(b)})}
 makeKeys();$('start').onclick=start;$('stop').onclick=stop;$('phrase').onclick=()=>playPhrase(0);$('phrase2').onclick=()=>playPhrase(1);$('release').onclick=releaseNote;$('loop').onclick=()=>{looping=!looping;$('loop').textContent='Loop phrase: '+(looping?'on':'off');if(looping&&ctx)playPhrase(0)};
-ids.forEach(id=>$(id).addEventListener('input',updateDroneTuning));
 ids.forEach(id=>$('enable-'+id).addEventListener('change',updateMix));
-['brightness','reed','breath','volume'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'v').textContent=$(id).value+'%';updateMix()}));
+['chanter-brightness','chanter-reed','chanter-level','volume'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'v').textContent=$(id).value+'%';updateMix()}));
 })();
 </script>
 </body></html>
