@@ -297,6 +297,7 @@ function animate(now) {
 
     updateLightsAndEmbers(now, dt);
 
+    const entityT = now * 0.001;
     const armBob = Math.sin(entityT * 2.2) * 0.015;
     leftArm.position.y = -0.52 + armBob;
     rightArm.position.y = -0.58 - armBob;
