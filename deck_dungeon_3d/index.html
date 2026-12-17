@@ -13,14 +13,21 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-    <div id="hud-top">
-        <div id="facing-label">FACING: NORTH DOOR</div>
-        <div id="angle-label">0°</div>
-        <div id="torch-label">TORCHES: 0 / 4</div>
-    </div>
-    <div id="hud-bottom">
-        <button id="turn-btn" type="button">TURN 180°</button>
-        <button id="progress-btn" type="button">PROGRESS</button>
+
+    <div id="game-hud">
+      <section class="character-hud">
+        <div class="character-hud-portrait character-hud-inset"><canvas id="portrait-canvas" width="64" height="64"></canvas></div>
+        <div class="character-hud-main">
+          <div class="character-hud-health"><span id="portrait-label">HERO</span><div id="hp-bar-segments"></div><span id="hud-hp-num">20/20</span></div>
+          <div class="character-hud-weapon"><canvas id="hud-weapon-sprite" width="48" height="48"></canvas><div class="character-hud-weapon-copy"><span id="hud-weapon-name">MACE</span><span id="hud-weapon-cap-badge">READY</span><span id="hud-weapon-history">Slain: —</span></div></div>
+        </div>
+        <div class="hud-action-row">
+          <button id="flee-btn" class="doom-btn doom-btn-gold" type="button">FLEE</button>
+          <div class="hud-counters"><div><small>ROOM</small><strong id="hud-room-num">1/14</strong></div><i></i><div><small>DECK</small><strong id="hud-deck-count">43/43</strong></div></div>
+          <button id="undo-btn" class="doom-btn" type="button" disabled>UNDO</button>
+        </div>
+      </section>
+      <div class="hud-orientation"><span id="facing-label">FACING: NORTH DOOR</span><span id="angle-label">0°</span><span id="torch-label">TORCHES: 0 / 4</span></div>
     </div>
     <div id="vignette"></div>
     <div id="fade-overlay"></div>
