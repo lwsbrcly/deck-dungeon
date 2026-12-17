@@ -1,38 +1,37 @@
 /**
- * Renders the four dealt room cards as camera-facing sprites with floating
- * name/rank labels. Artwork comes from the original Deck Dungeon theme.
+ * Renders the four dealt room cards as simple voxel entities with floating
+ * name/rank labels. White blocks are the generic placeholder until each
+ * card type has its own dedicated voxel model.
  */
 import { getCardCatalogEntryForCard } from './card-catalog.js';
 
 const SLOT_X = [-2.4, -0.8, 0.8, 2.4];
 const CARD_Z = -5.4;
 
-function makeFallbackTexture(card, entry) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 192;
-  canvas.height = 192;
-  const ctx = canvas.getContext('2d');
-  const colour = card.type === 'monster' ? '#7f1d1d'
-    : card.type === 'weapon' ? '#78350f' : '#065f46';
+function makePlaceholderVoxel() {
+  const group = new THREE.Group();
+  const material = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.82,
+    metalness: 0
+  });
 
-  ctx.fillStyle = '#111318';
-  ctx.fillRect(0, 0, 192, 192);
-  ctx.fillStyle = colour;
-  ctx.fillRect(12, 12, 168, 168);
-  ctx.strokeStyle = '#d6b36a';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(12, 12, 168, 168);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#fff1c2';
-  ctx.font = 'bold 48px monospace';
-  ctx.fillText(entry.suitSymbol + entry.rank, 96, 76);
-  ctx.font = 'bold 17px monospace';
-  ctx.fillText(entry.name.toUpperCase().slice(0, 16), 96, 132);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestFilter;
-  return texture;
+  // A chunky, unmistakably 3D voxel block rather than a flat card image.
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.92, 0.92, 0.92),
+    material
+  );
+  group.add(body);
+
+  // Small raised top block gives the placeholder a deliberately voxel-like silhouette.
+  const crown = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.18, 0.34),
+    material
+  );
+  crown.position.set(0, 0.55, 0);
+  group.add(crown);
+
+  return group;
 }
 
 function makeNameLabel(entry) {
@@ -78,39 +77,16 @@ export function renderRoomCards(scene, cards) {
     const entry = getCardCatalogEntryForCard(card);
     if (!entry) return;
 
-    const material = new THREE.SpriteMaterial({
-      map: makeFallbackTexture(card, entry),
-      transparent: true,
-      depthWrite: false
-    });
-    const artwork = new THREE.Sprite(material);
-    artwork.position.set(SLOT_X[index], 1.12, CARD_Z);
-    artwork.scale.set(1.12, 1.12, 1);
-    artwork.userData.cardId = card.id;
-    artwork.userData.cardName = entry.name;
-    group.add(artwork);
+    const entity = makePlaceholderVoxel();
+    entity.position.set(SLOT_X[index], 1.05, CARD_Z);
+    entity.userData.cardId = card.id;
+    entity.userData.cardName = entry.name;
+    group.add(entity);
 
     const label = makeNameLabel(entry);
     label.position.set(SLOT_X[index], 2.05, CARD_Z);
     label.userData.cardId = card.id;
     group.add(label);
-
-    const loader = new THREE.TextureLoader();
-    loader.load(
-      entry.artwork2D,
-      texture => {
-        texture.magFilter = THREE.NearestFilter;
-        texture.minFilter = THREE.NearestFilter;
-        material.map.dispose();
-        material.map = texture;
-        material.needsUpdate = true;
-      },
-      undefined,
-      () => {
-        // The readable rank/name fallback remains visible if a legacy image
-        // path is absent, so a card never disappears from the room display.
-      }
-    );
   });
 
   scene.add(group);
