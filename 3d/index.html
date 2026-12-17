@@ -4105,9 +4105,11 @@
             y: p.y,
             z: -p.x * sin + p.z * cos
         });
+        const PIXEL = 3;
+        const snap = v => Math.round(v / PIXEL) * PIXEL;
         const project = (p) => ({
-            x: W * 0.5 + p.x * FOCAL / p.z,
-            y: HORIZON - p.y * FOCAL / p.z
+            x: snap(W * 0.5 + p.x * FOCAL / p.z),
+            y: snap(HORIZON - p.y * FOCAL / p.z)
         });
         const clipPolygon = (worldPoints) => {
             let poly = worldPoints.map(toCamera);
@@ -4231,7 +4233,7 @@
                 ],
                 axis: 'z', fixed: HALF_W
             }
-        ].filter(face => face.dot < -0.012)
+        ].filter(face => face.dot < -0.012 || (face.name === 'right' && progress > 0.5))
             .sort((a, b) => toCamera({ x: b.centre.x, y: 0, z: b.centre.z }).z -
                             toCamera({ x: a.centre.x, y: 0, z: a.centre.z }).z);
 
@@ -4239,7 +4241,7 @@
             const side = face.axis === 'z';
             drawPolygon(face.points, side ? '#24232a' : '#302e33');
             // Staggered masonry joints, projected on the actual wall plane.
-            const rowH = 0.225;
+            const rowH = 0.255;
             let row = 0;
             for (let y = FLOOR_Y + rowH; y < CEILING_Y; y += rowH, row++) {
                 const start = side ? -DEPTH : -HALF_W;
@@ -4247,20 +4249,20 @@
                 drawLine(
                     side ? { x: face.fixed, y, z: start } : { x: start, y, z: face.fixed },
                     side ? { x: face.fixed, y, z: end } : { x: end, y, z: face.fixed },
-                    'rgba(8,8,12,0.42)', 1
+                    'rgba(8,8,12,0.58)', 2.5
                 );
                 const span = side ? DEPTH * 2 : HALF_W * 2;
-                const step = 0.31;
+                const step = 0.38;
                 const offset = row % 2 ? step * 0.5 : 0;
                 for (let pos = start + step + offset; pos < end; pos += step) {
                     drawLine(
                         side ? { x: face.fixed, y: y - rowH, z: pos } : { x: pos, y: y - rowH, z: face.fixed },
                         side ? { x: face.fixed, y, z: pos } : { x: pos, y, z: face.fixed },
-                        'rgba(8,8,12,0.38)', 1
+                        'rgba(8,8,12,0.58)', 2.5
                     );
                 }
             }
-            drawLine(face.points[0], face.points[3], 'rgba(105,98,91,0.18)', 2);
+            drawLine(face.points[0], face.points[3], 'rgba(105,98,91,0.28)', 3);
         }
 
         // The doorway belongs to the wall currently facing the player. At the
