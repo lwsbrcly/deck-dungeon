@@ -144,6 +144,8 @@ fleeBtn.addEventListener('click', function () {
     if (!fleeResult.ok) return;
     playerGame = fleeResult.state;
     window.__deckDungeonGame = playerGame;
+    if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+    roomCardGroup = renderRoomCards(scene, playerGame.room);
     const summary = getGameSummary(playerGame);
     document.getElementById('hud-room-num').textContent = summary.roomNumber + '/' + ROOM_COUNT;
     document.getElementById('hud-deck-count').textContent = summary.deckRemaining + '/' + DECK_SIZE;
