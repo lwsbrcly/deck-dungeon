@@ -982,7 +982,8 @@ function syncSplashUI() {
   });
   const cleanName = (document.getElementById('hero-name-input').value || '').trim().toUpperCase() || 'HERO';
   state.heroName = cleanName;
-  document.getElementById('portrait-label').textContent = cleanName;
+  const portraitLabel = document.getElementById('portrait-label');
+  if (portraitLabel) portraitLabel.textContent = cleanName;
   fitPortraitName();
   renderSplashPortrait();
 }
@@ -1014,7 +1015,8 @@ export function initCharacterCreator({ onEnter } = {}) {
     const nameInput = document.getElementById('hero-name-input');
     nameInput.value = generated;
     state.heroName = generated;
-    document.getElementById('portrait-label').textContent = generated;
+    const portraitLabel = document.getElementById('portrait-label');
+    if (portraitLabel) portraitLabel.textContent = generated;
     fitPortraitName();
     state.portraitMood = 'grin';
     state.portraitMoodTimer = 0.6;
@@ -1026,7 +1028,8 @@ export function initCharacterCreator({ onEnter } = {}) {
     nameInput.value = nameInput.value.slice(0, 9);
     const val = nameInput.value.trim().toUpperCase() || 'HERO';
     state.heroName = val;
-    document.getElementById('portrait-label').textContent = val;
+    const portraitLabel = document.getElementById('portrait-label');
+    if (portraitLabel) portraitLabel.textContent = val;
     fitPortraitName();
   });
 
