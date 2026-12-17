@@ -36,6 +36,7 @@ initCharacterCreator({ onEnter: (character) => {
     document.getElementById('hud-weapon-name').textContent = gameSummary.weapon.name + ' (' + gameSummary.weapon.value + ')';
     document.getElementById('hud-weapon-cap-badge').textContent = 'Max target - Any';
     document.getElementById('hud-weapon-history').textContent = '—';
+    fleeBtn.disabled = !canFleeRoom(playerGame);
     const source = document.getElementById('splash-portrait-canvas');
     const target = document.getElementById('portrait-canvas');
     if (source && target) { const ctx = target.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(source, 0, 0, 64, 64); }
