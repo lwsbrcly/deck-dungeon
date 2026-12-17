@@ -1,0 +1,119 @@
+/* Reset and full-viewport layout with no scrolling */
+​{
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+​html, body {
+width: 100%;
+height: 100%;
+overflow: hidden;
+background-color: #0d0d10;
+font-family: 'Press Start 2P', monospace;
+color: #e2e8f0;
+}
+​/* 3D Canvas fills the entire screen */
+#dungeon-canvas {
+display: block;
+width: 100%;
+height: 100%;
+image-rendering: pixelated;
+}
+​/* Top minimal HUD indicator */
+#hud-top {
+position: fixed;
+top: 20px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 10;
+background: rgba(15, 16, 20, 0.85);
+border: 3px solid #4a4e57;
+box-shadow: 0 4px 0 #0a0b0e, inset 0 2px 0 rgba(255, 255, 255, 0.1);
+padding: 12px 20px;
+border-radius: 6px;
+text-align: center;
+pointer-events: none;
+}
+​#facing-label {
+font-size: clamp(10px, 2.2vw, 13px);
+letter-spacing: 1px;
+color: #f6c445;
+text-shadow: 2px 2px 0 #000;
+}
+​#angle-label {
+margin-top: 6px;
+font-size: clamp(8px, 1.8vw, 10px);
+color: #94a3b8;
+text-shadow: 1px 1px 0 #000;
+}
+​#torch-label {
+margin-top: 6px;
+font-size: clamp(8px, 1.8vw, 10px);
+color: #ff9c42;
+text-shadow: 1px 1px 0 #000;
+}
+​/* Bottom anchored control container */
+#hud-bottom {
+position: fixed;
+bottom: 28px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 10;
+display: flex;
+flex-direction: row;
+align-items: center;
+gap: 14px;
+}
+​/* Retro bevelled 3D button matching dungeon crawler UI */
+#turn-btn,
+#progress-btn {
+font-family: 'Press Start 2P', monospace;
+font-size: clamp(12px, 2.8vw, 16px);
+color: #ffffff;
+text-shadow: 2px 2px 0 #000;
+background: linear-gradient(180deg, #525763 0%, #3a3e47 100%);
+border: 3px solid #1e2026;
+border-top-color: #7c8394;
+border-left-color: #6b7280;
+border-radius: 8px;
+padding: 16px 28px;
+cursor: pointer;
+box-shadow: 0 6px 0 #16181d, 0 10px 20px rgba(0, 0, 0, 0.6);
+transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+outline: none;
+white-space: nowrap;
+}
+​#turn-btn:hover:not(:disabled),
+#progress-btn:hover:not(:disabled) {
+background: linear-gradient(180deg, #606675 0%, #444954 100%);
+color: #ffe082;
+}
+​#turn-btn:active:not(:disabled),
+#progress-btn:active:not(:disabled) {
+transform: translateY(4px);
+box-shadow: 0 2px 0 #16181d, 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+​#turn-btn:disabled,
+#progress-btn:disabled {
+opacity: 0.65;
+cursor: not-allowed;
+}
+​/* Subtle vignette overlay for moody dungeon atmosphere */
+#vignette {
+position: fixed;
+inset: 0;
+pointer-events: none;
+background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
+z-index: 5;
+}
+​/* Full-screen fade overlay for progressing through doorways */
+#fade-overlay {
+position: fixed;
+inset: 0;
+background: #000000;
+opacity: 0;
+pointer-events: none;
+z-index: 20;
+}
