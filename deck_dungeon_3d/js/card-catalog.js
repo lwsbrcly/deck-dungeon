@@ -11,7 +11,7 @@
  * those functions are not imported into this standalone project.
  */
 
-import { CARD_DEFINITIONS, SUITS, getCardDefinition } from './deck.js';
+import { CARD_DEFINITIONS, SUITS } from './deck.js';
 
 const MONSTERS = Object.freeze({
   clubs2:  { tier: 'rat',         description: 'A scurrying dungeon vermin with sharp teeth and a nasty bite.' },
@@ -90,7 +90,6 @@ const FOOD_ART = Object.freeze({
 });
 
 function get2DArtwork(card) {
-  const key = `${card.suit}_${card.rank}`;
   if (card.type === 'monster') return `assets/dungeon/monsters/${MONSTER_ART[card.id]}.png`;
   if (card.type === 'weapon') return `assets/dungeon/weapons/${WEAPON_ART[card.id]}.png`;
   return `assets/dungeon/food/${FOOD_ART[card.id]}.png`;
