@@ -2663,7 +2663,7 @@
         state.roomTransition.active = true;
         state.roomTransition.mode = mode;
         state.roomTransition.timer = 0;
-        state.roomTransition.duration = mode === 'flee' ? 1.35 : 0.94;
+        state.roomTransition.duration = mode === 'flee' ? 0.78 : 0.94;
         state.roomTransition.swapped = false;
         state.hoveredSlot = -1;
         clearSelection();
@@ -4099,7 +4099,6 @@
         let lateralPan = 0.0;
         let finaleLight = 0.0;
         let finaleDoorwayGlow = 0.0;
-        let fleeTurn = 0.0;
 
         if (state.roomTransition.active) {
             const p = Math.min(1, state.roomTransition.timer / state.roomTransition.duration);
@@ -4119,12 +4118,6 @@
                     roomLight = 0.08 + easeOut * 0.92;
                     walkStrideBob = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 4.0;
                 }
-            } else if (state.roomTransition.mode === 'flee') {
-                const turn = p * Math.PI;
-                fleeTurn = Math.sin(turn);
-                transZoom = 1 + Math.sin(Math.PI * p) * 0.055;
-                roomLight = 1 - Math.pow(Math.sin(Math.PI * p), 1.25) * 0.48;
-                walkStrideBob = Math.sin(Math.PI * p) * 1.5;
             } else if (state.roomTransition.mode === 'finale') {
                 // Keep the walk measured across most of the finale, then let
                 // the doorway light take over for a clean white fade.
@@ -4153,17 +4146,6 @@
 
         ctx.save();
         ctx.translate(shakeX + lateralPan, shakeY);
-
-        if (state.roomTransition.active && state.roomTransition.mode === 'flee') {
-            // Pivot the complete chamber: floor, ceiling, back wall and side walls.
-            const p = Math.min(1, state.roomTransition.timer / state.roomTransition.duration);
-            const edgeOn = Math.max(0.035, Math.abs(Math.cos(p * Math.PI)));
-            const sweep = Math.sin(p * Math.PI);
-            ctx.translate(W * 0.5, H * 0.5);
-            ctx.scale(edgeOn, 1);
-            ctx.transform(1, 0, sweep * 0.24, 1, 0, 0);
-            ctx.translate(-W * 0.5, -H * 0.5);
-        }
 
         if (transZoom !== 1.0) {
             ctx.translate(W * 0.5, H * 0.44);
