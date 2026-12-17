@@ -4233,7 +4233,15 @@
                 ],
                 axis: 'z', fixed: HALF_W
             }
-        ].filter(face => face.dot < -0.012 || (face.name === 'right' && progress > 0.5))
+        ].filter(face => {
+            // The two side walls are a mirrored pair: show the left wall as
+            // it swings into view in the first half, then its right-hand
+            // counterpart in the second half. The far/near walls retain
+            // ordinary back-face culling.
+            if (face.name === 'left') return progress <= 0.5;
+            if (face.name === 'right') return progress > 0.5;
+            return face.dot < -0.012;
+        })
             .sort((a, b) => toCamera({ x: b.centre.x, y: 0, z: b.centre.z }).z -
                             toCamera({ x: a.centre.x, y: 0, z: a.centre.z }).z);
 
