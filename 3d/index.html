@@ -2663,7 +2663,7 @@
         state.roomTransition.active = true;
         state.roomTransition.mode = mode;
         state.roomTransition.timer = 0;
-        state.roomTransition.duration = mode === 'flee' ? 0.78 : 0.94;
+        state.roomTransition.duration = mode === 'flee' ? 1.45 : 0.94;
         state.roomTransition.swapped = false;
         state.hoveredSlot = -1;
         clearSelection();
@@ -4086,6 +4086,267 @@
         ctx.restore();
     }
 
+
+    function renderFleeTurningChamber(ctx, W, H, yaw, progress, bobY) {
+        // A small perspective room model used only while fleeing. The camera
+        // turns in place; floor, ceiling and each wall are projected separately.
+        const HALF_W = 0.94;
+        const DEPTH = 1.75;
+        const FLOOR_Y = -0.76;
+        const CEILING_Y = 0.60;
+        const FOCAL = H * 0.72;
+        const HORIZON = H * 0.39 + bobY;
+        const NEAR = 0.10;
+        const cos = Math.cos(yaw);
+        const sin = Math.sin(yaw);
+
+        const toCamera = (p) => ({
+            x: p.x * cos + p.z * sin,
+            y: p.y,
+            z: -p.x * sin + p.z * cos
+        });
+        const project = (p) => ({
+            x: W * 0.5 + p.x * FOCAL / p.z,
+            y: HORIZON - p.y * FOCAL / p.z
+        });
+        const clipPolygon = (worldPoints) => {
+            let poly = worldPoints.map(toCamera);
+            const clipped = [];
+            for (let i = 0; i < poly.length; i++) {
+                const a = poly[i];
+                const b = poly[(i + 1) % poly.length];
+                const aIn = a.z >= NEAR;
+                const bIn = b.z >= NEAR;
+                if (aIn) clipped.push(a);
+                if (aIn !== bIn) {
+                    const t = (NEAR - a.z) / (b.z - a.z);
+                    clipped.push({
+                        x: a.x + (b.x - a.x) * t,
+                        y: a.y + (b.y - a.y) * t,
+                        z: NEAR
+                    });
+                }
+            }
+            return clipped;
+        };
+        const drawPolygon = (points, fill, stroke = null, lineWidth = 1) => {
+            const poly = clipPolygon(points);
+            if (poly.length < 3) return;
+            ctx.beginPath();
+            poly.forEach((p, i) => {
+                const q = project(p);
+                if (i === 0) ctx.moveTo(q.x, q.y);
+                else ctx.lineTo(q.x, q.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            if (stroke) {
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+            }
+        };
+        const drawLine = (aWorld, bWorld, colour, width = 1) => {
+            let a = toCamera(aWorld);
+            let b = toCamera(bWorld);
+            if (a.z < NEAR && b.z < NEAR) return;
+            if (a.z < NEAR) {
+                const t = (NEAR - a.z) / (b.z - a.z);
+                a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR };
+            } else if (b.z < NEAR) {
+                const t = (NEAR - b.z) / (a.z - b.z);
+                b = { x: b.x + (a.x - b.x) * t, y: b.y + (a.y - b.y) * t, z: NEAR };
+            }
+            const pa = project(a), pb = project(b);
+            ctx.strokeStyle = colour;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
+        };
+        const floorCorners = [
+            { x: -HALF_W, y: FLOOR_Y, z: -DEPTH },
+            { x: HALF_W, y: FLOOR_Y, z: -DEPTH },
+            { x: HALF_W, y: FLOOR_Y, z: DEPTH },
+            { x: -HALF_W, y: FLOOR_Y, z: DEPTH }
+        ];
+        const ceilingCorners = floorCorners.map(p => ({ ...p, y: CEILING_Y }));
+
+        ctx.fillStyle = '#09090c';
+        ctx.fillRect(0, 0, W, H);
+
+        const ceilGrad = ctx.createLinearGradient(0, 0, 0, HORIZON);
+        ceilGrad.addColorStop(0, '#09090c');
+        ceilGrad.addColorStop(1, '#1b1b22');
+        drawPolygon(ceilingCorners, ceilGrad);
+
+        const floorGrad = ctx.createLinearGradient(0, HORIZON, 0, H);
+        floorGrad.addColorStop(0, '#141418');
+        floorGrad.addColorStop(0.45, '#252429');
+        floorGrad.addColorStop(1, '#36343b');
+        drawPolygon(floorCorners, floorGrad);
+
+        // Tile seams are world-space lines, so they turn with the floor/ceiling.
+        for (let z = -DEPTH + 0.28; z < DEPTH; z += 0.28) {
+            drawLine({ x: -HALF_W, y: FLOOR_Y, z }, { x: HALF_W, y: FLOOR_Y, z }, 'rgba(8,8,12,0.42)');
+            drawLine({ x: -HALF_W, y: CEILING_Y, z }, { x: HALF_W, y: CEILING_Y, z }, 'rgba(5,5,8,0.16)');
+        }
+        for (let x = -HALF_W + 0.235; x < HALF_W; x += 0.235) {
+            drawLine({ x, y: FLOOR_Y, z: -DEPTH }, { x, y: FLOOR_Y, z: DEPTH }, 'rgba(8,8,12,0.42)');
+            drawLine({ x, y: CEILING_Y, z: -DEPTH }, { x, y: CEILING_Y, z: DEPTH }, 'rgba(5,5,8,0.16)');
+        }
+
+        const wallFaces = [
+            {
+                name: 'far', dot: -cos, centre: { x: 0, z: DEPTH },
+                points: [
+                    { x: -HALF_W, y: FLOOR_Y, z: DEPTH }, { x: HALF_W, y: FLOOR_Y, z: DEPTH },
+                    { x: HALF_W, y: CEILING_Y, z: DEPTH }, { x: -HALF_W, y: CEILING_Y, z: DEPTH }
+                ],
+                axis: 'x', fixed: DEPTH
+            },
+            {
+                name: 'near', dot: cos, centre: { x: 0, z: -DEPTH },
+                points: [
+                    { x: HALF_W, y: FLOOR_Y, z: -DEPTH }, { x: -HALF_W, y: FLOOR_Y, z: -DEPTH },
+                    { x: -HALF_W, y: CEILING_Y, z: -DEPTH }, { x: HALF_W, y: CEILING_Y, z: -DEPTH }
+                ],
+                axis: 'x', fixed: -DEPTH
+            },
+            {
+                name: 'left', dot: -sin, centre: { x: -HALF_W, z: 0 },
+                points: [
+                    { x: -HALF_W, y: FLOOR_Y, z: -DEPTH }, { x: -HALF_W, y: FLOOR_Y, z: DEPTH },
+                    { x: -HALF_W, y: CEILING_Y, z: DEPTH }, { x: -HALF_W, y: CEILING_Y, z: -DEPTH }
+                ],
+                axis: 'z', fixed: -HALF_W
+            },
+            {
+                name: 'right', dot: sin, centre: { x: HALF_W, z: 0 },
+                points: [
+                    { x: HALF_W, y: FLOOR_Y, z: DEPTH }, { x: HALF_W, y: FLOOR_Y, z: -DEPTH },
+                    { x: HALF_W, y: CEILING_Y, z: -DEPTH }, { x: HALF_W, y: CEILING_Y, z: DEPTH }
+                ],
+                axis: 'z', fixed: HALF_W
+            }
+        ].filter(face => face.dot < -0.012)
+            .sort((a, b) => toCamera({ x: b.centre.x, y: 0, z: b.centre.z }).z -
+                            toCamera({ x: a.centre.x, y: 0, z: a.centre.z }).z);
+
+        for (const face of wallFaces) {
+            const side = face.axis === 'z';
+            drawPolygon(face.points, side ? '#24232a' : '#302e33');
+            // Staggered masonry joints, projected on the actual wall plane.
+            const rowH = 0.225;
+            let row = 0;
+            for (let y = FLOOR_Y + rowH; y < CEILING_Y; y += rowH, row++) {
+                const start = side ? -DEPTH : -HALF_W;
+                const end = side ? DEPTH : HALF_W;
+                drawLine(
+                    side ? { x: face.fixed, y, z: start } : { x: start, y, z: face.fixed },
+                    side ? { x: face.fixed, y, z: end } : { x: end, y, z: face.fixed },
+                    'rgba(8,8,12,0.42)', 1
+                );
+                const span = side ? DEPTH * 2 : HALF_W * 2;
+                const step = 0.31;
+                const offset = row % 2 ? step * 0.5 : 0;
+                for (let pos = start + step + offset; pos < end; pos += step) {
+                    drawLine(
+                        side ? { x: face.fixed, y: y - rowH, z: pos } : { x: pos, y: y - rowH, z: face.fixed },
+                        side ? { x: face.fixed, y, z: pos } : { x: pos, y, z: face.fixed },
+                        'rgba(8,8,12,0.38)', 1
+                    );
+                }
+            }
+            drawLine(face.points[0], face.points[3], 'rgba(105,98,91,0.18)', 2);
+        }
+
+        // The doorway belongs to the wall currently facing the player. At the
+        // halfway swap, the opposite wall becomes the new room's back wall.
+        const wallSign = progress < 0.5 ? 1 : -1;
+        const wallZ = wallSign * (DEPTH - 0.012);
+        const doorTop = FLOOR_Y + 0.95;
+        drawPolygon([
+            { x: -0.285, y: FLOOR_Y, z: wallZ }, { x: 0.285, y: FLOOR_Y, z: wallZ },
+            { x: 0.285, y: doorTop + 0.045, z: wallZ }, { x: 0, y: doorTop + 0.09, z: wallZ },
+            { x: -0.285, y: doorTop + 0.045, z: wallZ }
+        ], '#151419');
+        drawPolygon([
+            { x: -0.245, y: FLOOR_Y + 0.015, z: wallZ - wallSign * 0.002 },
+            { x: 0.245, y: FLOOR_Y + 0.015, z: wallZ - wallSign * 0.002 },
+            { x: 0.245, y: doorTop, z: wallZ - wallSign * 0.002 },
+            { x: 0, y: doorTop + 0.035, z: wallZ - wallSign * 0.002 },
+            { x: -0.245, y: doorTop, z: wallZ - wallSign * 0.002 }
+        ], '#050507');
+
+        // Small wall torches are camera-facing sprites attached to the room,
+        // so they travel naturally from back wall to side wall during the turn.
+        const drawTorch = (worldX, worldY, worldZ) => {
+            const cam = toCamera({ x: worldX, y: worldY, z: worldZ });
+            if (cam.z <= NEAR) return;
+            const p = project(cam);
+            const scale = FOCAL / cam.z;
+            const r = Math.max(2, 0.018 * scale);
+            const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r * 5);
+            glow.addColorStop(0, 'rgba(255,170,65,0.30)');
+            glow.addColorStop(1, 'rgba(255,110,30,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(p.x - r * 5, p.y - r * 5, r * 10, r * 10);
+            ctx.fillStyle = '#29252a';
+            ctx.fillRect(p.x - r * 0.65, p.y - r * 1.7, r * 1.3, r * 2.6);
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(p.x - r * 0.42, p.y - r * 2.3, r * 0.84, r * 1.6);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(p.x - r * 0.18, p.y - r * 1.9, r * 0.36, r * 1.0);
+        };
+        for (const sign of [-1, 1]) {
+            const z = sign * (DEPTH - 0.025);
+            drawTorch(-HALF_W * 0.68, 0.13, z);
+            drawTorch(HALF_W * 0.68, 0.13, z);
+        }
+        for (const sign of [-1, 1]) {
+            const x = sign * (HALF_W - 0.02);
+            drawTorch(x, 0.13, -DEPTH * 0.48);
+            drawTorch(x, 0.13, DEPTH * 0.48);
+        }
+
+        // Billboard cards stand just inside the active back wall. The old room
+        // recedes before halfway; the replacement room enters from the far side.
+        const slots = [
+            { x: 0.21, depth: 0.90 }, { x: 0.40, depth: 1.00 },
+            { x: 0.60, depth: 1.00 }, { x: 0.79, depth: 0.90 }
+        ];
+        const entityPlane = 0.98;
+        const baseSize = Math.min(W * 0.21, H * 0.47);
+        for (let i = 0; i < 4; i++) {
+            const card = state.room[i];
+            if (!card) continue;
+            const xNorm = slots[i].x;
+            const worldX = (xNorm - 0.5) * W * entityPlane / FOCAL * wallSign;
+            const worldZ = wallSign * entityPlane;
+            const worldY = FLOOR_Y + 0.43;
+            const cam = toCamera({ x: worldX, y: worldY, z: worldZ });
+            if (cam.z <= 0.18) continue;
+            const p = project(cam);
+            const size = Math.max(8, Math.min(H * 0.62, baseSize * entityPlane / cam.z));
+            const sprite = getEntitySprite(card);
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(sprite, p.x - size * 0.5, p.y - size * 0.5, size, size);
+            ctx.restore();
+        }
+
+        // A slight central shadow makes the yaw feel like a room turn rather
+        // than a set of unrelated panels sliding across the screen.
+        const turnShade = Math.sin(progress * Math.PI) * 0.12;
+        if (turnShade > 0) {
+            ctx.fillStyle = `rgba(5,5,9,${turnShade.toFixed(3)})`;
+            ctx.fillRect(0, 0, W, H);
+        }
+    }
+
     function renderDungeon3D() {
         const W = canvas.width;
         const H = canvas.height;
@@ -4099,6 +4360,9 @@
         let lateralPan = 0.0;
         let finaleLight = 0.0;
         let finaleDoorwayGlow = 0.0;
+        let fleeYaw = 0.0;
+        let fleeProgress = 0.0;
+        let isFleeSpin = false;
 
         if (state.roomTransition.active) {
             const p = Math.min(1, state.roomTransition.timer / state.roomTransition.duration);
@@ -4131,12 +4395,14 @@
                 finaleDoorwayGlow = 0.18 + Math.pow(approach, 1.35) * 0.82;
                 const fadeT = Math.max(0, (p - 0.68) / 0.32);
                 finaleLight = Math.pow(fadeT, 1.35) * 0.98;
-            } else {
-                const dash = Math.sin(p * Math.PI);
-                lateralPan = dash * W * 0.09;
-                transZoom = 1.0 - dash * 0.14;
-                roomLight = 1.0 - dash * 0.85;
-                walkStrideBob = Math.abs(Math.sin(p * Math.PI * 5)) * 5.0;
+            } else if (state.roomTransition.mode === 'flee') {
+                isFleeSpin = true;
+                fleeProgress = p;
+                // A smooth 180-degree yaw, with the room swap at exactly 90 degrees.
+                const easedTurn = 0.5 - 0.5 * Math.cos(Math.PI * p);
+                fleeYaw = easedTurn * Math.PI;
+                roomLight = 1.0 - Math.sin(p * Math.PI) * 0.12;
+                walkStrideBob = Math.abs(Math.sin(p * Math.PI * 3)) * 3.5;
             }
         }
 
@@ -4153,6 +4419,11 @@
             ctx.translate(-W * 0.5, -H * 0.44);
         }
 
+        if (isFleeSpin) {
+            renderFleeTurningChamber(ctx, W, H, fleeYaw, fleeProgress, bobY);
+            // The hands remain screen-anchored while the chamber turns around the player.
+            renderFirstPersonViewmodel(ctx, W, H, walkStrideBob);
+        } else {
         const horizon = Math.floor(H * 0.39 + bobY);
 
         // 1. Ceiling Gradient
@@ -4318,6 +4589,8 @@
             ctx.fillStyle = `rgba(255, 255, 255, ${ambientGlow.toFixed(2)})`;
             ctx.fillRect(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4);
             ctx.restore();
+        }
+
         }
 
         // 6. Darkness / Torchlight Illumination Vignette
