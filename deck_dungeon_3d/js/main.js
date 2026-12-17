@@ -106,6 +106,7 @@ let startYaw = 0;
 let targetYaw = 0;
 let turnStartTime = 0;
 let previousYaw = null;
+let previousGameState = null;
 const TURN_DURATION_MS = 650;
 let facingNorth = true;
 
@@ -140,6 +141,7 @@ updateTorchHUD(initialNorthCount);
 
 fleeBtn.addEventListener('click', function () {
     if (isTurning || isProgressing || !playerGame || !canFleeRoom(playerGame)) return;
+    previousGameState = playerGame;
     const fleeResult = fleeRoom(playerGame);
     if (!fleeResult.ok) return;
     playerGame = fleeResult.state;
@@ -168,6 +170,21 @@ fleeBtn.addEventListener('click', function () {
 
 undoBtn.addEventListener('click', function () {
     if (isTurning || isProgressing || previousYaw === null) return;
+
+    // Until the full action-history undo system exists, undo the last flee
+    // by restoring the exact pre-flee game state alongside the camera.
+    if (previousGameState) {
+        playerGame = previousGameState;
+        previousGameState = null;
+        window.__deckDungeonGame = playerGame;
+        if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+        roomCardGroup = renderRoomCards(scene, playerGame.room);
+        const summary = getGameSummary(playerGame);
+        document.getElementById('hud-room-num').textContent = summary.roomNumber + '/' + ROOM_COUNT;
+        document.getElementById('hud-deck-count').textContent = summary.deckRemaining + '/' + DECK_SIZE;
+        document.getElementById('hud-hp-num').textContent = summary.hp + '/' + summary.maxHp;
+        fleeBtn.disabled = !summary.canFlee;
+    }
     isTurning = true;
     fleeBtn.disabled = true;
     undoBtn.disabled = true;
@@ -244,7 +261,7 @@ function animate(now) {
             const behindLantern = facingNorth ? southLantern : northLantern;
             setLanternPresent(behindLantern, false);
             isTurning = false;
-            fleeBtn.disabled = false;
+            fleeBtn.disabled = !playerGame || !canFleeRoom(playerGame);
             undoBtn.disabled = previousYaw === null;
         }
     }
@@ -291,7 +308,7 @@ function animate(now) {
             fadeOverlay.style.opacity = 0;
             isProgressing = false;
             fleeBtn.disabled = false;
-            undoBtn.disabled = false;
+            undoBtn.disabled = previousYaw === null;
         }
     }
 
