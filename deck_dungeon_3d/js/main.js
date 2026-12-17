@@ -1,12 +1,32 @@
 import { initCharacterCreator } from './character-creator.js';
 import { ROOM_L, createDungeonScene } from './scene.js';
 import { SPRITES } from './sprites.js';
+import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
 import { createVoxelSprite, createPickupBeacon, createFirstPersonArms } from './voxels.js';
 
 let playerCharacter = null;
+let playerRun = null;
 initCharacterCreator({ onEnter: (character) => {
+    const deckIdInput = document.getElementById('deck-id-input');
+    const deckIdError = document.getElementById('deck-id-error');
+    const deckId = deckIdInput.value.trim() || generateDeckId();
+
+    try {
+        playerRun = createDeckFromId(deckId);
+    } catch (error) {
+        deckIdError.textContent = error.message;
+        deckIdError.classList.remove('hidden');
+        return false;
+    }
+
+    deckIdInput.value = deckId;
+    deckIdError.textContent = '';
+    deckIdError.classList.add('hidden');
     playerCharacter = character;
     window.__deckDungeonCharacter = character;
+    window.__deckDungeonRun = playerRun;
+    document.getElementById('hud-room-num').textContent = '1/' + ROOM_COUNT;
+    document.getElementById('hud-deck-count').textContent = DECK_SIZE + '/' + DECK_SIZE;
     const source = document.getElementById('splash-portrait-canvas');
     const target = document.getElementById('portrait-canvas');
     if (source && target) { const ctx = target.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(source, 0, 0, 64, 64); }
