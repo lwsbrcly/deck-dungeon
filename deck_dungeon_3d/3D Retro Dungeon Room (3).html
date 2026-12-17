@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Retro Dungeon Room</title>
+    <!-- Retro pixel font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Three.js r128 from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* Reset and full-viewport layout with no scrolling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d0d10;
+            font-family: 'Press Start 2P', monospace;
+            color: #e2e8f0;
+        }
+
+        /* 3D Canvas fills the entire screen */
+        #dungeon-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* Top minimal HUD indicator */
+        #hud-top {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(15, 16, 20, 0.85);
+            border: 3px solid #4a4e57;
+            box-shadow: 0 4px 0 #0a0b0e, inset 0 2px 0 rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        #facing-label {
+            font-size: clamp(10px, 2.2vw, 13px);
+            letter-spacing: 1px;
+            color: #f6c445;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        #angle-label {
+            margin-top: 6px;
+            font-size: clamp(8px, 1.8vw, 10px);
+            color: #94a3b8;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        #torch-label {
+            margin-top: 6px;
+            font-size: clamp(8px, 1.8vw, 10px);
+            color: #ff9c42;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* Bottom anchored control container */
+        #hud-bottom {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Retro bevelled 3D button matching dungeon crawler UI */
+        #turn-btn,
+        #progress-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(12px, 2.8vw, 16px);
+            color: #ffffff;
+            text-shadow: 2px 2px 0 #000;
+            background: linear-gradient(180deg, #525763 0%, #3a3e47 100%);
+            border: 3px solid #1e2026;
+            border-top-color: #7c8394;
+            border-left-color: #6b7280;
+            border-radius: 8px;
+            padding: 16px 28px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #16181d, 0 10px 20px rgba(0, 0, 0, 0.6);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        #turn-btn:hover:not(:disabled),
+        #progress-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #606675 0%, #444954 100%);
+            color: #ffe082;
+        }
+
+        #turn-btn:active:not(:disabled),
+        #progress-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #16181d, 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        #turn-btn:disabled,
+        #progress-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Subtle vignette overlay for moody dungeon atmosphere */
+        #vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
+            z-index: 5;
+        }
+
+        /* Full-screen fade overlay for progressing through doorways */
+        #fade-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Minimal top compass / facing indicator -->
+    <div id="hud-top">
+        <div id="facing-label">FACING: NORTH DOOR</div>
+        <div id="angle-label">0°</div>
+        <div id="torch-label">TORCHES: 0 / 4</div>
+    </div>
+
+    <!-- Bottom center action buttons -->
+    <div id="hud-bottom">
+        <button id="turn-btn" type="button">TURN 180°</button>
+        <button id="progress-btn" type="button">PROGRESS</button>
+    </div>
+
+    <!-- Atmospheric vignette -->
+    <div id="vignette"></div>
+
+    <!-- Fade-to-black overlay -->
+    <div id="fade-overlay"></div>
+
+    <!-- Three.js WebGL Canvas -->
+    <canvas id="dungeon-canvas"></canvas>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ---------------------------------------------------------
+            // 1. PROCEDURAL PIXEL-ART TEXTURE GENERATORS
+            // ---------------------------------------------------------
+
+            function createBrickTexture(repeatX, repeatY) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 64;
+                canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#202228';
+                ctx.fillRect(0, 0, 64, 64);
+
+                const rows = 4;
+                const cols = 2;
+                const brickH = 64 / rows;
+                const brickW = 64 / cols;
+
+                for (let r = 0; r < rows; r++) {
+                    const offset = (r % 2) * (brickW / 2);
+                    for (let c = -1; c <= cols; c++) {
+                        const x = c * brickW + offset;
+                        const y = r * brickH;
+                        const shade = 68 + Math.floor(Math.random() * 18);
+                        ctx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 7})`;
+                        ctx.fillRect(x + 2, y + 2, brickW - 4, brickH - 4);
+                        ctx.fillStyle = `rgb(${shade + 12}, ${shade + 14}, ${shade + 18})`;
+                        ctx.fillRect(x + 2, y + 2, brickW - 4, 2);
+                        ctx.fillStyle = `rgb(${shade - 16}, ${shade - 16}, ${shade - 12})`;
+                        ctx.fillRect(x + 2, y + brickH - 4, brickW - 4, 2);
+                    }
+                }
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.wrapS = THREE.RepeatWrapping;
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.repeat.set(repeatX, repeatY);
+                tex.magFilter = THREE.NearestFilter;
+                tex.minFilter = THREE.NearestFilter;
+                return tex;
+            }
+
+            function createFloorTexture(repeatX, repeatY) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 64;
+                canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#181a20';
+                ctx.fillRect(0, 0, 64, 64);
+
+                const tiles = 2;
+                const size = 64 / tiles;
+                for (let r = 0; r < tiles; r++) {
+                    for (let c = 0; c < tiles; c++) {
+                        const shade = 52 + Math.floor(Math.random() * 14);
+                        ctx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 6})`;
+                        ctx.fillRect(c * size + 2, r * size + 2, size - 4, size - 4);
+                        ctx.fillStyle = `rgb(${shade + 8}, ${shade + 10}, ${shade + 14})`;
+                        ctx.fillRect(c * size + 2, r * size + 2, size - 4, 2);
+                    }
+                }
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.wrapS = THREE.RepeatWrapping;
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.repeat.set(repeatX, repeatY);
+                tex.magFilter = THREE.NearestFilter;
+                tex.minFilter = THREE.NearestFilter;
+                return tex;
+            }
+
+            // ---------------------------------------------------------
+            // 2. SCENE, CAMERA, RENDERER & ROOM CONSTANTS
+            // ---------------------------------------------------------
+
+            const ROOM_W = 6.4;
+            const ROOM_H = 4.0;
+            const ROOM_L = 18.0;
+            const halfW = ROOM_W / 2;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b0c10);
+            scene.fog = new THREE.FogExp2(0x0b0c10, 0.045);
+
+            const camera = new THREE.PerspectiveCamera(
+                62,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                100
+            );
+            camera.position.set(0, 1.7, 0);
+
+            const canvas = document.getElementById('dungeon-canvas');
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.localClippingEnabled = true;
+
+            // Shared materials
+            const wallMat = new THREE.MeshStandardMaterial({
+                map: createBrickTexture(3, 2),
+                roughness: 0.95,
+                metalness: 0.05
+            });
+            const sideWallMat = new THREE.MeshStandardMaterial({
+                map: createBrickTexture(8, 2),
+                roughness: 0.95,
+                metalness: 0.05
+            });
+            const floorMat = new THREE.MeshStandardMaterial({
+                map: createFloorTexture(4, 11),
+                roughness: 0.9,
+                metalness: 0.08
+            });
+            const ceilingMat = new THREE.MeshStandardMaterial({
+                map: createBrickTexture(4, 10),
+                color: 0x6b707c,
+                roughness: 0.95,
+                metalness: 0.05
+            });
+            const doorwayBlackMat = new THREE.MeshBasicMaterial({ color: 0x050507 });
+            const ironMat = new THREE.MeshStandardMaterial({
+                color: 0x6b7280,
+                roughness: 0.45,
+                metalness: 0.78
+            });
+
+            // ---------------------------------------------------------
+            // 3. TORCH HELPERS
+            // ---------------------------------------------------------
+
+            const allTorches = [];
+            const northTorches = [];
+            const southTorches = [];
+            let northLantern = null;
+            let southLantern = null;
+            let northPortcullis = null;
+            let southPortcullis = null;
+            const embers = [];
+            const emberGeo = new THREE.BoxGeometry(0.035, 0.035, 0.035);
+            const emberColors = [0xffd166, 0xff9f1c, 0xff6b1a];
+
+            function spawnEmber(torch) {
+                const mat = new THREE.MeshBasicMaterial({
+                    color: emberColors[Math.floor(Math.random() * emberColors.length)],
+                    transparent: true,
+                    opacity: 1
+                });
+                const mesh = new THREE.Mesh(emberGeo, mat);
+
+                // Spawn at the torch flame's world position
+                torch.core.getWorldPosition(mesh.position);
+                mesh.position.x += (Math.random() - 0.5) * 0.08;
+                mesh.position.y += (Math.random() - 0.5) * 0.06;
+                mesh.position.z += (Math.random() - 0.5) * 0.08;
+
+                // Small outward pop and upward kick before gravity pulls it down
+                const vx = (Math.random() - 0.5) * 0.65;
+                const vy = 0.5 + Math.random() * 0.7;
+                const vz = (Math.random() - 0.5) * 0.65;
+
+                scene.add(mesh);
+                embers.push({
+                    mesh: mesh,
+                    vx: vx,
+                    vy: vy,
+                    vz: vz,
+                    life: 1.0,
+                    decay: 0.45 + Math.random() * 0.45
+                });
+            }
+
+            function createTorch(parent, x, y, z, rotY, bucket) {
+                const holder = new THREE.Group();
+                holder.position.set(x, y, z);
+                holder.rotation.y = rotY;
+
+                // Iron bracket
+                const bracketMat = new THREE.MeshStandardMaterial({
+                    color: 0x2f333a,
+                    roughness: 0.6,
+                    metalness: 0.7
+                });
+                const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.14), bracketMat);
+                bracket.position.set(0, -0.1, 0.07);
+                holder.add(bracket);
+
+                // Wooden handle
+                const handleMat = new THREE.MeshStandardMaterial({
+                    color: 0x5c3a21,
+                    roughness: 0.9
+                });
+                const handle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.48, 0.08), handleMat);
+                handle.position.set(0, 0.08, 0.18);
+                handle.rotation.x = 0.2;
+                holder.add(handle);
+
+                // Outer flame
+                const flameMat = new THREE.MeshBasicMaterial({
+                    color: 0xff6b1a,
+                    transparent: true,
+                    opacity: 0.55,
+                    depthWrite: false
+                });
+                const flame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.16), flameMat);
+                flame.position.set(0, 0.42, 0.23);
+                holder.add(flame);
+
+                // Inner core flame
+                const coreMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
+                const core = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.09), coreMat);
+                core.position.set(0, 0.39, 0.23);
+                holder.add(core);
+
+                // Static charred black tip (visible when torch is unlit, like a spent match)
+                const spentTipMat = new THREE.MeshStandardMaterial({
+                    color: 0x111214,
+                    roughness: 0.98,
+                    metalness: 0.02
+                });
+                const spentTip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.1), spentTipMat);
+                spentTip.position.set(0, 0.34, 0.23);
+                holder.add(spentTip);
+
+                // Warm point light
+                const baseIntensity = 1.35;
+                const light = new THREE.PointLight(0xff8c2b, baseIntensity, 9.5, 1.8);
+                light.position.set(0, 0.45, 0.45);
+                holder.add(light);
+
+                parent.add(holder);
+
+                const torchObj = {
+                    flame: flame,
+                    core: core,
+                    spentTip: spentTip,
+                    light: light,
+                    baseIntensity: baseIntensity,
+                    phase: Math.random() * Math.PI * 2,
+                    isLit: false
+                };
+
+                allTorches.push(torchObj);
+                if (bucket) bucket.push(torchObj);
+                return torchObj;
+            }
+
+            function setTorchLit(torch, lit) {
+                torch.isLit = lit;
+                torch.flame.visible = lit;
+                torch.core.visible = lit;
+                torch.spentTip.visible = !lit;
+                torch.light.intensity = lit ? torch.baseIntensity : 0;
+            }
+
+            /**
+             * Turns every torch in the given list off.
+             */
+            function turnOffTorches(torchList) {
+                for (let i = 0; i < torchList.length; i++) {
+                    setTorchLit(torchList[i], false);
+                }
+            }
+
+            /**
+             * Gives each torch in a room half an independent 33% chance to be lit,
+             * and returns the count of lit torches.
+             */
+            function randomizeTorches(torchList) {
+                let count = 0;
+                for (let i = 0; i < torchList.length; i++) {
+                    const isLit = Math.random() < 0.33;
+                    setTorchLit(torchList[i], isLit);
+                    if (isLit) count++;
+                }
+                return count;
+            }
+
+            /**
+             * Creates a hanging iron lantern with a short chain suspended from the ceiling.
+             * Uses the same translucent orange flame and wobbling yellow core as the torches.
+             */
+            function createHangingLantern(x, z) {
+                const pivot = new THREE.Group();
+                pivot.position.set(x, ROOM_H, z);
+
+                // Small ceiling hook/plate
+                const plate = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 0.05, 0.18),
+                    ironMat
+                );
+                plate.position.set(0, -0.025, 0);
+                pivot.add(plate);
+
+                // Short chain links
+                const chainGeo = new THREE.BoxGeometry(0.045, 0.11, 0.045);
+                for (let i = 0; i < 4; i++) {
+                    const link = new THREE.Mesh(chainGeo, ironMat);
+                    link.position.set(0, -0.1 - i * 0.11, 0);
+                    link.rotation.y = (i % 2) * (Math.PI / 2);
+                    pivot.add(link);
+                }
+
+                // Lantern body group hanging from bottom of chain
+                const body = new THREE.Group();
+                body.position.set(0, -0.58, 0);
+
+                // Top cap & bottom base
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.28), ironMat);
+                cap.position.set(0, 0.16, 0);
+                body.add(cap);
+
+                const topRim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.16), ironMat);
+                topRim.position.set(0, 0.22, 0);
+                body.add(topRim);
+
+                const base = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.24), ironMat);
+                base.position.set(0, -0.16, 0);
+                body.add(base);
+
+                // 4 corner iron struts
+                const strutGeo = new THREE.BoxGeometry(0.035, 0.30, 0.035);
+                const offsets = [
+                    [-0.1, -0.1],
+                    [0.1, -0.1],
+                    [-0.1, 0.1],
+                    [0.1, 0.1]
+                ];
+                offsets.forEach(([ox, oz]) => {
+                    const strut = new THREE.Mesh(strutGeo, ironMat);
+                    strut.position.set(ox, 0, oz);
+                    body.add(strut);
+                });
+
+                // Translucent orange outer flame
+                const flameMat = new THREE.MeshBasicMaterial({
+                    color: 0xff6b1a,
+                    transparent: true,
+                    opacity: 0.55,
+                    depthWrite: false
+                });
+                const flame = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.19, 0.13), flameMat);
+                flame.position.set(0, 0.0, 0);
+                body.add(flame);
+
+                // Wobbling yellow inner core
+                const coreMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
+                const core = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.12, 0.075), coreMat);
+                core.position.set(0, -0.02, 0);
+                body.add(core);
+
+                // Warm lantern point light
+                const baseIntensity = 1.15;
+                const light = new THREE.PointLight(0xff9c38, baseIntensity, 9.0, 1.8);
+                light.position.set(0, 0, 0);
+                body.add(light);
+
+                pivot.add(body);
+                scene.add(pivot);
+
+                return {
+                    pivot: pivot,
+                    flame: flame,
+                    core: core,
+                    light: light,
+                    baseIntensity: baseIntensity,
+                    phase: Math.random() * Math.PI * 2,
+                    isPresent: false
+                };
+            }
+
+            function setLanternPresent(lantern, present) {
+                if (!lantern) return;
+                lantern.isPresent = present;
+                lantern.pivot.visible = present;
+                lantern.light.intensity = present ? lantern.baseIntensity : 0;
+            }
+
+            // ---------------------------------------------------------
+            // 4. BUILD DUNGEON GEOMETRY
+            // ---------------------------------------------------------
+
+            // Floor
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_L), floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            scene.add(floor);
+
+            // Ceiling
+            const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_L), ceilingMat);
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.y = ROOM_H;
+            scene.add(ceiling);
+
+            // Left Side Wall
+            const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_L, ROOM_H), sideWallMat);
+            leftWall.position.set(-halfW, ROOM_H / 2, 0);
+            leftWall.rotation.y = Math.PI / 2;
+            scene.add(leftWall);
+
+            // Right Side Wall
+            const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_L, ROOM_H), sideWallMat);
+            rightWall.position.set(halfW, ROOM_H / 2, 0);
+            rightWall.rotation.y = -Math.PI / 2;
+            scene.add(rightWall);
+
+            /**
+             * Creates an end wall featuring a centered black doorway recess,
+             * stone frame, 3D metal portcullis, and 2 flanking wall torches.
+             */
+            function createEndWallWithDoorway(zPosition, facingRotationY, torchBucket) {
+                const group = new THREE.Group();
+                group.position.set(0, 0, zPosition);
+                group.rotation.y = facingRotationY;
+
+                // Main brick wall
+                const wall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), wallMat);
+                wall.position.set(0, ROOM_H / 2, 0);
+                group.add(wall);
+
+                // Doorway dimensions
+                const doorW = 2.0;
+                const doorH = 2.7;
+
+                // Black doorway void slightly in front of wall
+                const doorwayVoid = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), doorwayBlackMat);
+                doorwayVoid.position.set(0, doorH / 2, 0.02);
+                group.add(doorwayVoid);
+
+                // Thick stone doorway surround (left pillar, right pillar, lintel)
+                const frameMat = new THREE.MeshStandardMaterial({
+                    color: 0x3f434d,
+                    roughness: 0.9,
+                    metalness: 0.1
+                });
+
+                const pillarW = 0.28;
+                const frameDepth = 0.28;
+
+                const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(pillarW, doorH, frameDepth), frameMat);
+                leftPillar.position.set(-doorW / 2 - pillarW / 2, doorH / 2, frameDepth / 2);
+                group.add(leftPillar);
+
+                const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(pillarW, doorH, frameDepth), frameMat);
+                rightPillar.position.set(doorW / 2 + pillarW / 2, doorH / 2, frameDepth / 2);
+                group.add(rightPillar);
+
+                const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorW + pillarW * 2, 0.34, frameDepth + 0.04), frameMat);
+                lintel.position.set(0, doorH + 0.17, frameDepth / 2);
+                group.add(lintel);
+
+                // 3D Closed Metal Portcullis
+                const portcullisGroup = new THREE.Group();
+                portcullisGroup.position.set(0, 0, 0.14);
+
+                // Clipping plane at the bottom edge of the lintel (y = doorH)
+                // so the portcullis disappears *into* the wall as it raises
+                const portcullisClipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), doorH);
+                const portcullisMat = ironMat.clone();
+                portcullisMat.clippingPlanes = [portcullisClipPlane];
+
+                // Vertical iron bars
+                const numBars = 7;
+                const barSpacing = doorW / (numBars + 1);
+                for (let i = 1; i <= numBars; i++) {
+                    const bx = -doorW / 2 + i * barSpacing;
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.08, doorH, 0.08), portcullisMat);
+                    bar.position.set(bx, doorH / 2, 0);
+                    portcullisGroup.add(bar);
+                }
+
+                // Horizontal crossbars
+                const crossbarHeights = [0.45, 1.15, 1.85, 2.5];
+                crossbarHeights.forEach((hy) => {
+                    const crossbar = new THREE.Mesh(new THREE.BoxGeometry(doorW, 0.09, 0.11), portcullisMat);
+                    crossbar.position.set(0, hy, 0.01);
+                    portcullisGroup.add(crossbar);
+                });
+
+                group.add(portcullisGroup);
+
+                // Flanking wall torches on the end wall (left and right of the doorway)
+                createTorch(group, -1.95, 2.05, 0.02, 0, torchBucket);
+                createTorch(group, 1.95, 2.05, 0.02, 0, torchBucket);
+
+                scene.add(group);
+                return portcullisGroup;
+            }
+
+            // North (Front) Wall — camera faces this at startup (looking down -Z)
+            northPortcullis = createEndWallWithDoorway(-ROOM_L / 2, 0, northTorches);
+
+            // South (Back) Wall — exact mirror behind the camera (looking down +Z)
+            southPortcullis = createEndWallWithDoorway(ROOM_L / 2, Math.PI, southTorches);
+
+            // Place 2 torches on the side walls of the North half (1 left, 1 right)
+            // Combined with the 2 on the North end wall = 4 torches total in this half.
+            createTorch(scene, -halfW + 0.02, 2.05, -6.9, Math.PI / 2, northTorches);
+            createTorch(scene, halfW - 0.02, 2.05, -6.9, -Math.PI / 2, northTorches);
+
+            // Place 2 torches on the side walls of the South half (1 left, 1 right)
+            // Combined with the 2 on the South end wall = 4 torches total in this half.
+            createTorch(scene, -halfW + 0.02, 2.05, 6.9, Math.PI / 2, southTorches);
+            createTorch(scene, halfW - 0.02, 2.05, 6.9, -Math.PI / 2, southTorches);
+
+            // Hanging lanterns suspended from the ceiling in front of each doorway
+            northLantern = createHangingLantern(0, -ROOM_L / 2 + 1.05);
+            southLantern = createHangingLantern(0, ROOM_L / 2 - 1.05);
+
+            // ---------------------------------------------------------
+            // 4b. 2.5D VOXEL SPRITE PROTOTYPES (SCOUNDREL ENTITIES)
+            // ---------------------------------------------------------
+
+            /**
+             * Converts a 2D ASCII pixel map into a 3D extruded voxel group (depth = 1 voxel).
+             */
+            function createVoxelSprite(pattern, palette, pixelSize = 0.08) {
+                const group = new THREE.Group();
+                const geo = new THREE.BoxGeometry(pixelSize, pixelSize, pixelSize);
+                const matCache = {};
+                const rows = pattern.length;
+                const cols = pattern[0].length;
+                const offsetX = -(cols - 1) / 2;
+                const offsetY = (rows - 1) / 2;
+
+                for (let r = 0; r < rows; r++) {
+                    const line = pattern[r];
+                    for (let c = 0; c < line.length; c++) {
+                        const ch = line[c];
+                        if (ch === '.' || ch === ' ' || !palette[ch]) continue;
+                        if (!matCache[ch]) {
+                            const entry = palette[ch];
+                            matCache[ch] = typeof entry === 'number'
+                                ? new THREE.MeshStandardMaterial({ color: entry, roughness: 0.55, metalness: 0.25 })
+                                : entry;
+                        }
+                        const cube = new THREE.Mesh(geo, matCache[ch]);
+                        cube.position.set((c + offsetX) * pixelSize, (offsetY - r) * pixelSize, 0);
+                        group.add(cube);
+                    }
+                }
+                return group;
+            }
+
+            const glowMat = (hex) => new THREE.MeshBasicMaterial({ color: hex });
+
+            // Procedural vertical alpha gradient texture for pickup light columns
+            function createBeamGradientTexture() {
+                const c = document.createElement('canvas');
+                c.width = 4;
+                c.height = 64;
+                const ctx = c.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, 0, 64);
+                grad.addColorStop(0, 'rgba(255, 255, 255, 0.0)');   // top: fades to nothing
+                grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.18)');
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0.65)');  // bottom: brightest near floor
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 4, 64);
+                const tex = new THREE.CanvasTexture(c);
+                tex.magFilter = THREE.LinearFilter;
+                tex.minFilter = THREE.LinearFilter;
+                return tex;
+            }
+
+            const beamGradientTex = createBeamGradientTexture();
+            const pickupBeacons = [];
+
+            /**
+             * Creates a glowing halo ring on the floor with a soft vertical light column.
+             */
+            function createPickupBeacon(x, z, colorHex, radius = 0.48, height = 2.4) {
+                const group = new THREE.Group();
+                group.position.set(x, 0.015, z);
+
+                // Floor halo ring
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: colorHex,
+                    transparent: true,
+                    opacity: 0.78,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                const ring = new THREE.Mesh(new THREE.RingGeometry(radius * 0.88, radius, 24), ringMat);
+                ring.rotation.x = -Math.PI / 2;
+                group.add(ring);
+
+                // Soft fading vertical column
+                const beamMat = new THREE.MeshBasicMaterial({
+                    color: colorHex,
+                    map: beamGradientTex,
+                    transparent: true,
+                    opacity: 0.5,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                const beam = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.88, radius * 0.96, height, 20, 1, true), beamMat);
+                beam.position.y = height / 2;
+                group.add(beam);
+
+                scene.add(group);
+                pickupBeacons.push({ ring: ring, beam: beam, phase: Math.random() * Math.PI * 2 });
+                return group;
+            }
+
+            // 1. Healing Potion (10 of Hearts) — far left
+            const potion = createVoxelSprite([
+                '..yyy..',
+                '...g...',
+                '..ggg..',
+                '.gpppg.',
+                'gppwppg',
+                'gpwwppg',
+                'gpppppg',
+                '.gpppg.',
+                '..ggg..'
+            ], {
+                'y': 0xfacc15,
+                'g': 0x94a3b8,
+                'p': 0x9333ea,
+                'w': glowMat(0xd8b4fe)
+            }, 0.09);
+            potion.position.set(-2.15, 1.05, -5.2);
+            scene.add(potion);
+            createPickupBeacon(-2.15, -5.2, 0xff2d4a, 0.46, 1.0); // Red halo + beam for healing
+
+            // 2. Mace (5 of Diamonds) — mid left, spinning
+            const mace = createVoxelSprite([
+                '...s...',
+                '..sgs..',
+                '.sgggs.',
+                '..sgs..',
+                '...g...',
+                '...w...',
+                '...w...',
+                '...w...',
+                '...h...',
+                '...h...'
+            ], {
+                's': 0xe2e8f0,
+                'g': 0x64748b,
+                'w': 0x8b4513,
+                'h': 0x5c3a21
+            }, 0.095);
+            mace.position.set(-0.9, 1.28, -5.4);
+            scene.add(mace);
+            createPickupBeacon(-0.9, -5.4, 0xfacc15, 0.48, 1.0); // Yellow halo + beam for weapon
+
+            // 3. Necromancer (10 of Clubs) — mid right
+            const necromancer = createVoxelSprite([
+                '..ddd....',
+                '.d...d...',
+                '.d.c.d...',
+                '.dc.cd...',
+                '.d...d..o',
+                '..ddd..oo',
+                '.ddddd.oo',
+                '.d...d...',
+                'dd...dd..',
+                'dd...dd..',
+                'ddd.ddd..'
+            ], {
+                'd': 0x334155,
+                'c': glowMat(0x38bdf8),
+                'o': glowMat(0x60a5fa)
+            }, 0.11);
+            necromancer.position.set(0.85, 1.05, -5.5);
+            scene.add(necromancer);
+
+            // 4. Wolf (4 of Spades) — far right
+            const wolf = createVoxelSprite([
+                '.g..g...',
+                '.gggg...',
+                'gyggg...',
+                'g..gg..g',
+                'gggggg.g',
+                '.ggggggg',
+                '.g.gg.g.',
+                '.g....g.'
+            ], {
+                'g': 0x475569,
+                'y': glowMat(0xfacc15)
+            }, 0.115);
+            wolf.position.set(2.2, 0.9, -5.2);
+            scene.add(wolf);
+
+            // ---------------------------------------------------------
+            // 5. AMBIENT LIGHTING
+            // ---------------------------------------------------------
+
+            // Dim cool ambient light so 0 lit torches is moody and dim, not pitch black
+            const ambientLight = new THREE.AmbientLight(0x525866, 0.72);
+            scene.add(ambientLight);
+
+            // Subtle overhead center fill to keep side walls readable
+            const centerFill = new THREE.PointLight(0x7c8496, 0.45, 18);
+            centerFill.position.set(0, 3.2, 0);
+            scene.add(centerFill);
+
+            // Soft low center point light under the camera to illuminate the front of entities
+            const playerFrontLight = new THREE.PointLight(0xc8d4e8, 0.85, 14, 1.5);
+            playerFrontLight.position.set(0, 1.0, 0);
+            scene.add(playerFrontLight);
+
+            // ---------------------------------------------------------
+            // 6. SMOOTH 180-DEGREE CAMERA ROTATION LOGIC
+            // ---------------------------------------------------------
+
+            const turnBtn = document.getElementById('turn-btn');
+            const progressBtn = document.getElementById('progress-btn');
+            const fadeOverlay = document.getElementById('fade-overlay');
+            const facingLabel = document.getElementById('facing-label');
+            const angleLabel = document.getElementById('angle-label');
+            const torchLabel = document.getElementById('torch-label');
+
+            let isTurning = false;
+            let isProgressing = false;
+            let progressStartTime = 0;
+            let progressResetDone = false;
+            let activePortcullis = null;
+            let startYaw = 0;
+            let targetYaw = 0;
+            let turnStartTime = 0;
+            const TURN_DURATION_MS = 650; // Smooth eased rotation duration
+            let facingNorth = true;
+            let activeLitCount = 0;
+
+            /**
+             * Updates the lit torch count display in the top HUD.
+             */
+            function updateTorchHUD(count) {
+                activeLitCount = count;
+                torchLabel.textContent = 'TORCHES: ' + count + ' / 4';
+            }
+
+            // Initialize north half with 33% per-torch chance; keep south half completely off
+            const initialNorthCount = randomizeTorches(northTorches);
+            turnOffTorches(southTorches);
+            setLanternPresent(northLantern, Math.random() < 0.33);
+            setLanternPresent(southLantern, false);
+            updateTorchHUD(initialNorthCount);
+
+            /**
+             * Cubic ease-in-out interpolation for silky smooth camera turns.
+             */
+            function easeInOutCubic(t) {
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+
+            /**
+             * Updates the top HUD text based on current camera yaw.
+             */
+            function updateHUD(yawRad) {
+                // Normalize degrees to 0..359
+                const rawDeg = Math.round(((-yawRad * 180) / Math.PI) % 360);
+                const normDeg = (rawDeg + 360) % 360;
+                angleLabel.textContent = normDeg + '°';
+
+                if (normDeg < 45 || normDeg > 315) {
+                    facingLabel.textContent = 'FACING: NORTH DOOR';
+                } else if (normDeg > 135 && normDeg < 225) {
+                    facingLabel.textContent = 'FACING: SOUTH DOOR';
+                } else {
+                    facingLabel.textContent = 'TURNING...';
+                }
+            }
+
+            turnBtn.addEventListener('click', function () {
+                if (isTurning || isProgressing) return; // Prevent button spam during transition
+                isTurning = true;
+                turnBtn.disabled = true;
+                progressBtn.disabled = true;
+                startYaw = camera.rotation.y;
+                targetYaw = startYaw + Math.PI;
+                turnStartTime = performance.now();
+                facingNorth = !facingNorth;
+
+                // Recalculate torches for the half of the room we are turning into.
+                // Torches behind us stay lit until the turn finishes.
+                const targetTorches = facingNorth ? northTorches : southTorches;
+                const newCount = randomizeTorches(targetTorches);
+                const targetLantern = facingNorth ? northLantern : southLantern;
+                setLanternPresent(targetLantern, Math.random() < 0.33);
+                updateTorchHUD(newCount);
+            });
+
+            progressBtn.addEventListener('click', function () {
+                if (isTurning || isProgressing) return;
+                isProgressing = true;
+                progressResetDone = false;
+                progressStartTime = performance.now();
+                activePortcullis = facingNorth ? northPortcullis : southPortcullis;
+                turnBtn.disabled = true;
+                progressBtn.disabled = true;
+            });
+
+            // ---------------------------------------------------------
+            // 7. RESPONSIVE RESIZING
+            // ---------------------------------------------------------
+
+            const BASE_FOV = 68;
+            const MIN_ASPECT = 0.78; // Keep portrait framing wide enough for all 4 entities + side torches
+            const MAX_ASPECT = 4 / 3; // Reference landscape ratio for consistent framing
+
+            function updateCameraFraming() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                const aspect = w / h;
+
+                // Keep horizontal FOV at least as wide as MIN_ASPECT on tall mobile screens
+                const baseTan = Math.tan(THREE.MathUtils.degToRad(BASE_FOV) / 2);
+                const clampedAspect = Math.min(Math.max(aspect, MIN_ASPECT), MAX_ASPECT);
+
+                if (aspect < MIN_ASPECT) {
+                    const targetHFovTan = baseTan * MIN_ASPECT;
+                    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(targetHFovTan / aspect));
+                } else {
+                    // Gently adapt vertical FOV around the 4:3 reference on desktop/wide screens
+                    const refTan = baseTan * (MAX_ASPECT / clampedAspect);
+                    camera.fov = aspect > MAX_ASPECT ? BASE_FOV : THREE.MathUtils.radToDeg(2 * Math.atan(refTan * 0.75 + baseTan * 0.25));
+                }
+
+                camera.aspect = aspect;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+
+            updateCameraFraming();
+            window.addEventListener('resize', updateCameraFraming);
+
+            // ---------------------------------------------------------
+            // 7b. FIRST-PERSON 3D VOXEL ARMS (FIST + DAGGER)
+            // ---------------------------------------------------------
+
+            const armsGroup = new THREE.Group();
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.85 });
+            const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.9 });
+            const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.45, metalness: 0.65 });
+            const bladeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.8 });
+
+            // Left arm with clenched fist
+            const leftArm = new THREE.Group();
+            const leftSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.16), sleeveMat);
+            leftSleeve.position.set(0, -0.14, 0);
+            leftArm.add(leftSleeve);
+
+            const leftCuff = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.18), goldTrimMat);
+            leftCuff.position.set(0, 0.02, 0);
+            leftArm.add(leftCuff);
+
+            const leftFist = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.16, 0.16), skinMat);
+            leftFist.position.set(0, 0.12, -0.02);
+            leftArm.add(leftFist);
+
+            leftArm.position.set(-0.34, -0.52, -0.62);
+            leftArm.rotation.set(0.15, 0.18, -0.1);
+            armsGroup.add(leftArm);
+
+            // Right arm holding the 3D dagger
+            const rightArm = new THREE.Group();
+            const rightSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.16), sleeveMat);
+            rightSleeve.position.set(0, -0.14, 0);
+            rightArm.add(rightSleeve);
+
+            const rightCuff = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.18), goldTrimMat);
+            rightCuff.position.set(0, 0.02, 0);
+            rightArm.add(rightCuff);
+
+            const rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.15, 0.15), skinMat);
+            rightHand.position.set(0, 0.11, -0.02);
+            rightArm.add(rightHand);
+
+            // Dagger hilt, crossguard, and tapered blade
+            const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.05), sleeveMat);
+            hilt.position.set(-0.02, 0.16, -0.08);
+            rightArm.add(hilt);
+
+            const guard = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.06), goldTrimMat);
+            guard.position.set(-0.02, 0.24, -0.08);
+            rightArm.add(guard);
+
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.38, 0.03), bladeMat);
+            blade.position.set(-0.02, 0.44, -0.08);
+            rightArm.add(blade);
+
+            const bladeTip = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.08, 0.03), bladeMat);
+            bladeTip.position.set(-0.02, 0.66, -0.08);
+            rightArm.add(bladeTip);
+
+            rightArm.position.set(0.34, -0.58, -0.62);
+            rightArm.rotation.set(-0.82, -0.18, 0.1);
+            armsGroup.add(rightArm);
+
+            // Attach arms to camera so they move and turn with the player
+            camera.add(armsGroup);
+            scene.add(camera);
+
+            // ---------------------------------------------------------
+            // 8. MAIN ANIMATION LOOP
+            // ---------------------------------------------------------
+
+            let lastTime = 0;
+
+            function animate(now) {
+                requestAnimationFrame(animate);
+
+                const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
+                lastTime = now;
+
+                // Handle smooth 180° camera rotation
+                if (isTurning) {
+                    const elapsed = now - turnStartTime;
+                    const progress = Math.min(elapsed / TURN_DURATION_MS, 1);
+                    const eased = easeInOutCubic(progress);
+
+                    camera.rotation.y = startYaw + (targetYaw - startYaw) * eased;
+                    updateHUD(camera.rotation.y);
+
+                    if (progress >= 1) {
+                        camera.rotation.y = targetYaw;
+                        updateHUD(camera.rotation.y);
+                        // Turn off the torches in the half now behind us
+                        const behindTorches = facingNorth ? southTorches : northTorches;
+                        turnOffTorches(behindTorches);
+                        const behindLantern = facingNorth ? southLantern : northLantern;
+                        setLanternPresent(behindLantern, false);
+                        isTurning = false;
+                        turnBtn.disabled = false;
+                        progressBtn.disabled = false;
+                    }
+                }
+
+                // Handle "PROGRESS" sequence: raise portcullis while walking in -> fade black -> reset -> fade in
+                if (isProgressing) {
+                    const elapsed = now - progressStartTime;
+                    const RAISE_END = 1050;
+                    const WALK_START = 250;
+                    const WALK_END = 1950;
+                    const BLACK_HOLD = 2150;
+                    const FADE_IN_END = 2850;
+
+                    const dirZ = facingNorth ? -1 : 1;
+
+                    // Portcullis raises smoothly and disappears into the doorway lintel
+                    if (elapsed <= RAISE_END) {
+                        const p = easeInOutCubic(elapsed / RAISE_END);
+                        activePortcullis.position.y = p * 2.7;
+                    } else if (elapsed <= WALK_END) {
+                        activePortcullis.position.y = 2.7;
+                    }
+
+                    // Walk forward begins while the portcullis is still lifting
+                    if (elapsed >= WALK_START && elapsed <= WALK_END) {
+                        const w = (elapsed - WALK_START) / (WALK_END - WALK_START);
+                        const easedW = easeInOutCubic(w);
+                        camera.position.z = dirZ * (easedW * (ROOM_L / 2 - 0.35));
+                        camera.position.y = 1.7 + Math.sin(w * Math.PI * 6) * 0.045;
+
+                        // Fade to black over the last 45% of the walk
+                        const fadeInBlack = Math.max(0, (w - 0.55) / 0.45);
+                        fadeOverlay.style.opacity = Math.min(1, fadeInBlack);
+                    } else if (elapsed > WALK_END && elapsed <= BLACK_HOLD) {
+                        // Phase 3: Full black — reset room, portcullis, camera, and roll new lights once
+                        fadeOverlay.style.opacity = 1;
+                        if (!progressResetDone) {
+                            progressResetDone = true;
+                            activePortcullis.position.y = 0;
+                            camera.position.set(0, 1.7, 0);
+
+                            const activeTorches = facingNorth ? northTorches : southTorches;
+                            const newCount = randomizeTorches(activeTorches);
+                            const activeLantern = facingNorth ? northLantern : southLantern;
+                            setLanternPresent(activeLantern, Math.random() < 0.33);
+                            updateTorchHUD(newCount);
+                        }
+                    } else if (elapsed > BLACK_HOLD && elapsed <= FADE_IN_END) {
+                        // Phase 4: Fade back in to the center of the new room
+                        const f = (elapsed - BLACK_HOLD) / (FADE_IN_END - BLACK_HOLD);
+                        fadeOverlay.style.opacity = 1 - easeInOutCubic(f);
+                    } else if (elapsed > FADE_IN_END) {
+                        // Sequence complete
+                        fadeOverlay.style.opacity = 0;
+                        isProgressing = false;
+                        turnBtn.disabled = false;
+                        progressBtn.disabled = false;
+                    }
+                }
+
+                // Animate flickering dungeon torches (only those currently lit)
+                const t = now * 0.005;
+                for (let i = 0; i < allTorches.length; i++) {
+                    const torch = allTorches[i];
+                    if (!torch.isLit) {
+                        torch.light.intensity = 0;
+                        continue;
+                    }
+
+                    const flicker =
+                        Math.sin(t * 2.3 + torch.phase) * 0.14 +
+                        Math.sin(t * 5.7 + torch.phase * 1.7) * 0.08 +
+                        Math.cos(t * 9.1 + torch.phase * 0.5) * 0.05;
+
+                    torch.light.intensity = torch.baseIntensity + flicker;
+                    const scaleY = 1 + flicker * 0.45;
+                    torch.flame.scale.set(1, scaleY, 1);
+
+                    // Wobbling yellow inner core cube inside the orange flame
+                    const wobbleX = Math.sin(t * 7.5 + torch.phase * 1.3) * 0.018;
+                    const wobbleZ = Math.cos(t * 6.2 + torch.phase * 2.1) * 0.018;
+                    const wobbleY = Math.sin(t * 9.8 + torch.phase) * 0.016;
+                    torch.core.position.set(wobbleX, 0.39 + wobbleY, 0.23 + wobbleZ);
+                    torch.core.rotation.set(
+                        Math.sin(t * 5.1 + torch.phase) * 0.18,
+                        t * 1.6 + torch.phase,
+                        Math.cos(t * 4.7 + torch.phase) * 0.18
+                    );
+                    torch.core.scale.set(
+                        0.92 + Math.sin(t * 8.4 + torch.phase) * 0.12,
+                        scaleY * 0.95,
+                        0.92 + Math.cos(t * 8.4 + torch.phase) * 0.12
+                    );
+
+                    // Occasional tiny ember popping off a lit torch
+                    if (Math.random() < 0.018) {
+                        spawnEmber(torch);
+                    }
+                }
+
+                // Animate swaying hanging lanterns (only if present)
+                const lanterns = [northLantern, southLantern];
+                for (let i = 0; i < lanterns.length; i++) {
+                    const l = lanterns[i];
+                    if (!l || !l.isPresent) continue;
+
+                    // Gentle pendulum sway
+                    l.pivot.rotation.z = Math.sin(now * 0.0014 + l.phase) * 0.065;
+                    l.pivot.rotation.x = Math.cos(now * 0.0011 + l.phase * 1.3) * 0.035;
+
+                    const flicker =
+                        Math.sin(t * 2.1 + l.phase) * 0.12 +
+                        Math.sin(t * 5.3 + l.phase * 1.5) * 0.07;
+
+                    l.light.intensity = l.baseIntensity + flicker;
+                    const scaleY = 1 + flicker * 0.4;
+                    l.flame.scale.set(1, scaleY, 1);
+
+                    // Wobbling yellow inner core
+                    l.core.position.set(
+                        Math.sin(t * 7.1 + l.phase) * 0.014,
+                        -0.02 + Math.sin(t * 9.2 + l.phase) * 0.012,
+                        Math.cos(t * 6.0 + l.phase) * 0.014
+                    );
+                    l.core.rotation.set(
+                        Math.sin(t * 4.8 + l.phase) * 0.16,
+                        t * 1.4 + l.phase,
+                        Math.cos(t * 4.5 + l.phase) * 0.16
+                    );
+                }
+
+                // Update falling embers
+                for (let i = embers.length - 1; i >= 0; i--) {
+                    const e = embers[i];
+                    e.vy -= 2.4 * dt; // Gravity
+                    e.mesh.position.x += e.vx * dt;
+                    e.mesh.position.y += e.vy * dt;
+                    e.mesh.position.z += e.vz * dt;
+                    e.mesh.rotation.x += 4 * dt;
+                    e.mesh.rotation.y += 3 * dt;
+
+                    // Bounce softly off the floor
+                    if (e.mesh.position.y <= 0.02) {
+                        e.mesh.position.y = 0.02;
+                        e.vy *= -0.25;
+                        e.vx *= 0.6;
+                        e.vz *= 0.6;
+                    }
+
+                    e.life -= e.decay * dt;
+                    e.mesh.material.opacity = Math.max(e.life, 0);
+
+                    if (e.life <= 0) {
+                        scene.remove(e.mesh);
+                        e.mesh.material.dispose();
+                        embers.splice(i, 1);
+                    }
+                }
+
+                // Animate prototype voxel entities
+                const entityT = now * 0.001;
+                potion.rotation.y = entityT * 0.9;
+                potion.position.y = 1.05 + Math.sin(entityT * 2.4) * 0.06;
+                mace.rotation.y = entityT * 1.45;
+                mace.position.y = 1.28 + Math.sin(entityT * 2.8 + 1.0) * 0.07;
+                necromancer.position.y = 1.05 + Math.sin(entityT * 1.8) * 0.04;
+                wolf.position.y = 0.9 + Math.abs(Math.sin(entityT * 2.2)) * 0.03;
+
+                // Gentle pulse on pickup halo rings and light columns
+                for (let i = 0; i < pickupBeacons.length; i++) {
+                    const b = pickupBeacons[i];
+                    const pulse = 0.85 + Math.sin(entityT * 2.6 + b.phase) * 0.15;
+                    b.ring.material.opacity = 0.72 * pulse;
+                    b.beam.material.opacity = 0.46 * pulse;
+                }
+
+                // Subtle idle breathing bob for the first-person arms
+                const armBob = Math.sin(entityT * 2.2) * 0.015;
+                leftArm.position.y = -0.52 + armBob;
+                rightArm.position.y = -0.58 - armBob;
+
+                renderer.render(scene, camera);
+            }
+
+            // Start rendering on window load
+            window.addEventListener('load', function () {
+                updateHUD(camera.rotation.y);
+                requestAnimationFrame(animate);
+            });
+        })();
+    </script>
+</body>
+</html>
