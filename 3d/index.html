@@ -4265,15 +4265,15 @@
         floorGrad.addColorStop(1, '#36343b');
         drawPolygon(floorCorners, floorGrad);
 
-        // Match the normal room's sparse perspective grid: seven depth
-        // seams and eleven cross-room seams, rather than a dense checkerboard.
-        for (let i = 1; i <= 7; i++) {
-            const z = -DEPTH + (i / 8) * (DEPTH * 2);
+        // Keep the turning floor deliberately sparse: three depth seams
+        // and five cross-room seams. Mirror the same restrained grid on the ceiling.
+        for (let i = 1; i <= 3; i++) {
+            const z = -DEPTH + (i / 4) * (DEPTH * 2);
             drawLine({ x: -HALF_W, y: FLOOR_Y, z }, { x: HALF_W, y: FLOOR_Y, z }, 'rgba(8,8,12,0.42)');
             drawLine({ x: -HALF_W, y: CEILING_Y, z }, { x: HALF_W, y: CEILING_Y, z }, 'rgba(5,5,8,0.16)');
         }
-        for (let i = 1; i <= 11; i++) {
-            const x = -HALF_W + (i / 12) * (HALF_W * 2);
+        for (let i = 1; i <= 5; i++) {
+            const x = -HALF_W + (i / 6) * (HALF_W * 2);
             drawLine({ x, y: FLOOR_Y, z: -DEPTH }, { x, y: FLOOR_Y, z: DEPTH }, 'rgba(8,8,12,0.42)');
             drawLine({ x, y: CEILING_Y, z: -DEPTH }, { x, y: CEILING_Y, z: DEPTH }, 'rgba(5,5,8,0.16)');
         }
