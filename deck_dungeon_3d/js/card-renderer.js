@@ -1,7 +1,6 @@
 /**
- * Renders the four dealt room cards as simple voxel entities with floating
- * name/rank labels. White blocks are the generic placeholder until each
- * card type has its own dedicated voxel model.
+ * Renders dealt room cards as placeholder voxel entities with compact
+ * rank/suit labels and suit-coloured floor halos for food and weapons.
  */
 import { getCardCatalogEntryForCard } from './card-catalog.js';
 
@@ -16,14 +15,12 @@ function makePlaceholderVoxel() {
     metalness: 0
   });
 
-  // A chunky, unmistakably 3D voxel block rather than a flat card image.
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(0.92, 0.92, 0.92),
     material
   );
   group.add(body);
 
-  // Small raised top block gives the placeholder a deliberately voxel-like silhouette.
   const crown = new THREE.Mesh(
     new THREE.BoxGeometry(0.34, 0.18, 0.34),
     material
@@ -34,27 +31,56 @@ function makePlaceholderVoxel() {
   return group;
 }
 
-function makeNameLabel(entry) {
+function makeHalo(colour) {
+  const halo = new THREE.Group();
+  halo.name = 'entity-halo';
+
+  // Flat luminous ring at floor level.
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.68, 0.055, 6, 32),
+    new THREE.MeshBasicMaterial({
+      color: colour,
+      transparent: true,
+      opacity: 0.95
+    })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.035;
+  halo.add(ring);
+
+  // Soft upward flare rising from the ring around the entity.
+  const glow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.78, 1.12, 32, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: colour,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    })
+  );
+  glow.position.y = 0.56;
+  halo.add(glow);
+
+  return halo;
+}
+
+function makeRankSuitLabel(entry) {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 112;
+  canvas.width = 256;
+  canvas.height = 80;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.font = 'bold 42px monospace';
+  ctx.font = 'bold 58px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 9;
   ctx.strokeStyle = '#090a0d';
   ctx.fillStyle = '#fff0c2';
-  ctx.strokeText(entry.name.toUpperCase(), 256, 38);
-  ctx.fillText(entry.name.toUpperCase(), 256, 38);
-  ctx.font = 'bold 27px monospace';
-  ctx.fillStyle = entry.type === 'monster' ? '#fca5a5'
-    : entry.type === 'weapon' ? '#fde68a' : '#86efac';
-  const typeLabel = entry.type === 'potion' ? 'FOOD' : entry.type.toUpperCase();
-  const rankLabel = entry.rank + entry.suitSymbol;
-  ctx.strokeText(`${rankLabel}  •  ${typeLabel}`, 256, 83);
-  ctx.fillText(`${rankLabel}  •  ${typeLabel}`, 256, 83);
+  const labelText = `${entry.rank}${entry.suitSymbol}`;
+  ctx.strokeText(labelText, 128, 40);
+  ctx.fillText(labelText, 128, 40);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
@@ -64,7 +90,7 @@ function makeNameLabel(entry) {
     transparent: true,
     depthWrite: false
   }));
-  sprite.scale.set(2.5, 0.55, 1);
+  sprite.scale.set(1.15, 0.36, 1);
   return sprite;
 }
 
@@ -77,13 +103,25 @@ export function renderRoomCards(scene, cards) {
     const entry = getCardCatalogEntryForCard(card);
     if (!entry) return;
 
+    // Hearts represent health/food; diamonds represent weapons.
+    const haloColour = entry.suit === 'hearts' ? 0xef3038
+      : entry.suit === 'diamonds' ? 0xfacc15
+        : null;
+
+    if (haloColour !== null) {
+      const halo = makeHalo(haloColour);
+      halo.position.set(SLOT_X[index], 0, CARD_Z);
+      halo.userData.cardId = card.id;
+      group.add(halo);
+    }
+
     const entity = makePlaceholderVoxel();
     entity.position.set(SLOT_X[index], 1.05, CARD_Z);
     entity.userData.cardId = card.id;
     entity.userData.cardName = entry.name;
     group.add(entity);
 
-    const label = makeNameLabel(entry);
+    const label = makeRankSuitLabel(entry);
     label.position.set(SLOT_X[index], 2.05, CARD_Z);
     label.userData.cardId = card.id;
     group.add(label);
