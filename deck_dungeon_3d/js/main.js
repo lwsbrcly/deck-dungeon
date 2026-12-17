@@ -155,7 +155,15 @@ setLanternPresent(southLantern, false);
 updateTorchHUD(initialNorthCount);
 
 fleeBtn.addEventListener('click', function () {
-    if (isTurning || isProgressing) return;
+    if (isTurning || isProgressing || !playerGame || !canFleeRoom(playerGame)) return;
+    const fleeResult = fleeRoom(playerGame);
+    if (!fleeResult.ok) return;
+    playerGame = fleeResult.state;
+    window.__deckDungeonGame = playerGame;
+    const summary = getGameSummary(playerGame);
+    document.getElementById('hud-room-num').textContent = summary.roomNumber + '/' + ROOM_COUNT;
+    document.getElementById('hud-deck-count').textContent = summary.deckRemaining + '/' + DECK_SIZE;
+    fleeBtn.disabled = !summary.canFlee;
     isTurning = true;
     fleeBtn.disabled = true;
     undoBtn.disabled = true;
