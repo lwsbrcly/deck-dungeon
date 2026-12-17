@@ -222,7 +222,7 @@ function animate(now) {
             setLanternPresent(behindLantern, false);
             isTurning = false;
             fleeBtn.disabled = false;
-            undoBtn.disabled = false;
+            undoBtn.disabled = previousYaw === null;
         }
     }
 
