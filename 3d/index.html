@@ -4305,9 +4305,11 @@
             },
             {
                 name: 'right', dot: sin, centre: { x: HALF_W, z: 0 },
+                // Keep the same near-to-far corner order as the left wall so
+                // the shared UV corner sequence cannot flip diagonally.
                 points: [
-                    { x: HALF_W, y: FLOOR_Y, z: DEPTH }, { x: HALF_W, y: FLOOR_Y, z: -DEPTH },
-                    { x: HALF_W, y: CEILING_Y, z: -DEPTH }, { x: HALF_W, y: CEILING_Y, z: DEPTH }
+                    { x: HALF_W, y: FLOOR_Y, z: -DEPTH }, { x: HALF_W, y: FLOOR_Y, z: DEPTH },
+                    { x: HALF_W, y: CEILING_Y, z: DEPTH }, { x: HALF_W, y: CEILING_Y, z: -DEPTH }
                 ],
                 axis: 'z', fixed: HALF_W
             }
