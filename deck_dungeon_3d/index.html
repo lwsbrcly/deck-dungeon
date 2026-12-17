@@ -3,41 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Retro Dungeon Room</title>
-    <!-- Retro pixel font from Google Fonts -->
+    <title>Deck Dungeon 3D</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <!-- Stylesheet -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <!-- Three.js r128 from CDN -->
+    <link rel="stylesheet" href="css/character-creator.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-
-    <!-- Minimal top compass / facing indicator -->
     <div id="hud-top">
         <div id="facing-label">FACING: NORTH DOOR</div>
         <div id="angle-label">0°</div>
         <div id="torch-label">TORCHES: 0 / 4</div>
     </div>
-
-    <!-- Bottom center action buttons -->
     <div id="hud-bottom">
         <button id="turn-btn" type="button">TURN 180°</button>
         <button id="progress-btn" type="button">PROGRESS</button>
     </div>
-
-    <!-- Atmospheric vignette -->
     <div id="vignette"></div>
-
-    <!-- Fade-to-black overlay -->
     <div id="fade-overlay"></div>
-
-    <!-- Three.js WebGL Canvas -->
     <canvas id="dungeon-canvas"></canvas>
 
-    <!-- Main ES Module Entry Point -->
+    <section id="splash-modal" class="creator-overlay" aria-label="Character creation">
+      <div class="creator-panel">
+        <header class="creator-header">
+          <div class="creator-title">DECK DUNGEON 3D</div>
+          <p>1993 DUNGEON CRAWLER // CREATE YOUR SCOUNDREL</p>
+        </header>
+        <div class="creator-content">
+          <section class="name-panel">
+            <div class="field-heading">
+              <label for="hero-name-input">SCOUNDREL NAME</label>
+              <button type="button" id="random-name-btn" class="doom-btn small-btn">🎲 RANDOM NAME</button>
+            </div>
+            <input id="hero-name-input" type="text" maxlength="9" value="HERO" placeholder="HERO" autocomplete="off" spellcheck="false">
+          </section>
+
+          <div class="creator-grid">
+            <section class="portrait-panel">
+              <div class="portrait-frame">
+                <canvas id="splash-portrait-canvas" width="64" height="64" aria-label="Character portrait"></canvas>
+              </div>
+              <div id="portrait-label" class="portrait-label">HERO</div>
+              <button type="button" id="splash-random-btn" class="doom-btn randomise-btn">🎲 RANDOMISE LOOK</button>
+            </section>
+
+            <section class="options-panel" aria-label="Appearance options">
+              <div class="options-heading">APPEARANCE</div>
+              <div id="appearance-options"></div>
+            </section>
+          </div>
+
+          <section class="deck-panel">
+            <label for="deck-id-input">DECK ID <span>(OPTIONAL FOR NOW)</span></label>
+            <input id="deck-id-input" type="text" maxlength="11" placeholder="ENTER DECK ID" autocomplete="off" spellcheck="false">
+            <p>Deck loading and ID generation will be connected in a later step.</p>
+          </section>
+          <button type="button" id="enter-dungeon-btn" class="doom-btn enter-btn">ENTER DUNGEON</button>
+        </div>
+      </div>
+    </section>
+
     <script type="module" src="js/main.js"></script>
 </body>
 </html>
