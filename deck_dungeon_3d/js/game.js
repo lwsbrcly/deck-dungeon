@@ -200,7 +200,6 @@ export function fleeRoom(state) {
   next.deck = insertSeeded(next.deck, fledCards, fleeSeed);
   next.fledLastRoom = true;
   next.fleeCount++;
-  next.roomNumber = Math.min(next.roomNumber + 1, next.maxRooms);
   return { state: next, ok: true };
 }
 
