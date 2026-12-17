@@ -90,9 +90,9 @@ const FOOD_ART = Object.freeze({
 });
 
 function get2DArtwork(card) {
-  if (card.type === 'monster') return `assets/dungeon/monsters/${MONSTER_ART[card.id]}.png`;
-  if (card.type === 'weapon') return `assets/dungeon/weapons/${WEAPON_ART[card.id]}.png`;
-  return `assets/dungeon/food/${FOOD_ART[card.id]}.png`;
+  if (card.type === 'monster') return `../assets/dungeon/monsters/${MONSTER_ART[card.id]}.png`;
+  if (card.type === 'weapon') return `../assets/dungeon/weapons/${WEAPON_ART[card.id]}.png`;
+  return `../assets/dungeon/food/${FOOD_ART[card.id]}.png`;
 }
 
 function getCategoryMetadata(card) {
