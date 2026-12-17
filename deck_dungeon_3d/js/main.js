@@ -4,7 +4,7 @@ import { SPRITES } from './sprites.js';
 import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
 import { createGameState, getGameSummary, canFleeRoom, fleeRoom } from './game.js';
 import { createFirstPersonArms } from './voxels.js';
-import { renderRoomCards, removeRoomCards } from './card-renderer.js';
+import { renderRoomCards, removeRoomCards, updatePickupBeacons } from './card-renderer.js';
 
 let playerCharacter = null;
 let playerRun = null;
@@ -298,6 +298,7 @@ function animate(now) {
     updateLightsAndEmbers(now, dt);
 
     const entityT = now * 0.001;
+    updatePickupBeacons(entityT);
     const armBob = Math.sin(entityT * 2.2) * 0.015;
     leftArm.position.y = -0.52 + armBob;
     rightArm.position.y = -0.58 - armBob;
