@@ -3,11 +3,13 @@ import { ROOM_L, createDungeonScene } from './scene.js';
 import { SPRITES } from './sprites.js';
 import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
 import { createGameState, getGameSummary, canFleeRoom, fleeRoom } from './game.js';
-import { createVoxelSprite, createPickupBeacon, createFirstPersonArms } from './voxels.js';
+import { createFirstPersonArms } from './voxels.js';
+import { renderRoomCards, removeRoomCards } from './card-renderer.js';
 
 let playerCharacter = null;
 let playerRun = null;
 let playerGame = null;
+let roomCardGroup = null;
 initCharacterCreator({ onEnter: (character) => {
     const deckIdInput = document.getElementById('deck-id-input');
     const deckIdError = document.getElementById('deck-id-error');
@@ -16,6 +18,8 @@ initCharacterCreator({ onEnter: (character) => {
     try {
         playerRun = createDeckFromId(deckId);
         playerGame = createGameState(playerRun);
+        if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+        roomCardGroup = renderRoomCards(scene, playerGame.room);
     } catch (error) {
         deckIdError.textContent = error.message;
         deckIdError.classList.remove('hidden');
@@ -63,29 +67,8 @@ const {
 } = dungeon;
 
 // ---------------------------------------------------------
-// 1. PLACE PROTOTYPE VOXEL ENTITIES & BEACONS
+// 1. PLAYER VIEWMODEL
 // ---------------------------------------------------------
-
-const potion = createVoxelSprite(SPRITES.potion.pattern, SPRITES.potion.palette, SPRITES.potion.pixelSize);
-potion.position.set(-2.15, 1.05, -5.2);
-scene.add(potion);
-
-const mace = createVoxelSprite(SPRITES.mace.pattern, SPRITES.mace.palette, SPRITES.mace.pixelSize);
-mace.position.set(-0.9, 1.28, -5.4);
-scene.add(mace);
-
-const necromancer = createVoxelSprite(SPRITES.necromancer.pattern, SPRITES.necromancer.palette, SPRITES.necromancer.pixelSize);
-necromancer.position.set(0.85, 1.05, -5.5);
-scene.add(necromancer);
-
-const wolf = createVoxelSprite(SPRITES.wolf.pattern, SPRITES.wolf.palette, SPRITES.wolf.pixelSize);
-wolf.position.set(2.2, 0.9, -5.2);
-scene.add(wolf);
-
-const pickupBeacons = [
-    createPickupBeacon(scene, -2.15, -5.2, 0xff2d4a, 0.46, 1.0), // Red: healing
-    createPickupBeacon(scene, -0.9, -5.4, 0xfacc15, 0.48, 1.0)   // Yellow: weapon
-];
 
 // Attach first-person voxel arms to camera
 const { armsGroup, leftArm, rightArm } = createFirstPersonArms();
@@ -311,21 +294,6 @@ function animate(now) {
     }
 
     updateLightsAndEmbers(now, dt);
-
-    const entityT = now * 0.001;
-    potion.rotation.y = entityT * 0.9;
-    potion.position.y = 1.05 + Math.sin(entityT * 2.4) * 0.06;
-    mace.rotation.y = entityT * 1.45;
-    mace.position.y = 1.28 + Math.sin(entityT * 2.8 + 1.0) * 0.07;
-    necromancer.position.y = 1.05 + Math.sin(entityT * 1.8) * 0.04;
-    wolf.position.y = 0.9 + Math.abs(Math.sin(entityT * 2.2)) * 0.03;
-
-    for (let i = 0; i < pickupBeacons.length; i++) {
-        const b = pickupBeacons[i];
-        const pulse = 0.85 + Math.sin(entityT * 2.6 + b.phase) * 0.15;
-        b.ring.material.opacity = 0.72 * pulse;
-        b.beam.material.opacity = 0.46 * pulse;
-    }
 
     const armBob = Math.sin(entityT * 2.2) * 0.015;
     leftArm.position.y = -0.52 + armBob;
