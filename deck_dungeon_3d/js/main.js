@@ -58,8 +58,19 @@ scene.add(camera);
 // 2. HUD & CAMERA TRANSITION LOGIC
 // ---------------------------------------------------------
 
-const turnBtn = document.getElementById('turn-btn');
-const progressBtn = document.getElementById('progress-btn');
+const fleeBtn = document.getElementById('flee-btn');
+const undoBtn = document.getElementById('undo-btn');
+const portraitCanvas = document.getElementById('portrait-canvas');
+const portraitCtx = portraitCanvas.getContext('2d');
+const splashPortraitCanvas = document.getElementById('splash-portrait-canvas');
+const hpSegments = document.getElementById('hp-bar-segments');
+for (let i = 0; i < 20; i++) { const segment = document.createElement('span'); hpSegments.appendChild(segment); }
+const weaponCanvas = document.getElementById('hud-weapon-sprite');
+const weaponCtx = weaponCanvas.getContext('2d');
+weaponCtx.imageSmoothingEnabled = false;
+const maceSprite = SPRITES.mace;
+maceSprite.pattern.forEach((row, y) => [...row].forEach((cell, x) => { if (cell !== '.') { weaponCtx.fillStyle = '#' + maceSprite.palette[cell].toString(16).padStart(6, '0'); weaponCtx.fillRect(10 + x * 3, 4 + y * 3, 3, 3); } }));
+
 const fadeOverlay = document.getElementById('fade-overlay');
 const facingLabel = document.getElementById('facing-label');
 const angleLabel = document.getElementById('angle-label');
@@ -73,6 +84,7 @@ let activePortcullis = null;
 let startYaw = 0;
 let targetYaw = 0;
 let turnStartTime = 0;
+let previousYaw = null;
 const TURN_DURATION_MS = 650;
 let facingNorth = true;
 
@@ -105,12 +117,13 @@ setLanternPresent(northLantern, Math.random() < 0.33);
 setLanternPresent(southLantern, false);
 updateTorchHUD(initialNorthCount);
 
-turnBtn.addEventListener('click', function () {
+fleeBtn.addEventListener('click', function () {
     if (isTurning || isProgressing) return;
     isTurning = true;
     turnBtn.disabled = true;
-    progressBtn.disabled = true;
+    undoBtn.disabled = true;
     startYaw = camera.rotation.y;
+    previousYaw = startYaw;
     targetYaw = startYaw + Math.PI;
     turnStartTime = performance.now();
     facingNorth = !facingNorth;
@@ -122,14 +135,20 @@ turnBtn.addEventListener('click', function () {
     updateTorchHUD(newCount);
 });
 
-progressBtn.addEventListener('click', function () {
-    if (isTurning || isProgressing) return;
-    isProgressing = true;
-    progressResetDone = false;
-    progressStartTime = performance.now();
-    activePortcullis = facingNorth ? northPortcullis : southPortcullis;
-    turnBtn.disabled = true;
-    progressBtn.disabled = true;
+undoBtn.addEventListener('click', function () {
+    if (isTurning || isProgressing || previousYaw === null) return;
+    isTurning = true;
+    fleeBtn.disabled = true;
+    undoBtn.disabled = true;
+    startYaw = camera.rotation.y;
+    targetYaw = previousYaw;
+    previousYaw = null;
+    turnStartTime = performance.now();
+    facingNorth = !facingNorth;
+    const targetTorches = facingNorth ? northTorches : southTorches;
+    const newCount = randomizeTorches(targetTorches);
+    setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
+    updateTorchHUD(newCount);
 });
 
 // ---------------------------------------------------------
@@ -271,5 +290,8 @@ function animate(now) {
 
 window.addEventListener('load', function () {
     updateHUD(camera.rotation.y);
+    if (splashPortraitCanvas) { portraitCtx.imageSmoothingEnabled = false; portraitCtx.drawImage(splashPortraitCanvas, 0, 0, 64, 64); }
+    const selectedCharacter = window.__deckDungeonCharacter;
+    if (selectedCharacter && selectedCharacter.name) document.getElementById('portrait-label').textContent = selectedCharacter.name;
     requestAnimationFrame(animate);
 });
