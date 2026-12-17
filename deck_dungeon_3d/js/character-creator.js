@@ -1034,7 +1034,8 @@ export function initCharacterCreator({ onEnter } = {}) {
   });
 
   document.getElementById('enter-dungeon-btn').addEventListener('click', () => {
-    if (onEnter) onEnter({ name: state.heroName, appearance: { ...state.appearance } });
+    const accepted = onEnter ? onEnter({ name: state.heroName, appearance: { ...state.appearance } }) : undefined;
+    if (accepted === false) return;
     document.getElementById('splash-modal').classList.add('hidden');
   });
 
