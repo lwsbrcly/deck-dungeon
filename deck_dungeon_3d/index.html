@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Retro Dungeon Room</title>
+    <!-- Retro pixel font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Three.js r128 from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <!-- Minimal top compass / facing indicator -->
+    <div id="hud-top">
+        <div id="facing-label">FACING: NORTH DOOR</div>
+        <div id="angle-label">0°</div>
+        <div id="torch-label">TORCHES: 0 / 4</div>
+    </div>
+
+    <!-- Bottom center action buttons -->
+    <div id="hud-bottom">
+        <button id="turn-btn" type="button">TURN 180°</button>
+        <button id="progress-btn" type="button">PROGRESS</button>
+    </div>
+
+    <!-- Atmospheric vignette -->
+    <div id="vignette"></div>
+
+    <!-- Fade-to-black overlay -->
+    <div id="fade-overlay"></div>
+
+    <!-- Three.js WebGL Canvas -->
+    <canvas id="dungeon-canvas"></canvas>
+
+    <!-- Main ES Module Entry Point -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
