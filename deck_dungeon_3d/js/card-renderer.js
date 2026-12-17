@@ -31,39 +31,78 @@ function makePlaceholderVoxel() {
   return group;
 }
 
-function makeHalo(colour) {
-  const halo = new THREE.Group();
-  halo.name = 'entity-halo';
+// Original pickup-beacon gradient and halo implementation from
+// "3D Retro Dungeon Room (3).html".
+function createBeamGradientTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 4;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 64);
+  gradient.addColorStop(0, 'rgba(255, 255, 255, 0.0)');
+  gradient.addColorStop(0.55, 'rgba(255, 255, 255, 0.18)');
+  gradient.addColorStop(1, 'rgba(255, 255, 255, 0.65)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 4, 64);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  return texture;
+}
 
-  // Flat luminous ring at floor level.
+const beamGradientTex = createBeamGradientTexture();
+const pickupBeacons = [];
+
+/**
+ * Creates a glowing halo ring on the floor with a soft vertical light column.
+ * Geometry and material settings are retained from the standalone prototype.
+ */
+function createPickupBeacon(parent, x, z, colorHex, radius = 0.48, height = 2.4) {
+  const group = new THREE.Group();
+  group.position.set(x, 0.015, z);
+
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: 0.78,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.68, 0.055, 6, 32),
-    new THREE.MeshBasicMaterial({
-      color: colour,
-      transparent: true,
-      opacity: 0.95
-    })
+    new THREE.RingGeometry(radius * 0.88, radius, 24),
+    ringMat
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.035;
-  halo.add(ring);
+  group.add(ring);
 
-  // Soft upward flare rising from the ring around the entity.
-  const glow = new THREE.Mesh(
-    new THREE.ConeGeometry(0.78, 1.12, 32, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: colour,
-      transparent: true,
-      opacity: 0.16,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide
-    })
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    map: beamGradientTex,
+    transparent: true,
+    opacity: 0.5,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 0.88, radius * 0.96, height, 20, 1, true),
+    beamMat
   );
-  glow.position.y = 0.56;
-  halo.add(glow);
+  beam.position.y = height / 2;
+  group.add(beam);
 
-  return halo;
+  parent.add(group);
+  pickupBeacons.push({ ring, beam, phase: Math.random() * Math.PI * 2, parent });
+  return group;
+}
+
+export function updatePickupBeacons(entityT) {
+  for (const beacon of pickupBeacons) {
+    const pulse = 0.85 + Math.sin(entityT * 2.6 + beacon.phase) * 0.15;
+    beacon.ring.material.opacity = 0.72 * pulse;
+    beacon.beam.material.opacity = 0.46 * pulse;
+  }
 }
 
 function makeRankSuitLabel(entry) {
@@ -109,10 +148,12 @@ export function renderRoomCards(scene, cards) {
         : null;
 
     if (haloColour !== null) {
-      const halo = makeHalo(haloColour);
-      halo.position.set(SLOT_X[index], 0, CARD_Z);
+      const radius = entry.suit === 'hearts' ? 0.46 : 0.48;
+      const halo = createPickupBeacon(
+        group, SLOT_X[index], CARD_Z,
+        haloColour, radius, 1.0
+      );
       halo.userData.cardId = card.id;
-      group.add(halo);
     }
 
     const entity = makePlaceholderVoxel();
@@ -134,6 +175,9 @@ export function renderRoomCards(scene, cards) {
 export function removeRoomCards(scene, group) {
   if (!group) return;
   scene.remove(group);
+  for (let i = pickupBeacons.length - 1; i >= 0; i--) {
+    if (pickupBeacons[i].parent === group) pickupBeacons.splice(i, 1);
+  }
   group.traverse(object => {
     if (object.material) {
       if (object.material.map) object.material.map.dispose();
