@@ -1,113 +1,1052 @@
-const PARTS = {
-  gender: ['Male','Female','NB'],
-  skinColor: ['Fair','Peach','Olive','Brown','Deep Brown','Orc Green','Drow Violet','Ice Blue','Demon Red'],
-  hairStyle: ['Bald','Short','Medium','Long','Shaggy','Curly','Side Shave','Mohawk','Mullet','Braids'],
-  hairColor: ['Chestnut','Blonde','Raven','Crimson','Silver','Emerald','White','Violet'],
-  faceAccessory: ['None','Moustache','Full Beard','Stubble','War Paint','Makeup','Eye Patch'],
-  clothing: ['Tunic','Leather Armour','Plate Armour','Spiked Pauldrons','Cloak','Furs','Robes','Chainmail'],
-  clothingColor: ['UAC Olive','Blood Red','Royal Blue','Shadow Black','Gold','Arcane Purple','Forest Green','Ivory'],
-  headwear: ['None','Full Helmet','Half Helmet','Open Helm','Horned Helm','Hood','Mage Hat','Ranger Cap','Feathered Cap','Circlet','Barbarian Helm','Skull Cap','Bandana','Crown','Witch Hat','Turban','Pelt Hood']
-};
-const SKIN = [
- ['#f3d2c1','#d4a38c'],['#e0a378','#b97a52'],['#c99b70','#9b704d'],['#986342','#68412f'],['#593a32','#39251f'],
- ['#6b8e3b','#3f5d27'],['#625477','#40364f'],['#8fc9df','#548da8'],['#b9473e','#7f2928']
-];
-const HAIR = [
- ['#5c3a21','#3d2412'],['#eab308','#a16207'],['#1e293b','#09090b'],['#b91c1c','#7f1d1d'],
- ['#e2e8f0','#64748b'],['#15803d','#052e16'],['#f5f5f4','#a8a29e'],['#9333ea','#581c87']
-];
-const CLOTH = [
- ['#3f4e3c','#657a61'],['#7f1d1d','#b91c1c'],['#1e3a8a','#3b82f6'],['#27272a','#52525b'],
- ['#a16207','#eab308'],['#581c87','#9333ea'],['#166534','#4ade80'],['#d6d3d1','#f5f5f4']
-];
-const KEYS = Object.keys(PARTS);
-const VOWELS = 'AEIOU';
-const CONSONANTS = 'BCDFGHJKLMNPRSTVWXYZ';
-const VOWEL_PAIRS = ['AI','EA','OO','OU','IE','AE'];
-const CONSONANT_PAIRS = ['TH','SH','CH','GR','KR','DR','ST','ND','RK'];
-const state = { name:'HERO', appearance:{gender:0,skinColor:0,hairStyle:1,hairColor:0,faceAccessory:0,clothing:1,clothingColor:0,headwear:0} };
+// Character creator ported directly from the original /3d/index.html implementation.
+// The original option data, weighted name generator and 64x64 portrait renderer are preserved.
 
-function pick(chars) { return chars[Math.floor(Math.random()*chars.length)]; }
-function randomName() {
-  const len = 3 + Math.floor(Math.random()*7);
-  let name = pick(CONSONANTS) + pick(VOWELS);
-  while (name.length < len) {
-    const remaining = len-name.length;
-    const pool = Math.random()<.14 && remaining>=2 ? (VOWEL_PAIRS.concat(CONSONANT_PAIRS)) : null;
-    name += pool ? pick(pool) : (VOWELS.includes(name[name.length-1]) ? pick(CONSONANTS) : pick(VOWELS));
+    const VOWELS = 'AAAAEEEEIIIIIOOOOUU';
+    const CONSONANTS = 'BBCCDDFFGGHHJKLLLMMNNNPPPRRRSSSSTTTTVVWYYZQX';
+    const VOWEL_PAIRS = ['AE', 'AI', 'EA', 'EI', 'IA', 'IO', 'OA', 'OU', 'UI'];
+    const CONSONANT_PAIRS = ['ST', 'CH', 'TH', 'SH', 'GR', 'KR', 'BR', 'DR', 'SK', 'WR'];
+    const ALPHABET_AZ = VOWELS + CONSONANTS;
+
+    function pickFrom(pool) {
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // Box-Muller normal sample clamped to [3, 9] with mean = 6
+    function sampleNormalNameLength() {
+        let u1 = 0;
+        let u2 = 0;
+        while (u1 === 0) u1 = Math.random();
+        while (u2 === 0) u2 = Math.random();
+        const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        const raw = Math.round(6 + z * 1.35);
+        return Math.max(3, Math.min(9, raw));
+    }
+
+    // Generate 3-9 character names with occasional paired sounds and weighted letters.
+    // Q is always followed by a silent-for-patterning U and then a real vowel (QUA/QUE/QUI/QUO).
+    function generateAlternatingName() {
+        const len = sampleNormalNameLength();
+        let result = pickFrom(VOWELS + CONSONANTS.replace('Q', ''));
+        let expectVowel = !VOWELS.includes(result);
+        let pairCount = 0;
+
+        while (result.length < len) {
+            const remaining = len - result.length;
+
+            if (!expectVowel && remaining >= 3 && Math.random() < (CONSONANTS.includes('Q') ? 1 / CONSONANTS.length : 0)) {
+                result += 'QU' + pickFrom('AEIO');
+                expectVowel = false;
+                continue;
+            }
+
+            const pairPool = expectVowel ? VOWEL_PAIRS : CONSONANT_PAIRS;
+            const usePair = remaining >= 2 && pairCount < 2 && Math.random() < 0.14;
+
+            if (usePair) {
+                result += pickFrom(pairPool);
+                pairCount++;
+            } else {
+                result += pickFrom(expectVowel ? VOWELS : CONSONANTS.replace('Q', ''));
+            }
+            expectVowel = !expectVowel;
+        }
+
+        return result;
+    }
+
+
+const PORTRAIT_OPTIONS = {
+        archetype: [{ id: 'adventurer', name: 'Adventurer', defaultArmor: 0, skin: { face: '#f3d2c1', shade: '#d4a38c', neck: '#deb39e', eye: '#0284c7' } }],
+        gender: [{ name: 'Male' }, { name: 'Female' }, { name: 'NB' }],
+        skinColor: [
+            { name: 'Fair', face: '#f3d2c1', shade: '#d4a38c', neck: '#deb39e', eye: '#0284c7' },
+            { name: 'Peach', face: '#e0a378', shade: '#b97a52', neck: '#c68b63', eye: '#1e293b' },
+            { name: 'Olive', face: '#c99b70', shade: '#9b704d', neck: '#b5835c', eye: '#1e293b' },
+            { name: 'Brown', face: '#986342', shade: '#68412f', neck: '#805239', eye: '#1e293b' },
+            { name: 'Deep Brown', face: '#593a32', shade: '#39251f', neck: '#4a3028', eye: '#d6b58c' },
+            { name: 'Orc Green', face: '#6b8e3b', shade: '#3f5d27', neck: '#55732f', eye: '#ef4444' },
+            { name: 'Drow Violet', face: '#625477', shade: '#40364f', neck: '#514464', eye: '#f43f5e' },
+            { name: 'Ice Blue', face: '#8fc9df', shade: '#548da8', neck: '#72abc2', eye: '#164e63' },
+            { name: 'Demon Red', face: '#b9473e', shade: '#7f2928', neck: '#9b3732', eye: '#fef08a' }
+        ],
+        hairStyle: ['Bald','Short','Medium','Long','Shaggy','Curly','Side Shave','Mohawk','Mullet','Braids'].map(name => ({ name })),
+        hairColor: [
+            { name: 'Chestnut', main: '#5c3a21', dark: '#3d2412' }, { name: 'Blonde', main: '#eab308', dark: '#a16207' },
+            { name: 'Raven', main: '#1e293b', dark: '#09090b' }, { name: 'Crimson', main: '#b91c1c', dark: '#7f1d1d' },
+            { name: 'Silver', main: '#e2e8f0', dark: '#64748b' }, { name: 'Emerald', main: '#15803d', dark: '#052e16' },
+            { name: 'White', main: '#f5f5f4', dark: '#a8a29e' }, { name: 'Violet', main: '#9333ea', dark: '#581c87' }
+        ],
+        faceAccessory: ['None','Moustache','Full Beard','Stubble','War Paint','Makeup','Eye Patch'].map(name => ({ name })),
+        clothing: ['Tunic','Leather Armour','Plate Armour','Spiked Pauldrons','Cloak','Furs','Robes','Chainmail'].map(name => ({ name })),
+        clothingColor: [
+            { name: 'UAC Olive', main: '#3f4e3c', trim: '#657a61' }, { name: 'Blood Red', main: '#7f1d1d', trim: '#b91c1c' },
+            { name: 'Royal Blue', main: '#1e3a8a', trim: '#3b82f6' }, { name: 'Shadow Black', main: '#27272a', trim: '#52525b' },
+            { name: 'Gold', main: '#a16207', trim: '#eab308' }, { name: 'Arcane Purple', main: '#581c87', trim: '#9333ea' },
+            { name: 'Forest Green', main: '#166534', trim: '#4ade80' }, { name: 'Ivory', main: '#d6d3d1', trim: '#f5f5f4' }
+        ],
+        headwear: ['None','Full Helmet','Half Helmet','Open Helm','Horned Helm','Hood','Mage Hat','Ranger Cap','Feathered Cap','Circlet','Barbarian Helm','Skull Cap','Bandana','Crown','Witch Hat','Turban','Pelt Hood'].map(name => ({ name }))
+    }
+
+const state = {
+  hp: 20,
+  portraitMood: 'normal',
+  lookDir: 0,
+  selectedSlot: -1,
+  hoveredSlot: -1,
+  heroName: 'HERO',
+  appearance: {
+    gender: 0, skinColor: 0, hairStyle: 0, hairColor: 0,
+    faceAccessory: 0, clothing: 0, clothingColor: 0, headwear: 0
   }
-  return name.slice(0,9);
+};
+
+function renderDoomPortraitTo(targetCtx, previewMode = false) {
+        targetCtx.imageSmoothingEnabled = false;
+        targetCtx.clearRect(0, 0, 64, 64);
+
+        targetCtx.fillStyle = '#141418';
+        targetCtx.fillRect(0, 0, 64, 64);
+
+        const isFemale = state.appearance.gender === 1;
+        const isNB = state.appearance.gender === 2;
+        const arch = PORTRAIT_OPTIONS.archetype[0];
+        const archId = arch.id;
+        const skin = PORTRAIT_OPTIONS.skinColor[state.appearance.skinColor];
+        const hair = PORTRAIT_OPTIONS.hairColor[state.appearance.hairColor];
+        const armor = PORTRAIT_OPTIONS.clothingColor[state.appearance.clothingColor];
+
+        if (!previewMode && (state.hp <= 0 || state.portraitMood === 'dead')) {
+            targetCtx.fillStyle = '#d4d4d8';
+            targetCtx.fillRect(18, 12, 28, 24);
+            targetCtx.fillRect(22, 36, 20, 12);
+            targetCtx.fillStyle = '#09090b';
+            targetCtx.fillRect(22, 20, 7, 7);
+            targetCtx.fillRect(35, 20, 7, 7);
+            targetCtx.fillRect(30, 28, 4, 5);
+            targetCtx.fillRect(24, 41, 2, 6);
+            targetCtx.fillRect(29, 41, 2, 6);
+            targetCtx.fillRect(34, 41, 2, 6);
+            targetCtx.fillRect(39, 41, 2, 6);
+            return;
+        }
+
+        const isStocky = (archId === 'dwarf' || archId === 'orc' || archId === 'berserker');
+
+        // 1. Clothing silhouette: each outfit gets one bold, readable shoulder shape.
+        const clothingStyle = state.appearance.clothing;
+        const shoulderLeft = isFemale ? 13 : (isNB ? 11 : 9);
+        const shoulderRight = isFemale ? 51 : (isNB ? 53 : 55);
+        const shoulderWidth = shoulderRight - shoulderLeft;
+
+        // Most outfits use a simple cloth/armour torso base. Berserker leaves the
+        // chest bare so the skin and crossed leather harness remain visible.
+        if (clothingStyle !== 3) {
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(shoulderLeft + 4, 51, shoulderWidth - 8, 13);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shoulderLeft + 7, 51, shoulderWidth - 14, 2);
+        }
+
+        if (clothingStyle === 0) {
+            // Tunic: plain cloth shoulders and a simple contrasting neckline.
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(shoulderLeft, 49, shoulderWidth, 15);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shoulderLeft + 4, 49, shoulderWidth - 8, 3);
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(28, 50, 8, 7);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(30, 50, 4, 5);
+        } else if (clothingStyle === 1) {
+            // Leather Armour: dark reinforced shoulder panels and a bold diagonal chest strap.
+            targetCtx.fillStyle = '#292018';
+            targetCtx.fillRect(shoulderLeft, 48, 15, 10);
+            targetCtx.fillRect(shoulderRight - 15, 48, 15, 10);
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(shoulderLeft + 2, 49, 11, 6);
+            targetCtx.fillRect(shoulderRight - 13, 49, 11, 6);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shoulderLeft + 3, 49, 9, 2);
+            targetCtx.fillRect(shoulderRight - 12, 49, 9, 2);
+            targetCtx.fillStyle = '#78350f';
+            targetCtx.fillRect(27, 52, 5, 12);
+            targetCtx.fillRect(32, 56, 5, 3);
+            targetCtx.fillStyle = '#d6a84b';
+            targetCtx.fillRect(30, 55, 4, 3);
+        } else if (clothingStyle === 2) {
+            // Plate Armour: broad steel pauldrons and a central breastplate.
+            targetCtx.fillStyle = '#475569';
+            targetCtx.fillRect(shoulderLeft, 47, 17, 12);
+            targetCtx.fillRect(shoulderRight - 17, 47, 17, 12);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(shoulderLeft + 2, 48, 13, 3);
+            targetCtx.fillRect(shoulderRight - 15, 48, 13, 3);
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(21, 51, 22, 13);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(23, 52, 18, 2);
+            targetCtx.fillRect(30, 54, 4, 7);
+        } else if (clothingStyle === 3) {
+            // Spiked Pauldrons / Berserker: bare chest, crossed leather harness,
+            // and oversized colour-customisable shoulder plates.
+            targetCtx.fillStyle = skin.neck;
+            targetCtx.fillRect(shoulderLeft + 5, 50, shoulderWidth - 10, 14);
+
+            // Two broad, stepped leather straps form a clear X across the bare chest.
+            targetCtx.fillStyle = '#292018';
+            targetCtx.fillRect(21, 51, 5, 3);
+            targetCtx.fillRect(25, 54, 5, 3);
+            targetCtx.fillRect(29, 57, 6, 3);
+            targetCtx.fillRect(35, 54, 5, 3);
+            targetCtx.fillRect(39, 51, 5, 3);
+            targetCtx.fillRect(39, 57, 5, 3);
+            targetCtx.fillRect(35, 60, 5, 3);
+            targetCtx.fillRect(25, 60, 5, 3);
+            targetCtx.fillStyle = '#78350f';
+            targetCtx.fillRect(22, 51, 2, 2);
+            targetCtx.fillRect(26, 54, 2, 2);
+            targetCtx.fillRect(30, 57, 4, 2);
+            targetCtx.fillRect(36, 54, 2, 2);
+            targetCtx.fillRect(40, 51, 2, 2);
+            targetCtx.fillRect(40, 57, 2, 2);
+            targetCtx.fillRect(36, 60, 2, 2);
+            targetCtx.fillRect(26, 60, 2, 2);
+            targetCtx.fillStyle = '#d6a84b';
+            targetCtx.fillRect(30, 56, 4, 4);
+
+            // Heavy dark leather backing beneath each pauldron.
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(shoulderLeft + 2, 49, 13, 12);
+            targetCtx.fillRect(shoulderRight - 15, 49, 13, 12);
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(shoulderLeft, 47, 17, 10);
+            targetCtx.fillRect(shoulderRight - 17, 47, 17, 10);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(shoulderLeft + 2, 48, 12, 3);
+            targetCtx.fillRect(shoulderRight - 14, 48, 12, 3);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(shoulderLeft - 2, 45, 4, 5);
+            targetCtx.fillRect(shoulderLeft + 5, 43, 4, 6);
+            targetCtx.fillRect(shoulderRight - 2, 45, 4, 5);
+            targetCtx.fillRect(shoulderRight - 9, 43, 4, 6);
+            targetCtx.fillStyle = '#64748b';
+            targetCtx.fillRect(shoulderLeft + 4, 52, 7, 2);
+            targetCtx.fillRect(shoulderRight - 11, 52, 7, 2);
+        } else if (clothingStyle === 4) {
+            // Cloak: broad draped mantle with a high, framing collar.
+            targetCtx.fillStyle = armor.main;
+            targetCtx.beginPath();
+            targetCtx.moveTo(17, 44); targetCtx.lineTo(9, 50);
+            targetCtx.lineTo(12, 64); targetCtx.lineTo(52, 64);
+            targetCtx.lineTo(55, 50); targetCtx.lineTo(47, 44);
+            targetCtx.closePath(); targetCtx.fill();
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(13, 51, 5, 11);
+            targetCtx.fillRect(46, 51, 5, 11);
+            targetCtx.fillRect(25, 49, 14, 3);
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(29, 51, 6, 6);
+        } else if (clothingStyle === 5) {
+            // Furs: bulky uneven fur mantle, using large tufts rather than tiny texture.
+            targetCtx.fillStyle = '#78350f';
+            targetCtx.fillRect(shoulderLeft, 49, 18, 12);
+            targetCtx.fillRect(shoulderRight - 18, 49, 18, 12);
+            targetCtx.fillRect(shoulderLeft + 5, 46, 8, 6);
+            targetCtx.fillRect(shoulderRight - 13, 46, 8, 6);
+            targetCtx.fillStyle = '#a16207';
+            targetCtx.fillRect(shoulderLeft + 2, 49, 11, 3);
+            targetCtx.fillRect(shoulderRight - 13, 49, 11, 3);
+            targetCtx.fillStyle = '#d6b58c';
+            targetCtx.fillRect(shoulderLeft + 1, 55, 5, 3);
+            targetCtx.fillRect(shoulderRight - 6, 55, 5, 3);
+        } else if (clothingStyle === 6) {
+            // Robes: wide flowing shoulders and a prominent split collar.
+            targetCtx.fillStyle = armor.main;
+            targetCtx.beginPath();
+            targetCtx.moveTo(19, 46); targetCtx.lineTo(shoulderLeft, 51);
+            targetCtx.lineTo(shoulderLeft + 3, 64); targetCtx.lineTo(shoulderRight - 3, 64);
+            targetCtx.lineTo(shoulderRight, 51); targetCtx.lineTo(45, 46);
+            targetCtx.closePath(); targetCtx.fill();
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(19, 49, 8, 4);
+            targetCtx.fillRect(37, 49, 8, 4);
+            targetCtx.fillRect(29, 52, 6, 12);
+        } else {
+            // Chainmail: dark mail shirt with large, sparse silver links for a readable texture.
+            targetCtx.fillStyle = '#334155';
+            targetCtx.fillRect(shoulderLeft, 49, shoulderWidth, 15);
+            targetCtx.fillStyle = '#cbd5e1';
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 6; col++) {
+                    targetCtx.fillRect(15 + col * 6, 52 + row * 4, 2, 2);
+                }
+            }
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(28, 50, 8, 14);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(30, 51, 4, 2);
+        }
+
+        // 2. Back Hair Layer (Long flowing hair, braids, or wild mane behind head)
+        if (archId === 'elf' || archId === 'dark_elf' || (archId === 'wizard' && isFemale)) {
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(14, 15, 36, 33);
+        } else if (archId === 'berserker' && isFemale) {
+            // Swept-to-the-side mane back layer (right side only, leaving left side shaved)
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(36, 15, 15, 33);
+        } else if (archId === 'dwarf' && isFemale) {
+            // Twin Dwarf braids behind shoulders
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(13, 18, 5, 32);
+            targetCtx.fillRect(46, 18, 5, 32);
+        } else if (archId === 'fighter' && isFemale) {
+            // Fighter shoulder-length bob back layer
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(15, 15, 34, 23);
+        }
+
+        // 2a. Hairstyle back layer (independent of gender and headwear).
+        const hairStyle = state.appearance.hairStyle;
+        targetCtx.fillStyle = hair.dark;
+        if (hairStyle === 3 || hairStyle === 4 || hairStyle === 8) {
+            // Long, shaggy and mullet styles extend behind the neck/shoulders.
+            targetCtx.fillRect(15, 17, 5, 30);
+            targetCtx.fillRect(44, 17, 5, 30);
+            if (hairStyle === 3) targetCtx.fillRect(20, 38, 24, 10);
+            if (hairStyle === 4) {
+                targetCtx.fillRect(12, 25, 5, 18);
+                targetCtx.fillRect(47, 25, 5, 18);
+            }
+            if (hairStyle === 8) {
+                targetCtx.fillRect(17, 40, 7, 12);
+                targetCtx.fillRect(40, 40, 7, 12);
+            }
+        } else if (hairStyle === 9) {
+            // Long twin braids hang down over the shoulders.
+            targetCtx.fillRect(14, 20, 5, 29);
+            targetCtx.fillRect(45, 20, 5, 29);
+            targetCtx.fillRect(13, 44, 7, 4);
+            targetCtx.fillRect(44, 44, 7, 4);
+        }
+
+        // 3. Neck & Head Base (Subtly tailored per archetype & gender)
+        targetCtx.fillStyle = skin.neck;
+        targetCtx.fillRect(isNB ? 26 : (isFemale ? 27 : 25), 42, isNB ? 12 : (isFemale ? 10 : 14), 8);
+
+        targetCtx.fillStyle = skin.face;
+        if (isNB) {
+            // Androgynous face: a softly squared jaw between the male and female silhouettes.
+            const headX = isStocky ? 18 : 19;
+            const headW = isStocky ? 28 : 26;
+            targetCtx.fillRect(headX, 14, headW, 25);
+            targetCtx.fillRect(headX + 2, 39, headW - 4, 3);
+            targetCtx.fillRect(25, 42, 14, 1);
+            // Keep the lower face in the base skin tone: no beard shadow or stubble.
+            targetCtx.fillStyle = (archId === 'orc' || archId === 'dark_elf')
+                ? 'rgba(15, 23, 42, 0.18)'
+                : 'rgba(220, 38, 38, 0.16)';
+            targetCtx.fillRect(headX + 1, 30, 4, 3);
+            targetCtx.fillRect(headX + headW - 5, 30, 4, 3);
+        } else if (isFemale) {
+            const headX = isStocky ? 18 : 19;
+            const headW = isStocky ? 28 : 26;
+            targetCtx.fillRect(headX, 14, headW, 24);
+            targetCtx.fillRect(headX + 2, 38, headW - 4, 4);
+            targetCtx.fillRect(24, 42, 16, 2);
+            // Subtle cheek tint
+            targetCtx.fillStyle = (archId === 'orc' || archId === 'dark_elf')
+                ? 'rgba(15, 23, 42, 0.22)'
+                : 'rgba(220, 38, 38, 0.22)';
+            targetCtx.fillRect(headX + 1, 30, 4, 3);
+            targetCtx.fillRect(headX + headW - 5, 30, 4, 3);
+        } else {
+            const headX = isStocky ? 17 : 18;
+            const headW = isStocky ? 30 : 28;
+            targetCtx.fillRect(headX, 14, headW, 30);
+            targetCtx.fillStyle = skin.shade;
+            targetCtx.fillRect(headX, 36, headW, 8);
+        }
+
+        // Pointed Ears for Elf & Dark Elf (with hair locks framing them)
+        if (archId === 'elf' || archId === 'dark_elf') {
+            targetCtx.fillStyle = skin.face;
+            targetCtx.fillRect(13, 23, 5, 4);
+            targetCtx.fillRect(11, 21, 3, 3);
+            targetCtx.fillRect(46, 23, 5, 4);
+            targetCtx.fillRect(50, 21, 3, 3);
+            targetCtx.fillStyle = skin.shade;
+            targetCtx.fillRect(14, 25, 4, 2);
+            targetCtx.fillRect(46, 25, 4, 2);
+        }
+
+        // 4. Archetype & Gender Hair + Headgear (Always shows hair color!)
+        targetCtx.fillStyle = hair.main;
+        if (archId === 'wizard') {
+            // Flowing hair locks peeking out from underneath the pointed wizard hat
+            if (isFemale) {
+                targetCtx.fillRect(15, 14, 5, 29);
+                targetCtx.fillRect(44, 14, 5, 29);
+                targetCtx.fillRect(19, 14, 26, 3); // bangs under hat brim
+            } else {
+                targetCtx.fillRect(16, 14, 4, 20);
+                targetCtx.fillRect(44, 14, 4, 20);
+                // Long wizard beard
+                targetCtx.fillRect(20, 35, 24, 12);
+                targetCtx.fillRect(24, 47, 16, 6);
+                targetCtx.fillStyle = hair.dark;
+                targetCtx.fillRect(28, 38, 8, 13);
+            }
+            // Pointed Wizard Hat in Clothes/Armor color
+            targetCtx.fillStyle = armor.main;
+            targetCtx.fillRect(11, 11, 42, 4);
+            targetCtx.beginPath();
+            targetCtx.moveTo(32, 1);
+            targetCtx.lineTo(17, 12);
+            targetCtx.lineTo(47, 12);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(17, 9, 30, 2);
+        } else if (archId === 'fighter') {
+            if (isFemale) {
+                // Fighter side locks & bangs peeking out below steel circlet/helm
+                targetCtx.fillRect(15, 13, 5, 23);
+                targetCtx.fillRect(44, 13, 5, 23);
+                targetCtx.fillRect(19, 13, 26, 4);
+            } else {
+                // Fighter rugged hair fringe & sideburns under open-face steel helm
+                targetCtx.fillRect(17, 13, 4, 11);
+                targetCtx.fillRect(43, 13, 4, 11);
+                targetCtx.fillRect(20, 13, 24, 4);
+            }
+            // Open-faced iron/steel fighter helm (hair stays clearly visible below)
+            targetCtx.fillStyle = '#94a3b8';
+            targetCtx.fillRect(17, 7, 30, 7);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(19, 9, 26, 2);
+            targetCtx.fillStyle = armor.trim;
+            targetCtx.fillRect(29, 3, 6, 4);
+        } else if (archId === 'elf') {
+            // Sleek elven hair with center part + golden circlet
+            targetCtx.fillRect(16, 9, 32, 7);
+            targetCtx.fillRect(16, 14, 3, 26);
+            targetCtx.fillRect(45, 14, 3, 26);
+            if (!isFemale) {
+                targetCtx.fillStyle = hair.dark;
+                targetCtx.fillRect(30, 9, 4, 6);
+            }
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(18, 13, 28, 2);
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(31, 12, 2, 3);
+        } else if (archId === 'dark_elf') {
+            // Swept high-collar dark elven hair + silver/obsidian circlet
+            targetCtx.fillRect(16, 8, 32, 8);
+            targetCtx.fillRect(15, 14, 4, 27);
+            targetCtx.fillRect(45, 14, 4, 27);
+            // Swept asymmetrical bang
+            targetCtx.fillRect(20, 15, 11, 3);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(18, 13, 28, 2);
+            targetCtx.fillStyle = '#f43f5e';
+            targetCtx.fillRect(31, 12, 2, 3);
+        } else if (archId === 'dwarf') {
+            // Thick Dwarven hair + horned iron cap + braided beard (Male) or twin plaits (Female)
+            targetCtx.fillRect(16, 11, 32, 6);
+            targetCtx.fillRect(15, 15, 4, 15);
+            targetCtx.fillRect(45, 15, 4, 15);
+            if (isFemale) {
+                // Twin front braided plaits with gold clasps
+                targetCtx.fillRect(14, 18, 4, 30);
+                targetCtx.fillRect(46, 18, 4, 30);
+                targetCtx.fillStyle = '#facc15';
+                targetCtx.fillRect(14, 44, 4, 2);
+                targetCtx.fillRect(46, 44, 4, 2);
+            } else {
+                // Thick braided Dwarven beard
+                targetCtx.fillRect(17, 33, 30, 13);
+                targetCtx.fillRect(21, 46, 22, 6);
+                targetCtx.fillStyle = hair.dark;
+                targetCtx.fillRect(25, 36, 14, 15);
+                targetCtx.fillStyle = '#facc15';
+                targetCtx.fillRect(26, 49, 3, 2);
+                targetCtx.fillRect(35, 49, 3, 2);
+            }
+            // Iron Dwarf cap with small side horns
+            targetCtx.fillStyle = '#64748b';
+            targetCtx.fillRect(17, 7, 30, 5);
+            targetCtx.fillStyle = '#e2e8f0';
+            targetCtx.fillRect(13, 5, 4, 4);
+            targetCtx.fillRect(47, 5, 4, 4);
+        } else if (archId === 'orc') {
+            if (isFemale) {
+                // Orc warrior side-swept topknot & side braids
+                targetCtx.fillRect(17, 10, 30, 6);
+                targetCtx.fillRect(15, 14, 4, 22);
+                targetCtx.fillRect(45, 14, 4, 22);
+                targetCtx.fillRect(28, 4, 8, 6);
+            } else {
+                // Orc fierce topknot & shaved sides with hair tufts
+                targetCtx.fillRect(27, 3, 10, 9);
+                targetCtx.fillRect(20, 11, 24, 4);
+                targetCtx.fillStyle = hair.dark;
+                targetCtx.fillRect(29, 2, 6, 6);
+            }
+            // Iron war-band across forehead
+            targetCtx.fillStyle = '#3f3f46';
+            targetCtx.fillRect(17, 14, 30, 2);
+        } else if (archId === 'berserker') {
+            if (isFemale) {
+                // Shaved left side (subtle buzzed undercut) with thick mane swept over to the right side
+                targetCtx.fillStyle = skin.shade;
+                targetCtx.fillRect(17, 13, 3, 12);
+                targetCtx.fillStyle = hair.main;
+                targetCtx.fillRect(20, 7, 29, 8);
+                targetCtx.fillRect(26, 14, 23, 3);
+                targetCtx.fillRect(43, 14, 7, 32);
+                targetCtx.fillStyle = hair.dark;
+                targetCtx.fillRect(45, 21, 4, 3);
+                targetCtx.fillRect(45, 30, 4, 3);
+            } else {
+                // Towering Berserker mohawk & rugged sideburns
+                targetCtx.fillRect(26, 3, 12, 12);
+                targetCtx.fillRect(17, 14, 3, 13);
+                targetCtx.fillRect(44, 14, 3, 13);
+                targetCtx.fillStyle = hair.dark;
+                targetCtx.fillRect(29, 3, 6, 10);
+            }
+            // Crimson tribal war-paint across cheeks
+            targetCtx.fillStyle = '#dc2626';
+            targetCtx.fillRect(19, 29, 5, 2);
+            targetCtx.fillRect(40, 29, 5, 2);
+        }
+
+        // 4a. Player-selected hairstyle. These layers override legacy archetype hair.
+        targetCtx.fillStyle = hair.main;
+        if (hairStyle === 1) {
+            // Short: close-cropped cap with neat side edges.
+            targetCtx.fillRect(18, 10, 28, 7);
+            targetCtx.fillRect(16, 14, 5, 10);
+            targetCtx.fillRect(43, 14, 5, 10);
+            targetCtx.fillRect(21, 16, 22, 2);
+        } else if (hairStyle === 2) {
+            // Medium: rounded top with locks ending around the jaw.
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillRect(15, 14, 5, 22);
+            targetCtx.fillRect(44, 14, 5, 22);
+            targetCtx.fillRect(19, 14, 26, 4);
+        } else if (hairStyle === 3) {
+            // Long: full crown, face-framing locks and flowing back layer.
+            targetCtx.fillRect(16, 8, 32, 9);
+            targetCtx.fillRect(14, 14, 6, 32);            targetCtx.fillRect(44, 14, 6, 32);
+            targetCtx.fillRect(20, 14, 24, 3);
+        } else if (hairStyle === 4) {
+            // Shaggy: uneven fringe and irregular side tufts.
+            targetCtx.fillRect(16, 8, 32, 9);
+            targetCtx.fillRect(13, 14, 7, 17);
+            targetCtx.fillRect(44, 14, 7, 17);
+            targetCtx.fillRect(18, 15, 7, 5);
+            targetCtx.fillRect(25, 13, 6, 7);
+            targetCtx.fillRect(32, 15, 7, 5);
+            targetCtx.fillRect(39, 13, 5, 7);
+            targetCtx.fillRect(12, 27, 4, 7);
+            targetCtx.fillRect(48, 25, 4, 9);
+        } else if (hairStyle === 5) {
+            // Curly: clustered pixel curls around the crown and temples.
+            targetCtx.fillRect(20, 9, 24, 8);
+            [[17,12],[22,7],[29,6],[36,7],[43,11],[15,18],[45,18],[18,22],[44,23]].forEach(([x,y]) => targetCtx.fillRect(x,y,6,6));
+            targetCtx.fillRect(23, 15, 18, 4);
+        } else if (hairStyle === 6) {
+            // Side shave: close-shaved left side with a swept top over the right.
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(16, 15, 3, 13);
+            targetCtx.fillStyle = hair.main;
+            targetCtx.fillRect(19, 8, 29, 8);
+            targetCtx.fillRect(25, 14, 23, 5);
+            targetCtx.fillRect(42, 17, 7, 20);
+            targetCtx.fillRect(20, 16, 12, 3);
+        } else if (hairStyle === 7) {
+            // Mohawk: narrow raised strip with close-shaved sides.
+            targetCtx.fillRect(27, 4, 10, 14);
+            targetCtx.fillRect(29, 2, 6, 4);
+            targetCtx.fillRect(18, 14, 4, 9);
+            targetCtx.fillRect(42, 14, 4, 9);
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(30, 4, 4, 9);
+        } else if (hairStyle === 8) {
+            // Mullet: short business at the front, longer back.
+            targetCtx.fillRect(18, 9, 28, 8);
+            targetCtx.fillRect(16, 14, 5, 16);
+            targetCtx.fillRect(43, 14, 5, 16);
+            targetCtx.fillRect(21, 15, 22, 3);
+        } else if (hairStyle === 9) {
+            // Braids: tidy crown, two distinct plaits at the temples.
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillRect(15, 14, 5, 13);
+            targetCtx.fillRect(44, 14, 5, 13);
+            targetCtx.fillRect(14, 26, 6, 19);
+            targetCtx.fillRect(44, 26, 6, 19);
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(15, 31, 4, 3);
+            targetCtx.fillRect(45, 36, 4, 3);
+            targetCtx.fillRect(15, 40, 4, 3);
+            targetCtx.fillRect(45, 31, 4, 3);
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(14, 43, 6, 2);
+            targetCtx.fillRect(44, 43, 6, 2);
+        }
+
+        // 4b. Player-selected headwear. Drawn over the hairstyle so hats can be
+        // changed independently without destroying the chosen hair underneath.
+        const headwear = state.appearance.headwear;
+        const helmMain = armor.main;
+        const helmTrim = armor.trim;
+        // Opaque crown panels stop bright hairstyle pixels showing through covered headwear.
+        if ([1,2,3,4,5,6,7,8,10,11,13,14,15,16].includes(headwear)) {
+            targetCtx.fillStyle = headwear === 5 || headwear === 16 ? '#1c1917'
+                : headwear === 6 || headwear === 14 ? helmMain
+                : headwear === 7 ? '#78350f'
+                : headwear === 8 ? helmMain
+                : headwear === 13 ? '#a16207'
+                : headwear === 15 ? '#1e3a8a'
+                : headwear === 10 ? '#78350f'
+                : '#475569';
+            if (headwear === 5 || headwear === 16) {
+                targetCtx.fillRect(17, 5, 30, 13);
+            } else if (headwear !== 2 && headwear !== 3) {
+                targetCtx.fillRect(18, 5, 28, 12);
+            }
+        }
+        if (headwear === 1) {
+            // Full helmet: enclosed steel shell with a narrow eye slit.
+            targetCtx.fillStyle = '#475569';
+            targetCtx.fillRect(16, 8, 32, 31);
+            targetCtx.fillRect(19, 5, 26, 5);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(20, 8, 24, 3);
+            targetCtx.fillStyle = '#1e293b';
+            targetCtx.fillRect(19, 25, 26, 5);
+            targetCtx.fillRect(23, 30, 18, 8);
+            targetCtx.fillStyle = '#94a3b8';
+            targetCtx.fillRect(30, 11, 4, 20);
+        } else if (headwear === 2) {
+            // Half helmet: crown and brow protection, face left open.
+            targetCtx.fillStyle = '#64748b';
+            targetCtx.fillRect(17, 7, 30, 10);
+            targetCtx.fillRect(15, 13, 6, 8);
+            targetCtx.fillRect(43, 13, 6, 8);
+            targetCtx.fillStyle = '#cbd5e1';
+            targetCtx.fillRect(19, 8, 26, 3);
+            targetCtx.fillRect(18, 17, 28, 3);
+        } else if (headwear === 3) {
+            // Open helm: nasal guard and broad cheek-side plates.
+            targetCtx.fillStyle = '#94a3b8';
+            targetCtx.fillRect(17, 7, 30, 9);
+            targetCtx.fillRect(16, 13, 5, 17);
+            targetCtx.fillRect(43, 13, 5, 17);
+            targetCtx.fillRect(30, 15, 4, 14);
+            targetCtx.fillStyle = '#e2e8f0';
+            targetCtx.fillRect(20, 8, 24, 2);
+        } else if (headwear === 4 || headwear === 10) {
+            // Horned / barbarian helm: strong brow, oversized horns and cheek guards.
+            targetCtx.fillStyle = headwear === 10 ? '#78350f' : '#64748b';
+            targetCtx.fillRect(17, 8, 30, 12);
+            targetCtx.fillRect(16, 17, 6, 13);
+            targetCtx.fillRect(42, 17, 6, 13);
+            targetCtx.fillStyle = '#e2e8f0';
+            targetCtx.fillRect(11, 3, 7, 5);
+            targetCtx.fillRect(46, 3, 7, 5);
+            targetCtx.fillRect(9, 1, 4, 4);
+            targetCtx.fillRect(51, 1, 4, 4);
+            targetCtx.fillStyle = headwear === 10 ? '#d6b58c' : '#cbd5e1';
+            targetCtx.fillRect(20, 9, 24, 3);
+            targetCtx.fillRect(29, 13, 6, 5);
+        } else if (headwear === 5) {
+            // Deep hood: a continuous cloth surround frames the whole face.
+            targetCtx.fillStyle = '#1c1917';
+            targetCtx.fillRect(13, 9, 7, 34);
+            targetCtx.fillRect(44, 9, 7, 34);
+            targetCtx.fillRect(17, 5, 30, 9);
+            targetCtx.fillRect(18, 37, 28, 7);
+            targetCtx.fillStyle = '#44403c';
+            targetCtx.fillRect(17, 8, 30, 3);
+            targetCtx.fillRect(15, 14, 4, 25);
+            targetCtx.fillRect(45, 14, 4, 25);
+            // Deep overhang casts a visible shadow across the upper forehead.
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(19, 15, 26, 5);
+            targetCtx.fillStyle = '#57534e';
+            targetCtx.fillRect(20, 15, 24, 1);
+        } else if (headwear === 6 || headwear === 14) {
+            // Mage / witch hat: broad brim and tall pointed crown; witch hat is crooked.
+            targetCtx.fillStyle = helmMain;
+            targetCtx.fillRect(10, 12, 44, 4);
+            targetCtx.fillRect(18, 8, 28, 5);
+            if (headwear === 6) {
+                targetCtx.beginPath();
+                targetCtx.moveTo(32, 0); targetCtx.lineTo(18, 12); targetCtx.lineTo(46, 12);
+                targetCtx.closePath(); targetCtx.fill();
+            } else {
+                // Taller, exaggerated crooked crown so the witch hat reads at 64px.
+                targetCtx.beginPath();
+                targetCtx.moveTo(46, 0); targetCtx.lineTo(13, 15); targetCtx.lineTo(50, 15);
+                targetCtx.closePath(); targetCtx.fill();
+                targetCtx.fillRect(43, 1, 9, 3);
+                targetCtx.fillRect(20, 8, 25, 5);
+            }
+            targetCtx.fillStyle = helmTrim;
+            targetCtx.fillRect(18, 13, 28, 2);
+            targetCtx.fillRect(29, 9, 6, 3);
+        } else if (headwear === 7 || headwear === 11) {
+            // Ranger cap / skull cap: compact practical leather or metal crown.
+            targetCtx.fillStyle = headwear === 11 ? '#64748b' : '#78350f';
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillRect(14, 14, 36, 4);
+            targetCtx.fillStyle = headwear === 11 ? '#cbd5e1' : '#a16207';
+            targetCtx.fillRect(20, 10, 24, 2);
+            targetCtx.fillRect(25, 17, 14, 2);
+        } else if (headwear === 8) {
+            // Feathered cap: jaunty brim and a bright sweeping feather.
+            targetCtx.fillStyle = helmMain;
+            targetCtx.fillRect(15, 12, 34, 5);
+            targetCtx.fillRect(19, 8, 25, 6);
+            targetCtx.fillStyle = helmTrim;
+            targetCtx.fillRect(19, 15, 25, 2);
+            targetCtx.fillStyle = '#dc2626';
+            targetCtx.fillRect(35, 4, 5, 8);
+            targetCtx.fillRect(39, 1, 5, 7);
+            targetCtx.fillRect(44, 0, 4, 5);
+        } else if (headwear === 9) {
+            // Circlet: slim gold band and central jewel.
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(17, 13, 30, 2);
+            targetCtx.fillRect(19, 11, 3, 3);
+            targetCtx.fillRect(42, 11, 3, 3);
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(30, 10, 4, 4);
+        } else if (headwear === 12) {
+            // Bandana: tied cloth across the brow with a small trailing knot.
+            targetCtx.fillStyle = '#991b1b';
+            targetCtx.fillRect(16, 12, 32, 6);
+            targetCtx.fillRect(43, 15, 7, 7);
+            targetCtx.fillStyle = '#ef4444';
+            targetCtx.fillRect(19, 13, 25, 2);
+            targetCtx.fillStyle = '#fca5a5';
+            targetCtx.fillRect(22, 15, 5, 1);
+        } else if (headwear === 13) {
+            // Crown: gold stepped coronet with three unmistakable points.
+            targetCtx.fillStyle = '#a16207';
+            targetCtx.fillRect(17, 9, 30, 8);
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(17, 12, 30, 4);
+            targetCtx.fillRect(17, 5, 5, 8);
+            targetCtx.fillRect(29, 2, 6, 11);
+            targetCtx.fillRect(42, 5, 5, 8);
+            targetCtx.fillStyle = '#dc2626';
+            targetCtx.fillRect(30, 7, 4, 4);
+            targetCtx.fillStyle = '#38bdf8';
+            targetCtx.fillRect(20, 10, 3, 3);
+            targetCtx.fillRect(41, 10, 3, 3);
+        } else if (headwear === 15) {
+            // Turban: layered wrapped cloth with a central jewel.
+            targetCtx.fillStyle = '#1e3a8a';
+            targetCtx.fillRect(16, 8, 32, 10);
+            targetCtx.fillRect(19, 5, 26, 5);
+            targetCtx.fillRect(13, 14, 38, 4);
+            targetCtx.fillStyle = '#60a5fa';
+            targetCtx.fillRect(19, 9, 26, 2);
+            targetCtx.fillRect(17, 14, 30, 2);
+            targetCtx.fillStyle = '#facc15';
+            targetCtx.fillRect(30, 8, 5, 5);
+        } else if (headwear === 16) {
+            // Animal-pelt hood: broad fur crown with ear tufts.
+            targetCtx.fillStyle = '#78350f';
+            targetCtx.fillRect(16, 8, 32, 10);
+            targetCtx.fillRect(13, 12, 7, 9);
+            targetCtx.fillRect(44, 12, 7, 9);
+            targetCtx.fillStyle = '#d6b58c';
+            targetCtx.fillRect(12, 7, 7, 7);
+            targetCtx.fillRect(45, 7, 7, 7);
+            targetCtx.fillRect(20, 9, 24, 3);
+        }
+
+        // 5. Eyebrows (Always tinted with hair color)
+        targetCtx.fillStyle = hair.dark;
+        if (isFemale) {
+            if (state.portraitMood === 'grin') {
+                targetCtx.fillRect(21, 20, 7, 1);
+                targetCtx.fillRect(36, 20, 7, 1);
+            } else {
+                targetCtx.fillRect(21, 21, 7, 1);
+                targetCtx.fillRect(36, 21, 7, 1);
+            }
+        } else {
+            if (state.portraitMood === 'grin') {
+                targetCtx.fillRect(21, 20, 8, 2);
+                targetCtx.fillRect(35, 20, 8, 2);
+            } else {
+                targetCtx.fillRect(21, 21, 8, 2);
+                targetCtx.fillRect(35, 21, 8, 2);
+            }
+        }
+
+        const focusIdx = !previewMode && (state.selectedSlot !== -1 ? state.selectedSlot : state.hoveredSlot);
+        const eyeShift = (focusIdx !== false && focusIdx !== -1)
+            ? (focusIdx < 2 ? -2 : 2)
+            : state.lookDir;
+
+        // 6. Eyes & Eyelashes
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.fillRect(22, 24, 7, 4);
+        targetCtx.fillRect(35, 24, 7, 4);
+
+        if (isFemale) {
+            targetCtx.fillStyle = '#09090b';
+            targetCtx.fillRect(21, 23, 8, 1);
+            targetCtx.fillRect(35, 23, 8, 1);
+        }
+
+        targetCtx.fillStyle = (!previewMode && state.hp <= 5) ? '#dc2626' : skin.eye;
+        targetCtx.fillRect(24 + eyeShift, 24, 3, 4);
+        targetCtx.fillRect(37 + eyeShift, 24, 3, 4);
+
+        // 7. Nose
+        targetCtx.fillStyle = skin.shade;
+        targetCtx.fillRect(isFemale ? 31 : 30, 27, isFemale ? 2 : 4, 7);
+
+        // 8. Mouth & Orc Tusks (unless covered by Male Wizard/Dwarf beard)
+        const hasFullBeard = !isFemale && (archId === 'wizard' || archId === 'dwarf');
+        if (!hasFullBeard) {
+            if (state.portraitMood === 'grin') {
+                targetCtx.fillStyle = '#451a03';
+                targetCtx.fillRect(23, 37, 18, 5);
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.fillRect(24, 38, 16, 3);
+            } else if (!previewMode && state.portraitMood === 'ouch') {
+                targetCtx.fillStyle = '#7f1d1d';
+                targetCtx.fillRect(25, 36, 14, 6);
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.fillRect(26, 36, 12, 2);
+            } else {
+                targetCtx.fillStyle = isFemale ? '#9f3a3a' : skin.shade;
+                targetCtx.fillRect(isFemale ? 26 : 25, 38, isFemale ? 12 : 14, 2);
+                if (!previewMode && state.hp <= 10) {
+                    targetCtx.fillStyle = '#ffffff';
+                    targetCtx.fillRect(26, 37, 12, 2);
+                }
+            }
+        }
+
+        // Orc lower tusks
+        if (archId === 'orc') {
+            targetCtx.fillStyle = '#fef08a';
+            targetCtx.fillRect(23, 35, 2, 4);
+            targetCtx.fillRect(39, 35, 2, 4);
+        }
+
+        // 8a. Player-selected face accessory. Drawn over the face so each
+        // option remains independent of gender, hairstyle, and headwear.
+        const faceAccessory = state.appearance.faceAccessory;
+        if (faceAccessory === 1) {
+            // Moustache: a joined, arched n-shape with a dark outline for depth.
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fillRect(22, 34, 7, 3);
+            targetCtx.fillRect(25, 32, 7, 5);
+            targetCtx.fillRect(29, 33, 6, 4);
+            targetCtx.fillRect(32, 32, 7, 5);
+            targetCtx.fillRect(35, 34, 7, 3);
+            targetCtx.fillRect(27, 35, 10, 2);
+            targetCtx.fillStyle = hair.main;
+            targetCtx.fillRect(24, 34, 5, 2);
+            targetCtx.fillRect(27, 33, 4, 3);
+            targetCtx.fillRect(30, 34, 4, 2);
+            targetCtx.fillRect(33, 33, 4, 3);
+            targetCtx.fillRect(36, 34, 4, 2);
+        } else if (faceAccessory === 2) {
+            // Full beard: solid dark base with a scooped upper edge and a
+            // chestnut, outlined moustache layered over the beard.
+            targetCtx.beginPath();
+            targetCtx.moveTo(18, 35);
+            targetCtx.quadraticCurveTo(32, 43, 46, 35);
+            targetCtx.lineTo(46, 43);
+            targetCtx.lineTo(44, 46);
+            targetCtx.lineTo(40, 49);
+            targetCtx.lineTo(24, 49);
+            targetCtx.lineTo(20, 46);
+            targetCtx.lineTo(18, 43);
+            targetCtx.closePath();
+            targetCtx.fillStyle = hair.dark;
+            targetCtx.fill();
+
+            // One continuous inverted arch, with short sides descending
+            // on either side of the mouth.
+            const drawBeardMoustache = () => {
+                targetCtx.beginPath();
+                targetCtx.moveTo(25, 45);
+                targetCtx.lineTo(25, 41);
+                targetCtx.bezierCurveTo(25, 33, 39, 33, 39, 41);
+                targetCtx.lineTo(39, 45);
+            };
+            targetCtx.lineCap = 'butt';
+            targetCtx.lineJoin = 'round';
+            drawBeardMoustache();
+            targetCtx.strokeStyle = hair.dark;
+            targetCtx.lineWidth = 4;
+            targetCtx.stroke();
+            drawBeardMoustache();
+            targetCtx.strokeStyle = hair.main;
+            targetCtx.lineWidth = 2;
+            targetCtx.stroke();
+        } else if (faceAccessory === 3) {
+            // Stubble: tiny, irregular beard-shadow pixels along jaw and chin.
+            targetCtx.fillStyle = hair.dark;
+            [[22,36],[26,39],[30,37],[35,39],[40,36],[24,42],[29,43],[35,43],[39,41]].forEach(([x,y]) => {
+                targetCtx.fillRect(x, y, 2, 1);
+            });
+        } else if (faceAccessory === 4) {
+            // War paint: bold, asymmetrical red warrior markings.
+            targetCtx.fillStyle = '#991b1b';
+            // Two parallel war-paint stripes on each cheek: = =
+            targetCtx.fillRect(18, 29, 9, 2);
+            targetCtx.fillRect(18, 33, 9, 2);
+            targetCtx.fillRect(37, 29, 9, 2);
+            targetCtx.fillRect(37, 33, 9, 2);
+            targetCtx.fillStyle = '#ef4444';
+            targetCtx.fillRect(19, 29, 7, 1);
+            targetCtx.fillRect(19, 33, 7, 1);
+            targetCtx.fillRect(38, 29, 7, 1);
+            targetCtx.fillRect(38, 33, 7, 1);
+        } else if (faceAccessory === 5) {
+            // Makeup: subtle coloured eyelids and a richer lip.
+            targetCtx.fillStyle = '#a21caf';
+            targetCtx.fillRect(21, 22, 9, 2);
+            targetCtx.fillRect(34, 22, 9, 2);
+            targetCtx.fillStyle = '#be123c';
+            targetCtx.fillRect(27, 38, 10, 2);
+            targetCtx.fillStyle = '#f9a8d4';
+            targetCtx.fillRect(28, 38, 3, 1);
+        } else if (faceAccessory === 6) {
+            // Eye patch with a leather strap across the brow and temple.
+            targetCtx.fillStyle = '#292524';
+            targetCtx.fillRect(17, 21, 31, 2);
+            targetCtx.fillRect(20, 22, 12, 9);
+            targetCtx.fillStyle = '#57534e';
+            targetCtx.fillRect(21, 23, 10, 2);
+            targetCtx.fillStyle = '#1c1917';
+            targetCtx.fillRect(22, 25, 7, 5);
+            targetCtx.fillStyle = '#a8a29e';
+            targetCtx.fillRect(24, 26, 3, 1);
+        }
+
+        // 9. Battle Damage Blood (only in active dungeon run)
+        if (!previewMode) {
+            if (state.hp <= 15) {
+                targetCtx.fillStyle = '#b91c1c';
+                targetCtx.fillRect(20, 32, 3, 4);
+            }
+            if (state.hp <= 10) {
+                targetCtx.fillStyle = '#dc2626';
+                targetCtx.fillRect(40, 17, 3, 9);
+                targetCtx.fillRect(29, 40, 3, 5);
+            }
+            if (state.hp <= 5) {
+                targetCtx.fillStyle = '#991b1b';
+                targetCtx.fillRect(19, 25, 4, 14);
+                targetCtx.fillRect(37, 33, 6, 10);
+            }
+        }
+    }
+
+function renderSplashPortrait() {
+  const canvas = document.getElementById('splash-portrait-canvas');
+  if (canvas) renderDoomPortraitTo(canvas.getContext('2d'), true);
 }
-function drawPortrait(canvas, appearance) {
-  const ctx=canvas.getContext('2d'); ctx.imageSmoothingEnabled=false; ctx.clearRect(0,0,64,64);
-  const a=appearance, skin=SKIN[a.skinColor], hair=HAIR[a.hairColor], cloth=CLOTH[a.clothingColor];
-  const female=a.gender===1, nb=a.gender===2;
-  const left=female?13:(nb?11:9), right=female?51:(nb?53:55), width=right-left;
-  ctx.fillStyle='#141418'; ctx.fillRect(0,0,64,64);
-  // shoulders and clothing silhouette
-  ctx.fillStyle=cloth[0]; ctx.fillRect(left,48,width,16); ctx.fillStyle=cloth[1]; ctx.fillRect(left+3,49,width-6,3);
-  if(a.clothing===1 || a.clothing===3 || a.clothing===7) {
-    ctx.fillStyle='#292018'; ctx.fillRect(left+3,49,10,9); ctx.fillRect(right-13,49,10,9);
-    ctx.fillStyle=cloth[1]; ctx.fillRect(left+5,50,6,4); ctx.fillRect(right-11,50,6,4);
+
+function fitPortraitName() {
+  const label = document.getElementById('portrait-label');
+  if (!label) return;
+  let size = window.matchMedia('(min-width: 640px)').matches ? 9 : 8;
+  const minSize = 5;
+  label.style.fontSize = `${size}px`;
+  while (label.scrollWidth > label.clientWidth && size > minSize) {
+    size = Math.max(minSize, size - 0.25);
+    label.style.fontSize = `${size}px`;
   }
-  if(a.clothing===2) { ctx.fillStyle='#94a3b8'; ctx.fillRect(left,47,15,12); ctx.fillRect(right-15,47,15,12); ctx.fillStyle='#cbd5e1'; ctx.fillRect(left+2,48,11,3); ctx.fillRect(right-13,48,11,3); }
-  if(a.clothing===4) { ctx.fillStyle='#1c1917'; ctx.fillRect(13,48,38,16); ctx.fillStyle=cloth[1]; ctx.fillRect(29,50,6,14); }
-  if(a.clothing===5) { ctx.fillStyle='#78350f'; ctx.fillRect(9,49,46,15); ctx.fillStyle='#d6b58c'; ctx.fillRect(12,48,8,7); ctx.fillRect(44,48,8,7); }
-  if(a.clothing===6) { ctx.fillStyle=cloth[1]; ctx.fillRect(22,49,20,15); ctx.fillStyle='#e9d5ff'; ctx.fillRect(29,49,6,15); }
-  // neck, ears and face
-  ctx.fillStyle=skin[1]; ctx.fillRect(27,39,10,13); ctx.fillStyle=skin[0]; ctx.fillRect(17,17,30,28);
-  ctx.fillStyle=skin[1]; ctx.fillRect(17,31,4,9); ctx.fillRect(43,31,4,9); ctx.fillRect(21,40,22,4);
-  // hairstyle
-  ctx.fillStyle=hair[0];
-  const styles=[
-    ()=>{},()=>{ctx.fillRect(18,9,28,8);ctx.fillRect(16,14,5,12);ctx.fillRect(43,14,5,12);},
-    ()=>{ctx.fillRect(17,9,30,8);ctx.fillRect(15,14,5,22);ctx.fillRect(44,14,5,22);},
-    ()=>{ctx.fillRect(16,8,32,9);ctx.fillRect(14,14,6,32);ctx.fillRect(44,14,6,32);},
-    ()=>{ctx.fillRect(16,8,32,9);ctx.fillRect(13,14,7,17);ctx.fillRect(44,14,7,17);ctx.fillRect(25,13,7,7);},
-    ()=>{ctx.fillRect(20,9,24,8);[[17,12],[22,7],[29,6],[36,7],[43,11],[15,18],[45,18]].forEach(([x,y])=>ctx.fillRect(x,y,6,6));},
-    ()=>{ctx.fillRect(19,8,29,8);ctx.fillRect(42,16,7,20);ctx.fillStyle=hair[1];ctx.fillRect(16,15,3,13);},
-    ()=>{ctx.fillRect(27,4,10,14);ctx.fillRect(29,2,6,4);ctx.fillStyle=hair[1];ctx.fillRect(18,14,4,9);ctx.fillRect(42,14,4,9);},
-    ()=>{ctx.fillRect(18,9,28,8);ctx.fillRect(16,14,5,16);ctx.fillRect(43,14,5,16);},
-    ()=>{ctx.fillRect(17,9,30,8);ctx.fillRect(14,26,6,19);ctx.fillRect(44,26,6,19);}
-  ];
-  styles[a.hairStyle]();
-  // headwear drawn over the hair
-  if(a.headwear!==0) {
-    const helmet=[1,2,3,4,10,11].includes(a.headwear);
-    ctx.fillStyle=helmet?'#64748b':(a.headwear===5||a.headwear===16?'#292524':cloth[0]);
-    if(a.headwear===6||a.headwear===14) { ctx.fillRect(10,12,44,4);ctx.fillRect(18,8,28,5);ctx.beginPath();ctx.moveTo(32,0);ctx.lineTo(18,12);ctx.lineTo(46,12);ctx.fill(); }
-    else if(a.headwear===13) {ctx.fillRect(17,9,30,7);ctx.fillRect(17,5,5,8);ctx.fillRect(29,2,6,11);ctx.fillRect(42,5,5,8);ctx.fillStyle='#facc15';ctx.fillRect(17,12,30,3);}
-    else {ctx.fillRect(17,6,30,11);ctx.fillRect(14,13,36,4);if(a.headwear===4||a.headwear===10){ctx.fillRect(9,1,6,7);ctx.fillRect(49,1,6,7);}}
-  }
-  // eyes, nose and expression
-  ctx.fillStyle=hair[1]; ctx.fillRect(21,20,8,2);ctx.fillRect(35,20,8,2);
-  ctx.fillStyle='#fff';ctx.fillRect(22,24,7,4);ctx.fillRect(35,24,7,4);
-  ctx.fillStyle=SKIN[a.skinColor][0];ctx.fillRect(24,24,3,4);ctx.fillRect(37,24,3,4);
-  ctx.fillStyle=skin[1];ctx.fillRect(female?31:30,28,female?2:4,7);
-  ctx.fillStyle='#451a03';ctx.fillRect(24,37,16,4);ctx.fillStyle='#fff';ctx.fillRect(25,38,14,2);
-  // selected face details
-  if(a.faceAccessory===1||a.faceAccessory===2){ctx.fillStyle=hair[1];ctx.fillRect(22,34,7,3);ctx.fillRect(27,33,10,5);ctx.fillRect(35,34,7,3);if(a.faceAccessory===2)ctx.fillRect(20,39,24,9);}
-  if(a.faceAccessory===3){ctx.fillStyle=hair[1];[[22,36],[26,39],[30,37],[35,39],[40,36],[24,42],[35,43]].forEach(([x,y])=>ctx.fillRect(x,y,2,1));}
-  if(a.faceAccessory===4){ctx.fillStyle='#991b1b';ctx.fillRect(18,29,9,2);ctx.fillRect(37,33,9,2);}
-  if(a.faceAccessory===5){ctx.fillStyle='#a21caf';ctx.fillRect(21,22,9,2);ctx.fillRect(34,22,9,2);}
-  if(a.faceAccessory===6){ctx.fillStyle='#292524';ctx.fillRect(17,21,31,2);ctx.fillRect(20,22,12,9);ctx.fillStyle='#a8a29e';ctx.fillRect(22,25,7,3);}
-  // portrait border and small highlight
-  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(0,0,64,1);ctx.fillRect(0,0,1,64);
 }
-function refresh() {
-  KEYS.forEach(key=>{const label=document.getElementById('opt-'+key);if(label)label.textContent=PARTS[key][state.appearance[key]];});
-  document.getElementById('portrait-label').textContent=state.name;
-  drawPortrait(document.getElementById('splash-portrait-canvas'),state.appearance);
+
+function syncSplashUI() {
+  ['gender','skinColor','hairStyle','hairColor','faceAccessory','clothing','clothingColor','headwear'].forEach(part => {
+    const label = document.getElementById('opt-' + part);
+    if (label) label.textContent = PORTRAIT_OPTIONS[part][state.appearance[part]].name;
+  });
+  const cleanName = (document.getElementById('hero-name-input').value || '').trim().toUpperCase() || 'HERO';
+  state.heroName = cleanName;
+  document.getElementById('portrait-label').textContent = cleanName;
+  fitPortraitName();
+  renderSplashPortrait();
 }
-export function initCharacterCreator({onEnter} = {}) {
-  const options=document.getElementById('appearance-options');
-  options.innerHTML=KEYS.map(key=>`<div class="appearance-row"><span class="appearance-name">${({skinColor:'Skin Colour',hairStyle:'Hair Style',hairColor:'Hair Colour',faceAccessory:'Face Details',clothingColor:'Clothing Colour'}[key]||key.replace(/[A-Z]/g,m=>' '+m).replace(/^./,m=>m.toUpperCase()))}</span><span class="appearance-value" id="opt-${key}"></span><span class="cycle-controls"><button class="doom-btn cycle-btn" type="button" data-part="${key}" data-dir="-1" aria-label="Previous ${key}">‹</button><button class="doom-btn cycle-btn" type="button" data-part="${key}" data-dir="1" aria-label="Next ${key}">›</button></span></div>`).join('');
-  const nameInput=document.getElementById('hero-name-input');
-  nameInput.addEventListener('input',()=>{state.name=nameInput.value.toUpperCase().replace(/[^A-Z0-9 -]/g,'').slice(0,9);nameInput.value=state.name;refresh();});
-  document.getElementById('random-name-btn').addEventListener('click',()=>{state.name=randomName();nameInput.value=state.name;refresh();});
-  document.getElementById('splash-random-btn').addEventListener('click',()=>{KEYS.forEach(key=>state.appearance[key]=Math.floor(Math.random()*PARTS[key].length));refresh();});
-  options.addEventListener('click',event=>{const btn=event.target.closest('[data-part]');if(!btn)return;const key=btn.dataset.part;const len=PARTS[key].length;state.appearance[key]=(state.appearance[key]+Number(btn.dataset.dir)+len)%len;refresh();});
-  document.getElementById('enter-dungeon-btn').addEventListener('click',()=>{if(onEnter)onEnter({name:state.name,appearance:{...state.appearance}});document.getElementById('splash-modal').classList.add('creator-hidden');});
-  refresh();
-  return {getCharacter:()=>({name:state.name,appearance:{...state.appearance}}),randomiseAppearance:()=>{KEYS.forEach(key=>state.appearance[key]=Math.floor(Math.random()*PARTS[key].length));refresh();},randomiseName:()=>{state.name=randomName();nameInput.value=state.name;refresh();}};
+
+export function initCharacterCreator({ onEnter } = {}) {
+  document.querySelectorAll('[data-part]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const part = btn.getAttribute('data-part');
+      const dir = parseInt(btn.getAttribute('data-dir'), 10);
+      const len = PORTRAIT_OPTIONS[part].length;
+      state.appearance[part] = (state.appearance[part] + dir + len) % len;
+      state.portraitMood = 'grin';
+      state.portraitMoodTimer = 0.6;
+      syncSplashUI();
+    });
+  });
+
+  document.getElementById('splash-random-btn').addEventListener('click', () => {
+    for (const key of ['gender','skinColor','hairStyle','hairColor','faceAccessory','clothing','clothingColor','headwear']) {
+      state.appearance[key] = Math.floor(Math.random() * PORTRAIT_OPTIONS[key].length);
+    }
+    state.portraitMood = 'grin';
+    state.portraitMoodTimer = 0.8;
+    syncSplashUI();
+  });
+
+  document.getElementById('random-name-btn').addEventListener('click', () => {
+    const generated = generateAlternatingName();
+    const nameInput = document.getElementById('hero-name-input');
+    nameInput.value = generated;
+    state.heroName = generated;
+    document.getElementById('portrait-label').textContent = generated;
+    fitPortraitName();
+    state.portraitMood = 'grin';
+    state.portraitMoodTimer = 0.6;
+    renderSplashPortrait();
+  });
+
+  document.getElementById('hero-name-input').addEventListener('input', () => {
+    const nameInput = document.getElementById('hero-name-input');
+    nameInput.value = nameInput.value.slice(0, 9);
+    const val = nameInput.value.trim().toUpperCase() || 'HERO';
+    state.heroName = val;
+    document.getElementById('portrait-label').textContent = val;
+    fitPortraitName();
+  });
+
+  document.getElementById('enter-dungeon-btn').addEventListener('click', () => {
+    if (onEnter) onEnter({ name: state.heroName, appearance: { ...state.appearance } });
+    document.getElementById('splash-modal').classList.add('hidden');
+  });
+
+  syncSplashUI();
+  return {
+    getCharacter: () => ({ name: state.heroName, appearance: { ...state.appearance } }),
+    randomiseAppearance: () => {
+      for (const key of Object.keys(state.appearance)) state.appearance[key] = Math.floor(Math.random() * PORTRAIT_OPTIONS[key].length);
+      syncSplashUI();
+    },
+    randomiseName: () => {
+      const value = generateAlternatingName();
+      document.getElementById('hero-name-input').value = value;
+      state.heroName = value;
+      syncSplashUI();
+    }
+  };
 }
