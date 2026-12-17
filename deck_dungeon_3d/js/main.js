@@ -4,7 +4,15 @@ import { SPRITES } from './sprites.js';
 import { createVoxelSprite, createPickupBeacon, createFirstPersonArms } from './voxels.js';
 
 let playerCharacter = null;
-initCharacterCreator({ onEnter: (character) => { playerCharacter = character; } });
+initCharacterCreator({ onEnter: (character) => {
+    playerCharacter = character;
+    window.__deckDungeonCharacter = character;
+    const source = document.getElementById('splash-portrait-canvas');
+    const target = document.getElementById('portrait-canvas');
+    if (source && target) { const ctx = target.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(source, 0, 0, 64, 64); }
+    const label = document.getElementById('portrait-label');
+    if (label) label.textContent = character.name;
+} });
 
 const canvas = document.getElementById('dungeon-canvas');
 const dungeon = createDungeonScene(canvas);
@@ -120,7 +128,7 @@ updateTorchHUD(initialNorthCount);
 fleeBtn.addEventListener('click', function () {
     if (isTurning || isProgressing) return;
     isTurning = true;
-    turnBtn.disabled = true;
+    fleeBtn.disabled = true;
     undoBtn.disabled = true;
     startYaw = camera.rotation.y;
     previousYaw = startYaw;
@@ -213,8 +221,8 @@ function animate(now) {
             const behindLantern = facingNorth ? southLantern : northLantern;
             setLanternPresent(behindLantern, false);
             isTurning = false;
-            turnBtn.disabled = false;
-            progressBtn.disabled = false;
+            fleeBtn.disabled = false;
+            undoBtn.disabled = false;
         }
     }
 
@@ -259,8 +267,8 @@ function animate(now) {
         } else if (elapsed > FADE_IN_END) {
             fadeOverlay.style.opacity = 0;
             isProgressing = false;
-            turnBtn.disabled = false;
-            progressBtn.disabled = false;
+            fleeBtn.disabled = false;
+            undoBtn.disabled = false;
         }
     }
 
