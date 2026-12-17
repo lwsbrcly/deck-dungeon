@@ -2,10 +2,12 @@ import { initCharacterCreator } from './character-creator.js';
 import { ROOM_L, createDungeonScene } from './scene.js';
 import { SPRITES } from './sprites.js';
 import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
+import { createGameState, getGameSummary, canFleeRoom, fleeRoom } from './game.js';
 import { createVoxelSprite, createPickupBeacon, createFirstPersonArms } from './voxels.js';
 
 let playerCharacter = null;
 let playerRun = null;
+let playerGame = null;
 initCharacterCreator({ onEnter: (character) => {
     const deckIdInput = document.getElementById('deck-id-input');
     const deckIdError = document.getElementById('deck-id-error');
@@ -13,6 +15,7 @@ initCharacterCreator({ onEnter: (character) => {
 
     try {
         playerRun = createDeckFromId(deckId);
+        playerGame = createGameState(playerRun);
     } catch (error) {
         deckIdError.textContent = error.message;
         deckIdError.classList.remove('hidden');
@@ -25,8 +28,14 @@ initCharacterCreator({ onEnter: (character) => {
     playerCharacter = character;
     window.__deckDungeonCharacter = character;
     window.__deckDungeonRun = playerRun;
-    document.getElementById('hud-room-num').textContent = '1/' + ROOM_COUNT;
-    document.getElementById('hud-deck-count').textContent = DECK_SIZE + '/' + DECK_SIZE;
+    window.__deckDungeonGame = playerGame;
+    const gameSummary = getGameSummary(playerGame);
+    document.getElementById('hud-room-num').textContent = gameSummary.roomNumber + '/' + ROOM_COUNT;
+    document.getElementById('hud-deck-count').textContent = gameSummary.deckRemaining + '/' + DECK_SIZE;
+    document.getElementById('hud-hp-num').textContent = gameSummary.hp + '/' + gameSummary.maxHp;
+    document.getElementById('hud-weapon-name').textContent = gameSummary.weapon.name + ' (' + gameSummary.weapon.value + ')';
+    document.getElementById('hud-weapon-cap-badge').textContent = 'Max target - Any';
+    document.getElementById('hud-weapon-history').textContent = '—';
     const source = document.getElementById('splash-portrait-canvas');
     const target = document.getElementById('portrait-canvas');
     if (source && target) { const ctx = target.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(source, 0, 0, 64, 64); }
