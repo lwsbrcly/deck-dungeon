@@ -99,7 +99,7 @@ function refresh() {
   document.getElementById('portrait-label').textContent=state.name;
   drawPortrait(document.getElementById('splash-portrait-canvas'),state.appearance);
 }
-export function initCharacterCreator() {
+export function initCharacterCreator({onEnter} = {}) {
   const options=document.getElementById('appearance-options');
   options.innerHTML=KEYS.map(key=>`<div class="appearance-row"><span class="appearance-name">${({skinColor:'Skin Colour',hairStyle:'Hair Style',hairColor:'Hair Colour',faceAccessory:'Face Details',clothingColor:'Clothing Colour'}[key]||key.replace(/[A-Z]/g,m=>' '+m).replace(/^./,m=>m.toUpperCase()))}</span><span class="appearance-value" id="opt-${key}"></span><span class="cycle-controls"><button class="doom-btn cycle-btn" type="button" data-part="${key}" data-dir="-1" aria-label="Previous ${key}">‹</button><button class="doom-btn cycle-btn" type="button" data-part="${key}" data-dir="1" aria-label="Next ${key}">›</button></span></div>`).join('');
   const nameInput=document.getElementById('hero-name-input');
@@ -107,7 +107,7 @@ export function initCharacterCreator() {
   document.getElementById('random-name-btn').addEventListener('click',()=>{state.name=randomName();nameInput.value=state.name;refresh();});
   document.getElementById('splash-random-btn').addEventListener('click',()=>{KEYS.forEach(key=>state.appearance[key]=Math.floor(Math.random()*PARTS[key].length));refresh();});
   options.addEventListener('click',event=>{const btn=event.target.closest('[data-part]');if(!btn)return;const key=btn.dataset.part;const len=PARTS[key].length;state.appearance[key]=(state.appearance[key]+Number(btn.dataset.dir)+len)%len;refresh();});
-  document.getElementById('enter-dungeon-btn').addEventListener('click',()=>{document.getElementById('splash-modal').classList.add('creator-hidden');});
+  document.getElementById('enter-dungeon-btn').addEventListener('click',()=>{if(onEnter)onEnter({name:state.name,appearance:{...state.appearance}});document.getElementById('splash-modal').classList.add('creator-hidden');});
   refresh();
   return {getCharacter:()=>({name:state.name,appearance:{...state.appearance}}),randomiseAppearance:()=>{KEYS.forEach(key=>state.appearance[key]=Math.floor(Math.random()*PARTS[key].length));refresh();},randomiseName:()=>{state.name=randomName();nameInput.value=state.name;refresh();}};
 }
