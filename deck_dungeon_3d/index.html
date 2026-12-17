@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/character-creator.css">
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
@@ -25,45 +26,128 @@
     <div id="fade-overlay"></div>
     <canvas id="dungeon-canvas"></canvas>
 
-    <section id="splash-modal" class="creator-overlay" aria-label="Character creation">
-      <div class="creator-panel">
-        <header class="creator-header">
-          <div class="creator-title">DECK DUNGEON 3D</div>
-          <p>1993 DUNGEON CRAWLER // CREATE YOUR SCOUNDREL</p>
-        </header>
-        <div class="creator-content">
-          <section class="name-panel">
-            <div class="field-heading">
-              <label for="hero-name-input">SCOUNDREL NAME</label>
-              <button type="button" id="random-name-btn" class="doom-btn small-btn">🎲 RANDOM NAME</button>
+    <!-- TITLE / CHARACTER CREATOR SPLASH SCREEN -->
+    <div id="splash-modal" class="fixed inset-0 bg-black/90 flex items-center justify-center p-2 sm:p-4 z-40">
+        <div class="doom-panel max-w-2xl w-full max-h-[94dvh] flex flex-col rounded-md shadow-2xl overflow-hidden">
+            <!-- Splash Header -->
+            <div class="p-3 sm:p-4 bg-[#1c1c22] border-b-2 border-stone-700 text-center">
+                <div class="font-pixel text-base sm:text-2xl text-amber-400 tracking-wider drop-shadow-[3px_3px_0_#000]">DECK DUNGEON 3D</div>
+                <div class="text-sm sm:text-lg text-stone-300 mt-1 tracking-wide">1993 DUNGEON CRAWLER // CREATE YOUR SCOUNDREL</div>
             </div>
-            <input id="hero-name-input" type="text" maxlength="9" value="HERO" placeholder="HERO" autocomplete="off" spellcheck="false">
-          </section>
 
-          <div class="creator-grid">
-            <section class="portrait-panel">
-              <div class="portrait-frame">
-                <canvas id="splash-portrait-canvas" width="64" height="64" aria-label="Character portrait"></canvas>
-              </div>
-              <div id="portrait-label" class="portrait-label">HERO</div>
-              <button type="button" id="splash-random-btn" class="doom-btn randomise-btn">🎲 RANDOMISE LOOK</button>
-            </section>
+            <!-- Splash Body: Important controls first, then name and character creation -->
+            <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+                <!-- Hero Name Input: full-width at the top -->
+                <div class="md:col-span-12 doom-inset p-2.5 rounded">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="hero-name-input" class="font-pixel text-[9px] sm:text-[10px] text-amber-400">SCOUNDREL NAME</label>
+                        <button type="button" id="random-name-btn" class="doom-btn px-2 py-0.5 text-xs sm:text-sm font-bold text-amber-300 rounded" title="Generate a random alternating name (length 3–9, mean 6)">
+                            🎲 RANDOM NAME
+                        </button>
+                    </div>
+                    <input id="hero-name-input" type="text" maxlength="9" value="HERO" placeholder="HERO"
+                        class="w-full bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1.5 font-pixel text-xs sm:text-sm text-white uppercase rounded" />
+                </div>
 
-            <section class="options-panel" aria-label="Appearance options">
-              <div class="options-heading">APPEARANCE</div>
-              <div id="appearance-options"></div>
-            </section>
-          </div>
+                <!-- Live Animated Portrait & Cycle Controls -->
+                <div class="md:col-span-5 doom-inset p-3 rounded flex flex-row items-center justify-center gap-3">
+                    <div class="relative shrink-0 p-1.5 bg-stone-950 border-2 border-stone-600 rounded shadow-inner">
+                        <canvas id="splash-portrait-canvas" width="64" height="64" class="w-28 h-28 sm:w-32 sm:h-32 object-contain block"></canvas>
+                    </div>
+                    <button type="button" id="splash-random-btn" class="doom-btn flex-1 min-w-0 self-stretch py-2 px-2 text-sm sm:text-base font-bold text-amber-300 rounded leading-tight">
+                        🎲 RANDOMISE LOOK
+                    </button>
+                </div>
 
-          <section class="deck-panel">
-            <label for="deck-id-input">DECK ID <span>(OPTIONAL FOR NOW)</span></label>
-            <input id="deck-id-input" type="text" maxlength="11" placeholder="ENTER DECK ID" autocomplete="off" spellcheck="false">
-            <p>Deck loading and ID generation will be connected in a later step.</p>
-          </section>
-          <button type="button" id="enter-dungeon-btn" class="doom-btn enter-btn">ENTER DUNGEON</button>
+                <!-- Appearance Cyclers, Difficulty & Audio -->
+                <div class="md:col-span-7 flex flex-col justify-start gap-2.5">
+                    <!-- Eight independent portrait customisation categories -->
+                    <div class="doom-inset p-2.5 rounded space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Gender</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="gender" data-dir="-1" aria-label="Previous Gender" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-gender" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="gender" data-dir="1" aria-label="Next Gender" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Skin Colour</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="skinColor" data-dir="-1" aria-label="Previous Skin Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-skinColor" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="skinColor" data-dir="1" aria-label="Next Skin Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Hair Style</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="hairStyle" data-dir="-1" aria-label="Previous Hair Style" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-hairStyle" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="hairStyle" data-dir="1" aria-label="Next Hair Style" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Hair Colour</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="hairColor" data-dir="-1" aria-label="Previous Hair Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-hairColor" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="hairColor" data-dir="1" aria-label="Next Hair Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Face Details</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="faceAccessory" data-dir="-1" aria-label="Previous Face Details" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-faceAccessory" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="faceAccessory" data-dir="1" aria-label="Next Face Details" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Clothing</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="clothing" data-dir="-1" aria-label="Previous Clothing" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-clothing" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="clothing" data-dir="1" aria-label="Next Clothing" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Clothing Colour</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="clothingColor" data-dir="-1" aria-label="Previous Clothing Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-clothingColor" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="clothingColor" data-dir="1" aria-label="Next Clothing Colour" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm text-stone-400 uppercase">Headwear</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-part="headwear" data-dir="-1" aria-label="Previous Headwear" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&lt;</button>
+                                <span id="opt-headwear" class="w-28 sm:w-32 text-center text-sm sm:text-base font-bold text-stone-100 truncate">—</span>
+                                <button type="button" data-part="headwear" data-dir="1" aria-label="Next Headwear" class="doom-btn px-2.5 py-0.5 text-base font-bold rounded">&gt;</button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- Original splash footer; Deck ID is intentionally not wired yet. -->
+            <div class="p-3 sm:p-4 bg-[#1c1c22] border-t-2 border-stone-700 space-y-2">
+                <button type="button" id="enter-dungeon-btn" class="doom-btn doom-btn-gold w-full py-3 sm:py-3.5 font-pixel text-xs sm:text-base text-amber-100 tracking-wider rounded shadow-lg">
+                    ⚔️ ENTER DUNGEON
+                </button>
+                <div class="flex items-center gap-2">
+                    <label for="deck-id-input" class="font-pixel text-[9px] sm:text-[10px] text-stone-400 shrink-0">DECK ID</label>
+                    <input id="deck-id-input" type="text" maxlength="11" placeholder="ENTER DECK ID (OPTIONAL)"
+                        class="flex-1 min-w-0 bg-stone-950 border-2 border-stone-600 focus:border-amber-400 outline-none px-2.5 py-1 font-mono text-xs sm:text-sm text-amber-200 rounded" />
+                </div>
+                <div id="deck-id-error" class="hidden text-xs sm:text-sm text-red-400 font-bold text-center"></div>
+            </div>
         </div>
-      </div>
-    </section>
+    </div>
+
 
     <script type="module" src="js/main.js"></script>
 </body>
