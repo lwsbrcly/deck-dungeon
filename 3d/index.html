@@ -4119,7 +4119,11 @@
     }
 
     function drawFleeTexturedWall(ctx, texture, worldPoints, toCamera, project, near) {
-        const cameraPoints = worldPoints.map(toCamera);
+        const uv = [
+            {u:0,v:texture.height},{u:texture.width,v:texture.height},
+            {u:texture.width,v:0},{u:0,v:0}
+        ];
+        const cameraPoints = worldPoints.map((p,i)=>({...toCamera(p),...uv[i]}));
         const clipped = [];
         for (let i = 0; i < cameraPoints.length; i++) {
             const a = cameraPoints[i], b = cameraPoints[(i + 1) % cameraPoints.length];
@@ -4127,13 +4131,15 @@
             if (aIn) clipped.push(a);
             if (aIn !== bIn) {
                 const t = (near - a.z) / (b.z - a.z);
-                clipped.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:near});
+                clipped.push({
+                    x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t, z:near,
+                    u:a.u+(b.u-a.u)*t, v:a.v+(b.v-a.v)*t
+                });
             }
         }
         if (clipped.length < 3) return;
         const dst = clipped.map(project);
-        const src = [{x:0,y:texture.height},{x:texture.width,y:texture.height},
-                     {x:texture.width,y:0},{x:0,y:0}];
+        const src = clipped.map(p=>({x:p.u,y:p.v}));
         const drawTriangle = (si, di) => {
             const [s0,s1,s2] = si, [d0,d1,d2] = di;
             const den = s0.x*(s1.y-s2.y)+s1.x*(s2.y-s0.y)+s2.x*(s0.y-s1.y);
@@ -4141,22 +4147,17 @@
             const a = (d0.x*(s1.y-s2.y)+d1.x*(s2.y-s0.y)+d2.x*(s0.y-s1.y))/den;
             const c = (d0.x*(s2.x-s1.x)+d1.x*(s0.x-s2.x)+d2.x*(s1.x-s0.x))/den;
             const e = (d0.x*(s1.x*s2.y-s2.x*s1.y)+d1.x*(s2.x*s0.y-s0.x*s2.y)+d2.x*(s0.x*s1.y-s1.x*s0.y))/den;
-            const b = (d0.y*(s1.y-s2.y)+d1.y*(s2.y-s0.y)+d2.y*(s0.y-s1.y))/den;
-            const d = (d0.y*(s2.x-s1.x)+d1.y*(s0.x-s2.x)+d2.y*(s1.x-s0.x))/den;
-            const f = (d0.y*(s1.x*s2.y-s2.x*s1.y)+d1.y*(s2.x*s0.y-s0.x*s2.y)+d2.y*(s0.x*s1.y-s1.x*s0.y))/den;
+            const bb = (d0.y*(s1.y-s2.y)+d1.y*(s2.y-s0.y)+d2.y*(s0.y-s1.y))/den;
+            const dd = (d0.y*(s2.x-s1.x)+d1.y*(s0.x-s2.x)+d2.y*(s1.x-s0.x))/den;
+            const ff = (d0.y*(s1.x*s2.y-s2.x*s1.y)+d1.y*(s2.x*s0.y-s0.x*s2.y)+d2.y*(s0.x*s1.y-s1.x*s0.y))/den;
             ctx.save();
             ctx.beginPath(); ctx.moveTo(d0.x,d0.y); ctx.lineTo(d1.x,d1.y); ctx.lineTo(d2.x,d2.y); ctx.closePath(); ctx.clip();
-            ctx.transform(a,b,c,d,e,f);
+            ctx.transform(a,bb,c,dd,e,ff);
             ctx.drawImage(texture,0,0);
             ctx.restore();
         };
-        // The chamber's four wall faces are planar quads. Split each into two
-        // affine-mapped triangles so the original pixel-art masonry follows yaw.
-        if (dst.length === 4) {
-            drawTriangle([src[0],src[1],src[2]],[dst[0],dst[1],dst[2]]);
-            drawTriangle([src[0],src[2],src[3]],[dst[0],dst[2],dst[3]]);
-        } else {
-            for (let i=1;i<dst.length-1;i++) drawTriangle([src[0],src[i],src[i+1]],[dst[0],dst[i],dst[i+1]]);
+        for (let i=1;i<dst.length-1;i++) {
+            drawTriangle([src[0],src[i],src[i+1]],[dst[0],dst[i],dst[i+1]]);
         }
     }
 
