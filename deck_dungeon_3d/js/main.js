@@ -1,11 +1,10 @@
 import { initCharacterCreator } from './character-creator.js';
-
-let playerCharacter = null;
-initCharacterCreator({ onEnter: (character) => { playerCharacter = character; } });
-
 import { ROOM_L, createDungeonScene } from './scene.js';
 import { SPRITES } from './sprites.js';
 import { createVoxelSprite, createPickupBeacon, createFirstPersonArms } from './voxels.js';
+
+let playerCharacter = null;
+initCharacterCreator({ onEnter: (character) => { playerCharacter = character; } });
 
 const canvas = document.getElementById('dungeon-canvas');
 const dungeon = createDungeonScene(canvas);
