@@ -3,11 +3,21 @@
  * rank/suit labels and suit-coloured floor halos for food and weapons.
  */
 import { getCardCatalogEntryForCard } from './card-catalog.js';
+import { SPRITES } from './sprites.js';
+import { createVoxelSprite } from './voxels.js';
 
 const SLOT_X = [-2.4, -0.8, 0.8, 2.4];
 const CARD_Z = -5.4;
 
-function makePlaceholderVoxel() {
+function makeCardEntity(entry) {
+   const sprite = entry.voxelSprite ? SPRITES[entry.voxelSprite] : null;
+   if (sprite) {
+     return createVoxelSprite(sprite.pattern, sprite.palette, sprite.pixelSize);
+   }
+   return makePlaceholderVoxel();
+ }
+
+ function makePlaceholderVoxel() {
   const group = new THREE.Group();
   const material = new THREE.MeshStandardMaterial({
     color: 0xffffff,
@@ -158,7 +168,7 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
       halo.userData.slotIndex = index;
     }
 
-    const entity = makePlaceholderVoxel();
+    const entity = makeCardEntity(entry);
     entity.position.set(SLOT_X[index], 1.05, cardZ);
     entity.userData.cardId = card.id;
     entity.userData.slotIndex = index;
