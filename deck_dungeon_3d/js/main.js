@@ -23,7 +23,7 @@ initCharacterCreator({ onEnter: (character) => {
         playerRun = createDeckFromId(deckId);
         playerGame = createGameState(playerRun, { difficulty });
         if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
-        roomCardGroup = renderRoomCards(scene, playerGame.room);
+        roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth: true });
     } catch (error) {
         deckIdError.textContent = error.message;
         deckIdError.classList.remove('hidden');
@@ -172,8 +172,11 @@ fleeBtn.addEventListener('click', async function () {
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
     previousYaw = camera.rotation.y;
+    // The camera turns to the opposite doorway, so place the replacement
+    // room at that end before the turn animation completes.
+    facingNorth = !facingNorth;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
-    roomCardGroup = renderRoomCards(scene, playerGame.room);
+    roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
     syncGameUI();
     isTurning = true;
     fleeBtn.disabled = true;
@@ -181,7 +184,6 @@ fleeBtn.addEventListener('click', async function () {
     startYaw = camera.rotation.y;
     targetYaw = startYaw + Math.PI;
     turnStartTime = performance.now();
-    facingNorth = !facingNorth;
     const targetTorches = facingNorth ? northTorches : southTorches;
     updateTorchHUD(randomizeTorches(targetTorches));
     setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
@@ -206,7 +208,7 @@ function performUndo() {
     }
     if (result.undoneActionType === 'flee') previousYaw = null;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
-    roomCardGroup = renderRoomCards(scene, playerGame.room);
+    roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
     document.getElementById('gameover-modal').classList.add('hidden');
     syncGameUI();
 }
@@ -359,7 +361,7 @@ function performCardAction(action) {
     playerGame = result.state;
     selectedSlot = -1;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
-    roomCardGroup = renderRoomCards(scene, playerGame.room);
+    roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
     syncGameUI();
     if (!playerGame.gameOver && playerGame.resolvedThisRoom >= 3 && playerGame.deck.length > 0) {
         beginRoomAdvance();
@@ -630,7 +632,7 @@ function animate(now) {
                     playerGame = advanced.state;
                     window.__deckDungeonGame = playerGame;
                     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
-                    roomCardGroup = renderRoomCards(scene, playerGame.room);
+                    roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
                     const activeTorches = facingNorth ? northTorches : southTorches;
                     updateTorchHUD(randomizeTorches(activeTorches));
                     const activeLantern = facingNorth ? northLantern : southLantern;
