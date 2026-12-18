@@ -590,7 +590,8 @@ function animate(now) {
         const WALK_START = 250;
         const WALK_END = 1950;
         const BLACK_HOLD = 2150;
-        const FADE_IN_END = 3650;
+        const ARRIVAL_FADE_DURATION = 1800;
+        const FADE_IN_END = BLACK_HOLD + ARRIVAL_FADE_DURATION;
         const dirZ = roomAdvanceTransition.directionZ;
 
         if (elapsed <= RAISE_END) {
@@ -645,6 +646,7 @@ function animate(now) {
                 // Keep the centre fill off while the player emerges from
                 // darkness; it comes back only once the camera reaches centre.
                 setCenterFillEnabled(false);
+                fadeOverlay.style.visibility = 'visible';
                 fadeOverlay.style.opacity = '1';
 
                 const advanced = advanceRoom(playerGame);
@@ -661,18 +663,20 @@ function animate(now) {
                 }
             }
         } else if (elapsed > BLACK_HOLD && elapsed <= FADE_IN_END) {
-            const fadeProgress = (elapsed - BLACK_HOLD) / (FADE_IN_END - BLACK_HOLD);
-            // Begin moving promptly out of the darkness, then ease gently
-            // into the final position. The longer fade gives the arrival room
-            // to read as several natural steps rather than a single lurch.
+            const fadeProgress = Math.min(
+                1,
+                Math.max(0, (elapsed - BLACK_HOLD) / ARRIVAL_FADE_DURATION)
+            );
+            // The overlay itself fades steadily from opaque black to clear.
+            // Camera travel eases independently so the movement settles softly
+            // at the centre without exposing the room before the walk begins.
             const arrivalProgress = easeInOutCubic(fadeProgress);
             const stepPhase = fadeProgress * Math.PI * 4;
             camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
             camera.position.y = 1.7 + Math.sin(stepPhase) * 0.035;
             camera.position.x = Math.sin(stepPhase * 0.5) * 0.025 * (1 - fadeProgress);
-            // The overlay stays fully black at the start and lifts in sync
-            // with the walk, reaching full clarity only at the room centre.
-            fadeOverlay.style.opacity = String(1 - arrivalProgress);
+            fadeOverlay.style.visibility = 'visible';
+            fadeOverlay.style.opacity = String(1 - fadeProgress);
             if (fadeProgress >= 1) setCenterFillEnabled(true);
         } else if (elapsed > FADE_IN_END) {
             fadeOverlay.style.opacity = '0';
