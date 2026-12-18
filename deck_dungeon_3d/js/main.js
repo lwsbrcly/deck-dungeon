@@ -337,15 +337,18 @@ function showGameOver() {
     const monsterPower = remaining.filter(card => card.type === 'monster').reduce((sum, card) => sum + card.value, 0);
     const foodValue = remaining.filter(card => card.type === 'potion').reduce((sum, card) => sum + card.value, 0);
     const victory = state.outcome === 'victory';
-    const score = victory ? state.hp + foodValue : -monsterPower;
-    document.getElementById('go-banner').textContent = victory ? 'DUNGEON CONQUERED!' : 'YOU PERISHED';
+    const pyrrhic = state.outcome === 'pyrrhic';
+    const score = victory ? state.hp + foodValue : pyrrhic ? -state.lastOverkillDamage : -(monsterPower + state.lastOverkillDamage);
+    document.getElementById('go-banner').textContent = victory ? 'DUNGEON CONQUERED!' : pyrrhic ? 'MONSTERS DEFEATED' : 'YOU PERISHED';
     document.getElementById('go-subtitle').textContent = victory
         ? (playerCharacter?.name || 'Your hero') + ' defeated every monster on ' + state.difficulty.toUpperCase() + ' mode!'
+        : pyrrhic ? (playerCharacter?.name || 'Your hero') + ' defeated every monster, but fell in the final fight.'
         : (playerCharacter?.name || 'Your hero') + "'s bones join the dungeon floor.";
     document.getElementById('go-score').textContent = (score > 0 ? '+' : '') + score;
     document.getElementById('go-score-breakdown').textContent = victory
         ? 'Remaining HP: ' + state.hp + ' + remaining food: ' + foodValue
-        : 'Surviving monster power: ' + monsterPower;
+        : pyrrhic ? 'Overkill damage: ' + state.lastOverkillDamage
+        : 'Surviving monster power: ' + monsterPower + ' + overkill damage: ' + state.lastOverkillDamage;
     document.getElementById('go-deck-id').textContent = state.deckId || '-----------';
     document.getElementById('go-run-log').textContent = getRunLogText(state);
     renderHpChart();
