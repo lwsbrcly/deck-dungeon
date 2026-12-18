@@ -3,14 +3,14 @@
  * rank/suit labels and suit-coloured floor halos for food and weapons.
  */
 import { getCardCatalogEntryForCard } from './card-catalog.js';
-import { SPRITES } from './sprites.js';
+import { getSpriteForCard } from './sprites.js';
 import { createVoxelSprite } from './voxels.js';
 
 const SLOT_X = [-2.4, -0.8, 0.8, 2.4];
 const CARD_Z = -5.4;
 
 function makeCardEntity(entry) {
-   const sprite = entry.voxelSprite ? SPRITES[entry.voxelSprite] : null;
+   const sprite = getSpriteForCard(entry.id);
    if (sprite) {
      return createVoxelSprite(sprite.pattern, sprite.palette, sprite.pixelSize);
    }
