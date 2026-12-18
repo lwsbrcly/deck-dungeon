@@ -33,7 +33,6 @@ export const SPRITES = {
             '.gsd.',
             '.gsd.',
             '.gsd.',
-            '.gsd.',
             'ooooo',
             '..h..',
             '..h..'
@@ -57,7 +56,6 @@ export const SPRITES = {
             '.www.',
             'swsws',
             '..w..',
-            '..w..',
             '..h..',
             '..h..'
         ],
@@ -73,7 +71,6 @@ export const SPRITES = {
         pixelSize: 0.095,
         pattern: [
             '..s..',
-            '.gsd.',
             '.gsd.',
             '.gsd.',
             '.gsd.',
@@ -98,6 +95,7 @@ export const SPRITES = {
         pattern: [
             '..s..',
             '.sgs.',
+            'sgsgs',
             'sgsgs',
             '.sgs.',
             '..s..',
