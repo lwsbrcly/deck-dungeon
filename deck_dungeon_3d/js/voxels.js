@@ -1,4 +1,68 @@
 /**
+ * Converts one pixel-art PNG, or multiple back-to-front PNG layers, into
+ * a voxel group. The group is returned immediately and populated on load.
+ * Transparent pixels are ignored; each source pixel becomes one voxel.
+ */
+export function createVoxelFromImage(urls, pixelSize = 0.045, depth = 1) {
+    const group = new THREE.Group();
+    const layerUrls = Array.isArray(urls) ? urls : [urls];
+    const layerCount = layerUrls.length;
+    const offsetZ = -(layerCount - 1) / 2;
+    const geometry = new THREE.BoxGeometry(pixelSize, pixelSize, pixelSize * depth);
+    const materials = new Map();
+
+    layerUrls.forEach((url, zIndex) => {
+        const image = new Image();
+        image.onload = () => {
+            const width = image.width;
+            const height = image.height;
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            context.drawImage(image, 0, 0);
+            const pixels = context.getImageData(0, 0, width, height).data;
+            const offsetX = -(width - 1) / 2;
+            const offsetY = (height - 1) / 2;
+            const z = (zIndex + offsetZ) * pixelSize * depth;
+
+            for (let row = 0; row < height; row++) {
+                for (let column = 0; column < width; column++) {
+                    const index = (row * width + column) * 4;
+                    const alpha = pixels[index + 3];
+                    if (alpha < 128) continue;
+
+                    const hex = (pixels[index] << 16)
+                        | (pixels[index + 1] << 8)
+                        | pixels[index + 2];
+                    let material = materials.get(hex);
+                    if (!material) {
+                        material = new THREE.MeshStandardMaterial({
+                            color: hex,
+                            roughness: 0.55,
+                            metalness: 0.25
+                        });
+                        materials.set(hex, material);
+                    }
+
+                    const voxel = new THREE.Mesh(geometry, material);
+                    voxel.position.set(
+                        (column + offsetX) * pixelSize,
+                        (offsetY - row) * pixelSize,
+                        z
+                    );
+                    group.add(voxel);
+                }
+            }
+        };
+        image.onerror = () => console.warn(`Unable to load voxel image: ${url}`);
+        image.src = url;
+    });
+
+    return group;
+}
+
+/**
  * Converts a 2D ASCII pixel map into a 3D extruded voxel group (depth = 1 voxel).
  */
 export function createVoxelSprite(pattern, palette, pixelSize = 0.08) {
