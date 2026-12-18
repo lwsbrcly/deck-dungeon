@@ -35,7 +35,7 @@ const snapshot = state => {
 const pushHistory = (state, entry) => {
   const next = cloneCore(state);
   next.history = [...(state.history || []), snapshot(state)];
-  if (entry) next.runLog.push({ ...entry });
+  if (entry) { next.runLog.push({ ...entry }); next.lastActionType = entry.type; }
   return next;
 };
 const drawIntoEmptySlots = state => {
@@ -79,7 +79,7 @@ export function createGameState(run, options = {}) {
     roomNumber: 1, maxRooms: ROOM_COUNT, hp: STARTING_HP, maxHp: STARTING_HP,
     weapon: cloneWeapon(STARTING_WEAPON), resolvedThisRoom: 0,
     potionUsedThisRoom: false, fledLastRoom: false, fleeCount: 0,
-    gameOver: false, outcome: null, history: [], runLog: [],
+    gameOver: false, outcome: null, history: [], runLog: [], lastActionType: null,
     runStats: { monstersSlain: 0, roomsCleared: 0, hpRestored: 0,
       totalHealingAvailable: 0, fleeCount: 0, weaponDamageByName: {} }
   };
@@ -203,7 +203,7 @@ export function undoGameAction(state) {
   if (!state?.history?.length) return { state, ok: false, reason: 'nothing-to-undo' };
   const history = state.history.slice();
   const previous = history.pop();
-  return { state: { ...previous, history }, ok: true };
+  return { state: { ...previous, history }, ok: true, undoneActionType: state.lastActionType };
 }
 export function getGameSummary(state) {
   return {
