@@ -260,7 +260,16 @@ export function getRunLogText(state) {
       : `${group.room}${branch}${entry.actionNum} ${entry.player} ${entry.detail}`);
   });
   const damage = Object.entries(state.runStats.weaponDamageByName).sort((a,b)=>b[1]-a[1])[0];
-  lines.push(`GAME OVER — ${state.outcome === 'victory' ? 'VICTORY' : state.outcome === 'pyrrhic' ? 'MONSTERS DEFEATED' : 'DEFEAT'}.`);
+  const remaining = state.deck.concat(state.room.filter(Boolean));
+  const monsterPower = remaining.filter(card => card.type === 'monster').reduce((sum, card) => sum + card.value, 0);
+  const foodValue = remaining.filter(card => card.type === 'potion').reduce((sum, card) => sum + card.value, 0);
+  const outcome = state.outcome === 'victory' ? 'Victory' : state.outcome === 'pyrrhic' ? 'Monsters Defeated' : 'Defeat';
+  const score = state.outcome === 'victory' ? state.hp + foodValue
+    : state.outcome === 'pyrrhic' ? -state.lastOverkillDamage
+      : -(monsterPower + state.lastOverkillDamage);
+  lines.push(`GAME OVER — ${outcome.toUpperCase()}.`);
+  lines.push(`Outcome: ${outcome}`);
+  lines.push(`Score: ${score}`);
   lines.push(`Monsters Slain: ${state.runStats.monstersSlain} / 26`);
   lines.push(`Rooms Cleared: ${state.runStats.roomsCleared} / 14`);
   lines.push(`Best Weapon: ${damage ? `${damage[0]} (${damage[1]} damage dealt)` : 'None (0 damage dealt)'}`);
