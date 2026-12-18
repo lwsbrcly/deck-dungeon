@@ -16,10 +16,12 @@ color: #e2e8f0;
 }
 ​/* 3D Canvas fills the entire screen */
 #dungeon-canvas {
-display: block;
-width: 100%;
-height: 100%;
-image-rendering: pixelated;
+ display: block;
+ position: relative;
+ z-index: 0;
+ width: 100%;
+ height: 100%;
+ image-rendering: pixelated;
 }
 ​/* Top minimal HUD indicator */
 #hud-top {
@@ -110,12 +112,14 @@ z-index: 5;
 }
 ​/* Full-screen fade overlay for progressing through doorways */
 #fade-overlay {
-position: fixed;
-inset: 0;
-background: #000000;
-opacity: 0;
-pointer-events: none;
-z-index: 20;
+ position: fixed !important;
+ inset: 0 !important;
+ display: block !important;
+ background: #000000 !important;
+ opacity: 0;
+ visibility: visible !important;
+ pointer-events: none;
+ z-index: 2147483647 !important;
 }/* Character HUD ported from /3d/ and overlaid on the 3D viewport. */
 #game-hud{position:fixed;z-index:12;top:10px;left:10px;right:10px;display:flex;align-items:stretch;gap:8px;pointer-events:none}
 .character-hud{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(180deg,#303039 0%,#1d1d25 100%);border:4px solid #777782;border-top-color:#a0a0aa;border-left-color:#92929d;border-radius:8px;box-shadow:inset 0 0 0 3px #111116,inset 0 0 18px rgba(0,0,0,.75),0 3px 0 #09090d;pointer-events:auto}
