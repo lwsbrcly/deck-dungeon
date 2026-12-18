@@ -158,6 +158,16 @@
 
 
 
+
+    <div id="held-weapon-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+      <div class="doom-panel relative w-full max-w-sm rounded-lg border-2 border-amber-500 p-4">
+        <button id="held-weapon-close" type="button" class="doom-btn absolute right-2 top-2 rounded px-2 py-1 text-amber-300">X</button>
+        <div class="font-pixel text-[10px] text-amber-400 mb-2">EQUIPPED WEAPON</div>
+        <h2 id="held-weapon-name" class="text-xl font-bold text-amber-300 mb-2">DAGGER</h2>
+        <p id="held-weapon-description" class="text-sm text-stone-200 leading-snug"></p>
+      </div>
+    </div>
+
     <!-- Card inspection and action panel -->
     <section id="target-inspector" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[min(94vw,520px)] z-30 doom-panel border-2 border-amber-400 rounded-lg p-3 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
