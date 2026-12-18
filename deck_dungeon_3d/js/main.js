@@ -2,7 +2,8 @@ import { initCharacterCreator } from './character-creator.js';
 import { ROOM_L, createDungeonScene } from './scene.js';
 import { SPRITES } from './sprites.js';
 import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
-import { createGameState, getGameSummary, canFleeRoom, fleeRoom } from './game.js';
+import { createGameState, getGameSummary, canFleeRoom, fleeRoom, equipWeapon, discardCard, usePotion, fightMonster, advanceRoom, undoGameAction, getRunLogText, getHpHistory, canWeaponSlay } from './game.js';
+import { getCardCatalogEntryForCard } from './card-catalog.js';
 import { createFirstPersonArms } from './voxels.js';
 import { renderRoomCards, removeRoomCards, updatePickupBeacons } from './card-renderer.js';
 
@@ -10,6 +11,10 @@ let playerCharacter = null;
 let playerRun = null;
 let playerGame = null;
 let roomCardGroup = null;
+let difficulty = 'normal';
+let selectedSlot = -1;
+let lastActionWasFlee = false;
+let roomAdvanceTransition = null;
 initCharacterCreator({ onEnter: (character) => {
     const deckIdInput = document.getElementById('deck-id-input');
     const deckIdError = document.getElementById('deck-id-error');
@@ -17,7 +22,7 @@ initCharacterCreator({ onEnter: (character) => {
 
     try {
         playerRun = createDeckFromId(deckId);
-        playerGame = createGameState(playerRun);
+        playerGame = createGameState(playerRun, { difficulty });
         if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
         roomCardGroup = renderRoomCards(scene, playerGame.room);
     } catch (error) {
@@ -33,6 +38,8 @@ initCharacterCreator({ onEnter: (character) => {
     window.__deckDungeonCharacter = character;
     window.__deckDungeonRun = playerRun;
     window.__deckDungeonGame = playerGame;
+    selectedSlot = -1;
+    lastActionWasFlee = false;
     const gameSummary = getGameSummary(playerGame);
     document.getElementById('hud-room-num').textContent = gameSummary.roomNumber + '/' + ROOM_COUNT;
     document.getElementById('hud-deck-count').textContent = gameSummary.deckRemaining + '/' + DECK_SIZE;
@@ -40,6 +47,7 @@ initCharacterCreator({ onEnter: (character) => {
     document.getElementById('hud-weapon-name').textContent = gameSummary.weapon.name + ' (' + gameSummary.weapon.value + ')';
     document.getElementById('hud-weapon-cap-badge').textContent = 'Max target - Any';
     document.getElementById('hud-weapon-history').textContent = '—';
+    syncGameUI();
     fleeBtn.disabled = !canFleeRoom(playerGame);
     const source = document.getElementById('splash-portrait-canvas');
     const target = document.getElementById('portrait-canvas');
@@ -141,62 +149,233 @@ updateTorchHUD(initialNorthCount);
 
 fleeBtn.addEventListener('click', function () {
     if (isTurning || isProgressing || !playerGame || !canFleeRoom(playerGame)) return;
-    previousGameState = playerGame;
-    const fleeResult = fleeRoom(playerGame);
-    if (!fleeResult.ok) return;
-    playerGame = fleeResult.state;
+    const result = fleeRoom(playerGame);
+    if (!result.ok) return;
+    playerGame = result.state;
     window.__deckDungeonGame = playerGame;
+    selectedSlot = -1;
+    lastActionWasFlee = true;
+    previousYaw = camera.rotation.y;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
     roomCardGroup = renderRoomCards(scene, playerGame.room);
-    const summary = getGameSummary(playerGame);
-    document.getElementById('hud-room-num').textContent = summary.roomNumber + '/' + ROOM_COUNT;
-    document.getElementById('hud-deck-count').textContent = summary.deckRemaining + '/' + DECK_SIZE;
-    fleeBtn.disabled = !summary.canFlee;
+    syncGameUI();
     isTurning = true;
     fleeBtn.disabled = true;
     undoBtn.disabled = true;
     startYaw = camera.rotation.y;
-    previousYaw = startYaw;
     targetYaw = startYaw + Math.PI;
     turnStartTime = performance.now();
     facingNorth = !facingNorth;
-
     const targetTorches = facingNorth ? northTorches : southTorches;
-    const newCount = randomizeTorches(targetTorches);
-    const targetLantern = facingNorth ? northLantern : southLantern;
-    setLanternPresent(targetLantern, Math.random() < 0.33);
-    updateTorchHUD(newCount);
+    updateTorchHUD(randomizeTorches(targetTorches));
+    setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
 });
 
-undoBtn.addEventListener('click', function () {
-    if (isTurning || isProgressing || previousYaw === null) return;
-
-    // Until the full action-history undo system exists, undo the last flee
-    // by restoring the exact pre-flee game state alongside the camera.
-    if (previousGameState) {
-        playerGame = previousGameState;
-        previousGameState = null;
-        window.__deckDungeonGame = playerGame;
-        if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
-        roomCardGroup = renderRoomCards(scene, playerGame.room);
-        const summary = getGameSummary(playerGame);
-        document.getElementById('hud-room-num').textContent = summary.roomNumber + '/' + ROOM_COUNT;
-        document.getElementById('hud-deck-count').textContent = summary.deckRemaining + '/' + DECK_SIZE;
-        document.getElementById('hud-hp-num').textContent = summary.hp + '/' + summary.maxHp;
-        fleeBtn.disabled = !summary.canFlee;
+function performUndo() {
+    if (!playerGame || isTurning || isProgressing || roomAdvanceTransition) return;
+    const result = undoGameAction(playerGame);
+    if (!result.ok) return;
+    playerGame = result.state;
+    window.__deckDungeonGame = playerGame;
+    selectedSlot = -1;
+    if (lastActionWasFlee && previousYaw !== null) {
+        isTurning = true;
+        startYaw = camera.rotation.y;
+        targetYaw = previousYaw;
+        turnStartTime = performance.now();
+        facingNorth = !facingNorth;
+        const targetTorches = facingNorth ? northTorches : southTorches;
+        updateTorchHUD(randomizeTorches(targetTorches));
+        setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
     }
-    isTurning = true;
+    lastActionWasFlee = false;
+    previousYaw = null;
+    if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+    roomCardGroup = renderRoomCards(scene, playerGame.room);
+    document.getElementById('gameover-modal').classList.add('hidden');
+    syncGameUI();
+}
+undoBtn.addEventListener('click', performUndo);
+document.getElementById('go-undo-btn').addEventListener('click', performUndo);
+
+document.getElementById('difficulty-toggle-btn').addEventListener('click', () => {
+    difficulty = difficulty === 'normal' ? 'hard' : 'normal';
+    const button = document.getElementById('difficulty-toggle-btn');
+    button.textContent = difficulty === 'hard' ? 'HARD MODE (<)' : 'NORMAL MODE (≤)';
+    button.className = difficulty === 'hard'
+        ? 'doom-btn doom-btn-danger w-full py-2 font-pixel text-[10px] rounded'
+        : 'doom-btn w-full py-2 font-pixel text-[10px] text-emerald-300 rounded';
+});
+
+document.getElementById('insp-btn-close').addEventListener('click', () => {
+    selectedSlot = -1;
+    updateInspector();
+});
+document.getElementById('insp-btn-weapon').addEventListener('click', () => performCardAction('weapon'));
+document.getElementById('insp-btn-fists').addEventListener('click', () => performCardAction('fists'));
+document.getElementById('insp-btn-equip').addEventListener('click', () => performCardAction('equip'));
+document.getElementById('insp-btn-discard').addEventListener('click', () => performCardAction('discard'));
+document.getElementById('insp-btn-eat').addEventListener('click', () => performCardAction('eat'));
+
+document.getElementById('play-again-btn').addEventListener('click', openNewRun);
+document.getElementById('restart-top-btn')?.addEventListener('click', openNewRun);
+document.getElementById('go-replay-deck-id-btn').addEventListener('click', () => {
+    const deckId = playerRun?.deckId || '';
+    openNewRun(deckId);
+});
+
+function openNewRun(deckId = '') {
+    document.getElementById('gameover-modal').classList.add('hidden');
+    document.getElementById('splash-modal').classList.remove('hidden');
+    document.getElementById('deck-id-input').value = deckId;
+}
+
+function syncGameUI() {
+    if (!playerGame) return;
+    window.__deckDungeonGame = playerGame;
+    const summary = getGameSummary(playerGame);
+    document.getElementById('hud-room-num').textContent = summary.roomNumber + '/' + ROOM_COUNT;
+    document.getElementById('hud-deck-count').textContent = summary.deckRemaining + '/' + DECK_SIZE;
+    document.getElementById('hud-hp-num').textContent = summary.hp + '/' + summary.maxHp;
+    const hpContainer = document.getElementById('hp-bar-segments');
+    [...hpContainer.children].forEach((segment, index) => {
+        segment.style.backgroundColor = index < summary.hp
+            ? `hsl(${index * 120 / 19}, 85%, 45%)` : '#1c1917';
+    });
+    document.getElementById('hud-weapon-name').textContent = summary.weapon
+        ? summary.weapon.name + ' (' + summary.weapon.value + ')' : 'Bare Fists';
+    document.getElementById('hud-weapon-cap-badge').textContent = summary.weaponMaxTarget === null
+        ? 'Max target - Any' : 'Max target - ' + summary.weaponMaxTarget;
+    document.getElementById('hud-weapon-history').textContent = summary.slayStack.join(', ') || '—';
+    fleeBtn.disabled = !summary.canFlee || isTurning || isProgressing || Boolean(roomAdvanceTransition);
+    undoBtn.disabled = summary.historyCount === 0 || isTurning || isProgressing || Boolean(roomAdvanceTransition);
+    updateInspector();
+    if (summary.gameOver) showGameOver();
+}
+
+function updateInspector() {
+    const box = document.getElementById('target-inspector');
+    const monsterActions = document.getElementById('insp-monster-actions');
+    const weaponActions = document.getElementById('insp-weapon-actions');
+    const foodActions = document.getElementById('insp-food-actions');
+    if (!playerGame || selectedSlot < 0 || !playerGame.room[selectedSlot] || playerGame.gameOver) {
+        box.classList.add('hidden');
+        monsterActions.classList.add('hidden');
+        weaponActions.classList.add('hidden');
+        foodActions.classList.add('hidden');
+        return;
+    }
+    const card = playerGame.room[selectedSlot];
+    const entry = getCardCatalogEntryForCard(card);
+    box.classList.remove('hidden');
+    document.getElementById('insp-card-badge').textContent = card.rank + card.suitSymbol;
+    document.getElementById('insp-name').textContent = card.name.toUpperCase();
+    const desc = entry?.description || 'A mysterious dungeon card.';
+    const type = document.getElementById('insp-type');
+    const weaponBtn = document.getElementById('insp-btn-weapon');
+    const fistsBtn = document.getElementById('insp-btn-fists');
+    monsterActions.classList.add('hidden');
+    weaponActions.classList.add('hidden');
+    foodActions.classList.add('hidden');
+    if (card.type === 'monster') {
+        type.textContent = 'MONSTER • ' + card.value + ' PWR';
+        document.getElementById('insp-desc').textContent = desc +
+            (canWeaponSlay(playerGame.weapon, card, playerGame.difficulty)
+                ? ' Weapon damage: ' + Math.max(0, card.value - playerGame.weapon.value) +
+                  ' HP; fists damage: ' + card.value + ' HP.'
+                : ' Your weapon is dulled against this rank. Fists only: ' + card.value + ' HP.');
+        monsterActions.classList.remove('hidden');
+        const canUse = canWeaponSlay(playerGame.weapon, card, playerGame.difficulty);
+        weaponBtn.classList.toggle('hidden', !canUse);
+        if (canUse) weaponBtn.textContent = '⚔ WEAPON (−' + Math.max(0, card.value - playerGame.weapon.value) + ' HP';
+        fistsBtn.textContent = '👊 FISTS (−' + card.value + ' HP)';
+    } else if (card.type === 'weapon') {
+        type.textContent = 'WEAPON • ATK ' + card.value;
+        document.getElementById('insp-desc').textContent = desc + ' Equip this weapon, or discard it.';
+        weaponActions.classList.remove('hidden');
+    } else {
+        type.textContent = 'FOOD / POTION • +' + card.value + ' HP';
+        const wasted = playerGame.potionUsedThisRoom;
+        const actual = wasted ? 0 : Math.min(card.value, playerGame.maxHp - playerGame.hp);
+        document.getElementById('insp-desc').textContent = desc + (wasted
+            ? ' You have already used your healing allowance this room.'
+            : ' Restores up to ' + actual + ' HP.');
+        foodActions.classList.remove('hidden');
+        document.getElementById('insp-btn-eat').textContent = wasted ? 'DISCARD (NO HEAL)'
+            : (card.animation === 'drink' ? 'DRINK +' : 'EAT +') + actual + ' HP';
+    }
+}
+
+function performCardAction(action) {
+    if (!playerGame || selectedSlot < 0 || isTurning || isProgressing || roomAdvanceTransition) return;
+    let result;
+    if (action === 'weapon') result = fightMonster(playerGame, selectedSlot, { useWeapon: true });
+    else if (action === 'fists') result = fightMonster(playerGame, selectedSlot, { useWeapon: false });
+    else if (action === 'equip') result = equipWeapon(playerGame, selectedSlot);
+    else if (action === 'discard') result = discardCard(playerGame, selectedSlot);
+    else if (action === 'eat') result = playerGame.potionUsedThisRoom
+        ? discardCard(playerGame, selectedSlot) : usePotion(playerGame, selectedSlot);
+    if (!result?.ok) return;
+    playerGame = result.state;
+    selectedSlot = -1;
+    lastActionWasFlee = false;
+    previousYaw = null;
+    if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+    roomCardGroup = renderRoomCards(scene, playerGame.room);
+    syncGameUI();
+    if (!playerGame.gameOver && playerGame.resolvedThisRoom >= 3 && playerGame.deck.length > 0) {
+        beginRoomAdvance();
+    }
+}
+
+function beginRoomAdvance() {
+    selectedSlot = -1;
+    updateInspector();
+    roomAdvanceTransition = { started: performance.now(), swapped: false };
+    isProgressing = true;
     fleeBtn.disabled = true;
     undoBtn.disabled = true;
-    startYaw = camera.rotation.y;
-    targetYaw = previousYaw;
-    previousYaw = null;
-    turnStartTime = performance.now();
-    facingNorth = !facingNorth;
-    const targetTorches = facingNorth ? northTorches : southTorches;
-    const newCount = randomizeTorches(targetTorches);
-    setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
-    updateTorchHUD(newCount);
+}
+
+function showGameOver() {
+    const state = playerGame;
+    const remaining = state.deck.concat(state.room.filter(Boolean));
+    const monsterPower = remaining.filter(card => card.type === 'monster').reduce((sum, card) => sum + card.value, 0);
+    const foodValue = remaining.filter(card => card.type === 'potion').reduce((sum, card) => sum + card.value, 0);
+    const victory = state.outcome === 'victory';
+    const score = victory ? state.hp + foodValue : -monsterPower;
+    document.getElementById('go-banner').textContent = victory ? 'DUNGEON CONQUERED!' : 'YOU PERISHED';
+    document.getElementById('go-subtitle').textContent = victory
+        ? (playerCharacter?.name || 'Your hero') + ' defeated every monster on ' + state.difficulty.toUpperCase() + ' mode!'
+        : (playerCharacter?.name || 'Your hero') + "'s bones join the dungeon floor.";
+    document.getElementById('go-score').textContent = (score > 0 ? '+' : '') + score;
+    document.getElementById('go-score-breakdown').textContent = victory
+        ? 'Remaining HP: ' + state.hp + ' + remaining food: ' + foodValue
+        : 'Surviving monster power: ' + monsterPower;
+    document.getElementById('go-deck-id').textContent = state.deckId || '-----------';
+    document.getElementById('go-run-log').textContent = getRunLogText(state);
+    renderHpChart();
+    document.getElementById('go-undo-btn').disabled = !state.history.length;
+    document.getElementById('gameover-modal').classList.remove('hidden');
+}
+
+function renderHpChart() {
+    const points = getHpHistory(playerGame);
+    const width = 620, height = 150, left = 32, top = 10, bottom = 24;
+    const plotW = width - left - 12, plotH = height - top - bottom;
+    const x = i => points.length < 2 ? left + plotW / 2 : left + i * plotW / (points.length - 1);
+    const y = hp => top + (1 - hp / playerGame.maxHp) * plotH;
+    const line = points.map((point, i) => x(i) + ',' + y(point.hp)).join(' ');
+    const dots = points.map((point, i) => '<circle cx="' + x(i) + '" cy="' + y(point.hp) + '" r="4" fill="' +
+        (point.type === 'monster' ? '#ef5350' : point.type === 'food' ? '#4ade80' : point.type === 'flee' ? '#7896a8' : '#eab308') +
+        '"><title>Action ' + point.action + ': ' + point.hp + ' HP — ' + point.detail + '</title></circle>').join('');
+    document.getElementById('go-hp-chart').innerHTML = points.length
+        ? '<svg viewBox="0 0 ' + width + ' ' + height + '" class="w-full" role="img"><line x1="' + left + '" y1="' + y(0) + '" x2="' + (width-12) + '" y2="' + y(0) + '" stroke="#8a7650"/><line x1="' + left + '" y1="' + y(20) + '" x2="' + (width-12) + '" y2="' + y(20) + '" stroke="#8a7650"/><polyline points="' + line + '" fill="none" stroke="#e5e5e5" stroke-width="2"/>' + dots + '<text x="4" y="' + (y(20)+3) + '" fill="#b5a66e" font-size="10">20</text><text x="15" y="' + (y(0)+3) + '" fill="#b5a66e" font-size="10">0</text></svg>'
+        : '<p class="text-xs text-stone-400">No actions recorded.</p>';
+}
+
+document.getElementById('go-copy-log-btn')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(getRunLogText(playerGame)); } catch (_) {}
 });
 
 // ---------------------------------------------------------
@@ -233,6 +412,39 @@ function updateCameraFraming() {
 updateCameraFraming();
 window.addEventListener('resize', updateCameraFraming);
 
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+canvas.addEventListener('click', event => {
+    if (!playerGame || playerGame.gameOver || isTurning || isProgressing || roomAdvanceTransition ||
+        !document.getElementById('splash-modal').classList.contains('hidden') ||
+        !document.getElementById('gameover-modal').classList.contains('hidden')) return;
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(roomCardGroup?.children || [], true);
+    const hit = hits.find(item => {
+        let node = item.object;
+        while (node && node !== roomCardGroup) {
+            if (Number.isInteger(node.userData.slotIndex)) return true;
+            node = node.parent;
+        }
+        return false;
+    });
+    if (!hit) {
+        selectedSlot = -1;
+        updateInspector();
+        return;
+    }
+    let node = hit.object;
+    while (node && node !== roomCardGroup && !Number.isInteger(node.userData.slotIndex)) node = node.parent;
+    if (!node || node === roomCardGroup) return;
+    const slot = node.userData.slotIndex;
+    selectedSlot = selectedSlot === slot ? -1 : slot;
+    updateInspector();
+});
+
+
 // ---------------------------------------------------------
 // 4. MAIN ANIMATION LOOP
 // ---------------------------------------------------------
@@ -266,49 +478,33 @@ function animate(now) {
         }
     }
 
-    if (isProgressing) {
-        const elapsed = now - progressStartTime;
-        const RAISE_END = 1050;
-        const WALK_START = 250;
-        const WALK_END = 1950;
-        const BLACK_HOLD = 2150;
-        const FADE_IN_END = 2850;
-        const dirZ = facingNorth ? -1 : 1;
-
-        if (elapsed <= RAISE_END) {
-            activePortcullis.position.y = easeInOutCubic(elapsed / RAISE_END) * 2.7;
-        } else if (elapsed <= WALK_END) {
-            activePortcullis.position.y = 2.7;
-        }
-
-        if (elapsed >= WALK_START && elapsed <= WALK_END) {
-            const w = (elapsed - WALK_START) / (WALK_END - WALK_START);
-            const easedW = easeInOutCubic(w);
-            camera.position.z = dirZ * (easedW * (ROOM_L / 2 - 0.35));
-            camera.position.y = 1.7 + Math.sin(w * Math.PI * 6) * 0.045;
-            const fadeInBlack = Math.max(0, (w - 0.55) / 0.45);
-            fadeOverlay.style.opacity = Math.min(1, fadeInBlack);
-        } else if (elapsed > WALK_END && elapsed <= BLACK_HOLD) {
-            fadeOverlay.style.opacity = 1;
-            if (!progressResetDone) {
-                progressResetDone = true;
-                activePortcullis.position.y = 0;
-                camera.position.set(0, 1.7, 0);
-
-                const activeTorches = facingNorth ? northTorches : southTorches;
-                const newCount = randomizeTorches(activeTorches);
-                const activeLantern = facingNorth ? northLantern : southLantern;
-                setLanternPresent(activeLantern, Math.random() < 0.33);
-                updateTorchHUD(newCount);
+    if (roomAdvanceTransition) {
+        const elapsed = now - roomAdvanceTransition.started;
+        const duration = 1500;
+        const midpoint = 720;
+        if (elapsed < midpoint) {
+            fadeOverlay.style.opacity = String(Math.min(1, elapsed / 520));
+            camera.position.z = -Math.sin(Math.min(1, elapsed / midpoint) * Math.PI / 2) * 4.5;
+        } else {
+            fadeOverlay.style.opacity = String(Math.max(0, 1 - (elapsed - midpoint) / (duration - midpoint)));
+            if (!roomAdvanceTransition.swapped) {
+                roomAdvanceTransition.swapped = true;
+                const advanced = advanceRoom(playerGame);
+                if (advanced.ok) {
+                    playerGame = advanced.state;
+                    camera.position.set(0, 1.7, 0);
+                    if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+                    roomCardGroup = renderRoomCards(scene, playerGame.room);
+                    syncGameUI();
+                }
             }
-        } else if (elapsed > BLACK_HOLD && elapsed <= FADE_IN_END) {
-            const f = (elapsed - BLACK_HOLD) / (FADE_IN_END - BLACK_HOLD);
-            fadeOverlay.style.opacity = 1 - easeInOutCubic(f);
-        } else if (elapsed > FADE_IN_END) {
-            fadeOverlay.style.opacity = 0;
+        }
+        if (elapsed >= duration) {
+            roomAdvanceTransition = null;
             isProgressing = false;
-            fleeBtn.disabled = false;
-            undoBtn.disabled = previousYaw === null;
+            camera.position.set(0, 1.7, 0);
+            fadeOverlay.style.opacity = '0';
+            syncGameUI();
         }
     }
 
