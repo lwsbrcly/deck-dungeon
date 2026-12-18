@@ -23,39 +23,6 @@ color: #e2e8f0;
  height: 100%;
  image-rendering: pixelated;
 }
-/* Top minimal HUD indicator */
-#hud-top {
-position: fixed;
-top: 20px;
-left: 50%;
-transform: translateX(-50%);
-z-index: 10;
-background: rgba(15, 16, 20, 0.85);
-border: 3px solid #4a4e57;
-box-shadow: 0 4px 0 #0a0b0e, inset 0 2px 0 rgba(255, 255, 255, 0.1);
-padding: 12px 20px;
-border-radius: 6px;
-text-align: center;
-pointer-events: none;
-}
-#facing-label {
-font-size: clamp(10px, 2.2vw, 13px);
-letter-spacing: 1px;
-color: #f6c445;
-text-shadow: 2px 2px 0 #000;
-}
-#angle-label {
-margin-top: 6px;
-font-size: clamp(8px, 1.8vw, 10px);
-color: #94a3b8;
-text-shadow: 1px 1px 0 #000;
-}
-#torch-label {
-margin-top: 6px;
-font-size: clamp(8px, 1.8vw, 10px);
-color: #ff9c42;
-text-shadow: 1px 1px 0 #000;
-}
 /* Bottom anchored control container */
 #hud-bottom {
 position: fixed;
