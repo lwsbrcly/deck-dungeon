@@ -37,7 +37,7 @@ export const SPRITES = {
             '..h..'
         ],
         palette: {
-            s: 0xc0c0c0,
+            s: 0xe2e8f0,
             g: 0xa0a0a0,
             d: 0x808080,
             o: 0xc4681f,
@@ -48,20 +48,19 @@ export const SPRITES = {
     club: {
         pixelSize: 0.095,
         pattern: [
-            '..s..',
-            '.gsd.',
-            '.gsd.',
-            '.gsd.',
-            '.gsd.',
-            'ooooo',
+            'swsws',
+            '.www.',
+            'swsws',
+            '.www.',
+            'swsws',
+            '..w..',
+            '..w..',
             '..h..',
             '..h..'
         ],
         palette: {
             s: 0xe2e8f0,
-            g: 0xa0a0a0,
-            d: 0x808080,
-            o: 0xc4681f,
+            w: 0x8b4513,
             h: 0x5c3a21
         }
     },
@@ -75,12 +74,12 @@ export const SPRITES = {
             '.gsd.',
             '.gsd.',
             '.gsd.',
-            'ooooo',
+            'bbbbb',
             '..h..',
             '..t..'
         ],
         palette: {
-            s: 0xc0c0c0,
+            s: 0xe2e8f0,
             g: 0xa0a0a0,
             d: 0x808080,
             b: 0x0094ff,
@@ -92,11 +91,11 @@ export const SPRITES = {
     mace: {
         pixelSize: 0.095,
         pattern: [
-            'swsws',
-            '.www.',
-            'swsws',
-            '.www.',
-            'swsws',
+            '..s..',
+            '.sgs.',
+            'sgsgs',
+            '.sgs.',
+            '..s..',
             '..w..',
             '..w..',
             '..h..',
