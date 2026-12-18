@@ -50,7 +50,7 @@ initCharacterCreator({ onEnter: (character) => {
     camera.rotation.y = 0;
     camera.position.set(0, 1.7, 0);
     facingNorth = true;
-    fadeOverlay.style.opacity = '0';
+    canvas.style.opacity = '1';
     const gameSummary = getGameSummary(playerGame);
     document.getElementById('hud-room-num').textContent = gameSummary.roomNumber + '/' + ROOM_COUNT;
     document.getElementById('hud-deck-count').textContent = gameSummary.deckRemaining + '/' + DECK_SIZE;
@@ -113,6 +113,8 @@ const maceSprite = SPRITES.mace;
 maceSprite.pattern.forEach((row, y) => [...row].forEach((cell, x) => { if (cell !== '.') { weaponCtx.fillStyle = '#' + maceSprite.palette[cell].toString(16).padStart(6, '0'); weaponCtx.fillRect(10 + x * 3, 4 + y * 3, 3, 3); } }));
 
 const fadeOverlay = document.getElementById('fade-overlay');
+// Fade the actual WebGL canvas so the entire rendered dungeon (room and arms)
+// is covered together. A DOM layer can be composited separately from WebGL.
 const facingLabel = document.getElementById('facing-label');
 const angleLabel = document.getElementById('angle-label');
 const torchLabel = document.getElementById('torch-label');
@@ -624,8 +626,7 @@ function animate(now) {
 
             // Fade out across the final 45% of the doorway walk.
             const fadeToBlack = Math.max(0, (walk - 0.55) / 0.45);
-            fadeOverlay.style.visibility = 'visible';
-            fadeOverlay.style.opacity = String(Math.min(1, fadeToBlack));
+            canvas.style.opacity = String(1 - Math.min(1, fadeToBlack));
         }
 
         // This reset is guarded by a flag, not a narrow time window. Even if
@@ -643,8 +644,7 @@ function animate(now) {
             roomAdvanceTransition.arrivalStartZ = -dirZ * 4.0;
             camera.position.set(0, 1.7, roomAdvanceTransition.arrivalStartZ);
             setCenterFillEnabled(false);
-            fadeOverlay.style.visibility = 'visible';
-            fadeOverlay.style.opacity = '1';
+            canvas.style.opacity = '0';
 
             const advanced = advanceRoom(playerGame);
             if (advanced.ok) {
@@ -665,8 +665,7 @@ function animate(now) {
 
             if (roomAdvanceTransition.phase === 'black-hold') {
                 // Keep the screen completely black for the short room-swap hold.
-                fadeOverlay.style.visibility = 'visible';
-                fadeOverlay.style.opacity = '1';
+                canvas.style.opacity = '0';
 
                 if (phaseElapsed >= BLACK_HOLD_DURATION) {
                     roomAdvanceTransition.phase = 'arrival';
@@ -681,11 +680,10 @@ function animate(now) {
                 camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
                 camera.position.y = 1.7 + Math.sin(stepPhase) * 0.035;
                 camera.position.x = Math.sin(stepPhase * 0.5) * 0.025 * (1 - fadeProgress);
-                fadeOverlay.style.visibility = 'visible';
-                fadeOverlay.style.opacity = String(1 - fadeProgress);
+                canvas.style.opacity = String(fadeProgress);
 
                 if (fadeProgress >= 1) {
-                    fadeOverlay.style.opacity = '0';
+                    canvas.style.opacity = '1';
                     camera.position.set(0, 1.7, 0);
                     setCenterFillEnabled(true);
                     roomAdvanceTransition = null;
