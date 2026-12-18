@@ -113,10 +113,6 @@ weaponCtx.imageSmoothingEnabled = false;
 const maceSprite = SPRITES.mace;
 maceSprite.pattern.forEach((row, y) => [...row].forEach((cell, x) => { if (cell !== '.') { weaponCtx.fillStyle = '#' + maceSprite.palette[cell].toString(16).padStart(6, '0'); weaponCtx.fillRect(10 + x * 3, 4 + y * 3, 3, 3); } }));
 
-const facingLabel = document.getElementById('facing-label');
-const angleLabel = document.getElementById('angle-label');
-const torchLabel = document.getElementById('torch-label');
-
 let isTurning = false;
 let isProgressing = false;
 let progressStartTime = 0;
@@ -129,34 +125,15 @@ let previousYaw = null;
 const TURN_DURATION_MS = 1000;
 let facingNorth = true;
 
-function updateTorchHUD(count) {
-    torchLabel.textContent = 'TORCHES: ' + count + ' / 4';
-}
-
 function easeInOutCubic(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function updateHUD(yawRad) {
-    const rawDeg = Math.round(((-yawRad * 180) / Math.PI) % 360);
-    const normDeg = (rawDeg + 360) % 360;
-    angleLabel.textContent = normDeg + '°';
-
-    if (normDeg < 45 || normDeg > 315) {
-        facingLabel.textContent = 'FACING: NORTH DOOR';
-    } else if (normDeg > 135 && normDeg < 225) {
-        facingLabel.textContent = 'FACING: SOUTH DOOR';
-    } else {
-        facingLabel.textContent = 'TURNING...';
-    }
-}
-
 // Initial light roll (north lit, south off)
-const initialNorthCount = randomizeTorches(northTorches);
+randomizeTorches(northTorches);
 turnOffTorches(southTorches);
 setLanternPresent(northLantern, Math.random() < 0.33);
 setLanternPresent(southLantern, false);
-updateTorchHUD(initialNorthCount);
 
 fleeBtn.addEventListener('click', async function () {
     if (isTurning || isProgressing || !playerGame || !canFleeRoom(playerGame)) return;
@@ -193,7 +170,7 @@ fleeBtn.addEventListener('click', async function () {
     targetYaw = startYaw + Math.PI;
     turnStartTime = performance.now();
     const targetTorches = facingNorth ? northTorches : southTorches;
-    updateTorchHUD(randomizeTorches(targetTorches));
+    randomizeTorches(targetTorches);
     setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
 });
 
@@ -211,7 +188,7 @@ function performUndo() {
         turnStartTime = performance.now();
         facingNorth = !facingNorth;
         const targetTorches = facingNorth ? northTorches : southTorches;
-        updateTorchHUD(randomizeTorches(targetTorches));
+        randomizeTorches(targetTorches);
         setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
     }
     if (result.undoneActionType === 'flee') previousYaw = null;
@@ -563,11 +540,10 @@ function animate(now) {
         const eased = easeInOutCubic(progress);
 
         camera.rotation.y = startYaw + (targetYaw - startYaw) * eased;
-        updateHUD(camera.rotation.y);
 
         if (progress >= 1) {
             camera.rotation.y = targetYaw;
-            updateHUD(camera.rotation.y);
+
             const behindTorches = facingNorth ? southTorches : northTorches;
             turnOffTorches(behindTorches);
             const behindLantern = facingNorth ? southLantern : northLantern;
@@ -662,7 +638,7 @@ function animate(now) {
                 if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
                 roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
                 const activeTorches = facingNorth ? northTorches : southTorches;
-                updateTorchHUD(randomizeTorches(activeTorches));
+                randomizeTorches(activeTorches);
                 const activeLantern = facingNorth ? northLantern : southLantern;
                 setLanternPresent(activeLantern, Math.random() < 0.33);
                 syncGameUI();
@@ -718,7 +694,7 @@ function animate(now) {
 }
 
 window.addEventListener('load', function () {
-    updateHUD(camera.rotation.y);
+
     if (splashPortraitCanvas) { portraitCtx.imageSmoothingEnabled = false; portraitCtx.drawImage(splashPortraitCanvas, 0, 0, 64, 64); }
     const selectedCharacter = window.__deckDungeonCharacter;
     if (selectedCharacter && selectedCharacter.name) document.getElementById('portrait-label').textContent = selectedCharacter.name;
