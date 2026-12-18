@@ -52,6 +52,7 @@ const finishResolvedAction = state => {
     const monstersRemainAfterBlow = state.deck.some(card => card.type === 'monster') ||
       state.room.some(card => card?.type === 'monster');
     state.gameOver = true;
+    state.lastOverkillDamage = Math.max(0, state._pendingDamage - state._hpBeforeAction);
     state.outcome = monstersRemainAfterBlow ? 'defeat' : 'pyrrhic';
     return;
   }
@@ -61,6 +62,7 @@ const finishResolvedAction = state => {
     state.room = [null, null, null, null];
     state.gameOver = true;
     state.outcome = 'victory';
+    state.runStats.roomsCleared++;
     return;
   }
   if (state.deck.length === 0 && state.room.every(card => card === null)) {
@@ -81,7 +83,7 @@ export function createGameState(run, options = {}) {
     roomNumber: 1, maxRooms: ROOM_COUNT, hp: STARTING_HP, maxHp: STARTING_HP,
     weapon: cloneWeapon(STARTING_WEAPON), resolvedThisRoom: 0,
     potionUsedThisRoom: false, fledLastRoom: false, fleeCount: 0,
-    gameOver: false, outcome: null, history: [], runLog: [], lastActionType: null,
+    gameOver: false, outcome: null, history: [], runLog: [], lastActionType: null, lastOverkillDamage: 0,
     runStats: { monstersSlain: 0, roomsCleared: 0, hpRestored: 0,
       totalHealingAvailable: 0, fleeCount: 0, weaponDamageByName: {} }
   };
@@ -162,7 +164,12 @@ export function fightMonster(state, slotIndex, options = {}) {
     next.runStats.weaponDamageByName[next.weapon.name] =
       (next.runStats.weaponDamageByName[next.weapon.name] || 0) + Math.min(monster.value, next.weapon.value);
   }
+  next._hpBeforeAction = hpBefore;
+  next._pendingDamage = damageTaken;
+  next.lastOverkillDamage = Math.max(0, damageTaken - hpBefore);
   next.hp = Math.max(0, next.hp - damageTaken);
+  delete next._hpBeforeAction;
+  delete next._pendingDamage;
   next.runLog.push({ room: next.roomNumber, actionNum: next.resolvedThisRoom + 1,
     player: 'P1', type: 'monster', detail: `${rankCode(monster)} ${weaponUsed} [${hpBefore},${next.hp}]` });
   if (next.hp > 0) next.runStats.monstersSlain++;
@@ -236,7 +243,7 @@ export function getRunLogText(state) {
       : `${group.room}${branch}${entry.actionNum} ${entry.player} ${entry.detail}`);
   });
   const damage = Object.entries(state.runStats.weaponDamageByName).sort((a,b)=>b[1]-a[1])[0];
-  lines.push(`GAME OVER — ${state.outcome === 'victory' ? 'VICTORY' : 'DEFEAT'}.`);
+  lines.push(`GAME OVER — ${state.outcome === 'victory' ? 'VICTORY' : state.outcome === 'pyrrhic' ? 'MONSTERS DEFEATED' : 'DEFEAT'}.`);
   lines.push(`Monsters Slain: ${state.runStats.monstersSlain} / 26`);
   lines.push(`Rooms Cleared: ${state.runStats.roomsCleared} / 14`);
   lines.push(`Best Weapon: ${damage ? `${damage[0]} (${damage[1]} damage dealt)` : 'None (0 damage dealt)'}`);
