@@ -152,10 +152,22 @@ setLanternPresent(northLantern, Math.random() < 0.33);
 setLanternPresent(southLantern, false);
 updateTorchHUD(initialNorthCount);
 
-fleeBtn.addEventListener('click', function () {
+fleeBtn.addEventListener('click', async function () {
     if (isTurning || isProgressing || !playerGame || !canFleeRoom(playerGame)) return;
-    const result = fleeRoom(playerGame);
-    if (!result.ok) return;
+    isProgressing = true;
+    fleeBtn.disabled = true;
+    undoBtn.disabled = true;
+    let result;
+    try {
+        result = await fleeRoom(playerGame);
+    } catch (error) {
+        isProgressing = false;
+        syncGameUI();
+        console.error('Flee failed:', error);
+        return;
+    }
+    isProgressing = false;
+    if (!result.ok) { syncGameUI(); return; }
     playerGame = result.state;
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
