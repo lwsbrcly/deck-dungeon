@@ -113,13 +113,6 @@ const maceSprite = SPRITES.mace;
 maceSprite.pattern.forEach((row, y) => [...row].forEach((cell, x) => { if (cell !== '.') { weaponCtx.fillStyle = '#' + maceSprite.palette[cell].toString(16).padStart(6, '0'); weaponCtx.fillRect(10 + x * 3, 4 + y * 3, 3, 3); } }));
 
 const fadeOverlay = document.getElementById('fade-overlay');
-fadeOverlay.style.setProperty('position', 'fixed', 'important');
-fadeOverlay.style.setProperty('inset', '0', 'important');
-fadeOverlay.style.setProperty('display', 'block', 'important');
-fadeOverlay.style.setProperty('background', '#000000', 'important');
-fadeOverlay.style.setProperty('z-index', '2147483647', 'important');
-fadeOverlay.style.visibility = 'visible';
-fadeOverlay.style.opacity = '0';
 const facingLabel = document.getElementById('facing-label');
 const angleLabel = document.getElementById('angle-label');
 const torchLabel = document.getElementById('torch-label');
