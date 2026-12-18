@@ -83,6 +83,7 @@ const {
     randomizeTorches,
     setLanternPresent,
     setCenterFillEnabled,
+    setCenterFillIntensity,
     updateLightsAndEmbers
 } = dungeon;
 
@@ -593,13 +594,18 @@ function animate(now) {
         const ARRIVAL_FADE_DURATION = 1800;
         const dirZ = roomAdvanceTransition.directionZ;
 
-        if (elapsed <= RAISE_END) {
-            const lift = easeInOutCubic(elapsed / RAISE_END);
-            if (roomAdvanceTransition.portcullis) {
-                roomAdvanceTransition.portcullis.position.y = lift * 2.7;
+        // Animate the gate only during the outgoing-room phase. Once the
+        // room has reset, leave it closed instead of reapplying the raised
+        // position on every subsequent frame.
+        if (!roomAdvanceTransition.resetDone) {
+            if (elapsed <= RAISE_END) {
+                const lift = easeInOutCubic(elapsed / RAISE_END);
+                if (roomAdvanceTransition.portcullis) {
+                    roomAdvanceTransition.portcullis.position.y = lift * 2.7;
+                }
+            } else if (roomAdvanceTransition.portcullis) {
+                roomAdvanceTransition.portcullis.position.y = 2.7;
             }
-        } else if (roomAdvanceTransition.portcullis) {
-            roomAdvanceTransition.portcullis.position.y = 2.7;
         }
 
         // Drive the fade from elapsed time on every frame, including a frame
@@ -678,6 +684,9 @@ function animate(now) {
                 const fadeProgress = Math.min(1, Math.max(0, phaseElapsed / ARRIVAL_FADE_DURATION));
                 const arrivalProgress = easeInOutCubic(fadeProgress);
                 const stepPhase = fadeProgress * Math.PI * 4;
+                // Bring the soft central fill up gradually as the player nears
+                // the middle of the room, rather than switching it on abruptly.
+                setCenterFillIntensity(0.45 * arrivalProgress);
 
                 // Reveal the new room while moving from four units out to centre.
                 camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
@@ -688,7 +697,7 @@ function animate(now) {
                 if (fadeProgress >= 1) {
                     canvas.style.opacity = '1';
                     camera.position.set(0, 1.7, 0);
-                    setCenterFillEnabled(true);
+                    setCenterFillIntensity(0.45);
                     roomAdvanceTransition = null;
                     isProgressing = false;
                     syncGameUI();
