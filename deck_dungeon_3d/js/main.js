@@ -3,6 +3,7 @@ import { ROOM_L, createDungeonScene } from './scene.js';
 import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
 import { createGameState, getGameSummary, canFleeRoom, fleeRoom, equipWeapon, discardCard, usePotion, fightMonster, advanceRoom, undoGameAction, getRunLogText, getHpHistory, canWeaponSlay } from './game.js';
 import { getCardCatalogEntryForCard } from './card-catalog.js';
+import { getSpriteForCard } from './sprites.js';
 import { createFirstPersonArms } from './voxels.js';
 import { renderRoomCards, removeRoomCards, updatePickupBeacons, setSelectedRoomCard } from './card-renderer.js';
 
@@ -109,18 +110,59 @@ for (let i = 0; i < 20; i++) { const segment = document.createElement('span'); h
 const weaponCanvas = document.getElementById('hud-weapon-sprite');
 const weaponCtx = weaponCanvas.getContext('2d');
 weaponCtx.imageSmoothingEnabled = false;
-const hudWeaponImage = new Image();
-hudWeaponImage.onload = () => {
+let hudWeaponImage = null;
+let hudWeaponImageUrl = '';
+
+function updateHudWeaponIcon(weapon) {
     weaponCtx.clearRect(0, 0, weaponCanvas.width, weaponCanvas.height);
-    const scale = Math.min(38 / hudWeaponImage.width, 38 / hudWeaponImage.height);
-    const width = hudWeaponImage.width * scale;
-    const height = hudWeaponImage.height * scale;
-    weaponCtx.drawImage(hudWeaponImage,
+    if (!weapon) {
+        hudWeaponImage = null;
+        hudWeaponImageUrl = '';
+        return;
+    }
+
+    // Weapon cards use their diamond rank as the sprite card ID. The
+    // starting dagger is the same artwork as the 2♦ dagger.
+    const spriteCardId = 'diamonds' + weapon.value;
+    const sprite = getSpriteForCard(spriteCardId);
+    if (!sprite?.image) {
+        hudWeaponImage = null;
+        hudWeaponImageUrl = '';
+        return;
+    }
+
+    const imageUrl = sprite.image;
+    if (hudWeaponImage && hudWeaponImageUrl === imageUrl && hudWeaponImage.complete) {
+        drawHudWeaponImage(hudWeaponImage);
+        return;
+    }
+
+    hudWeaponImageUrl = imageUrl;
+    const image = new Image();
+    hudWeaponImage = image;
+    image.onload = () => {
+        // Ignore late loads if the player has equipped another weapon since.
+        if (hudWeaponImage !== image) return;
+        drawHudWeaponImage(image);
+    };
+    image.onerror = () => {
+        if (hudWeaponImage === image) {
+            weaponCtx.clearRect(0, 0, weaponCanvas.width, weaponCanvas.height);
+        }
+    };
+    image.src = imageUrl;
+}
+
+function drawHudWeaponImage(image) {
+    weaponCtx.clearRect(0, 0, weaponCanvas.width, weaponCanvas.height);
+    const scale = Math.min(38 / image.width, 38 / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    weaponCtx.drawImage(image,
         (weaponCanvas.width - width) / 2,
         (weaponCanvas.height - height) / 2,
         width, height);
-};
-hudWeaponImage.src = './assets/mace.png';
+}
 
 let isTurning = false;
 let isProgressing = false;
@@ -282,6 +324,7 @@ function syncGameUI() {
     });
     document.getElementById('hud-weapon-name').textContent = summary.weapon
         ? summary.weapon.name + ' (' + summary.weapon.value + ')' : 'Bare Fists';
+    updateHudWeaponIcon(summary.weapon);
     document.getElementById('hud-weapon-cap-badge').textContent = summary.weaponMaxTarget === null
         ? 'Max target - Any' : 'Max target - ' + summary.weaponMaxTarget;
     document.getElementById('hud-weapon-history').textContent = summary.slayStack.join(', ') || '—';
