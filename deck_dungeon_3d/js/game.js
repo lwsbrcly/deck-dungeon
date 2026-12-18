@@ -58,7 +58,8 @@ const finishResolvedAction = state => {
   const monstersRemain = state.deck.some(card => card.type === 'monster') ||
     state.room.some(card => card?.type === 'monster');
   if (!monstersRemain) {
-    state.room = [null, null, null, null];
+    // Keep any unclaimed food/weapons in the final room. The game-over
+    // score counts remaining food in both the unseen deck and visible room.
     state.gameOver = true;
     state.outcome = 'victory';
     state.runStats.roomsCleared++;
