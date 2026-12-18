@@ -133,7 +133,8 @@ function makeRankSuitLabel(entry) {
   return sprite;
 }
 
-export function renderRoomCards(scene, cards) {
+export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
+  const cardZ = facingNorth ? CARD_Z : -CARD_Z;
   const group = new THREE.Group();
   group.name = 'dealt-room-cards';
 
@@ -150,7 +151,7 @@ export function renderRoomCards(scene, cards) {
     if (haloColour !== null) {
       const radius = entry.suit === 'hearts' ? 0.46 : 0.48;
       const halo = createPickupBeacon(
-        group, SLOT_X[index], CARD_Z,
+        group, SLOT_X[index], cardZ,
         haloColour, radius, 1.0
       );
       halo.userData.cardId = card.id;
@@ -158,7 +159,7 @@ export function renderRoomCards(scene, cards) {
     }
 
     const entity = makePlaceholderVoxel();
-    entity.position.set(SLOT_X[index], 1.05, CARD_Z);
+    entity.position.set(SLOT_X[index], 1.05, cardZ);
     entity.userData.cardId = card.id;
     entity.userData.slotIndex = index;
     entity.userData.entityVoxel = true;
@@ -166,7 +167,7 @@ export function renderRoomCards(scene, cards) {
     group.add(entity);
 
     const label = makeRankSuitLabel(entry);
-    label.position.set(SLOT_X[index], 2.05, CARD_Z);
+    label.position.set(SLOT_X[index], 2.05, cardZ);
     label.userData.cardId = card.id;
     label.userData.slotIndex = index;
     group.add(label);
