@@ -112,9 +112,6 @@ weaponCtx.imageSmoothingEnabled = false;
 const maceSprite = SPRITES.mace;
 maceSprite.pattern.forEach((row, y) => [...row].forEach((cell, x) => { if (cell !== '.') { weaponCtx.fillStyle = '#' + maceSprite.palette[cell].toString(16).padStart(6, '0'); weaponCtx.fillRect(10 + x * 3, 4 + y * 3, 3, 3); } }));
 
-const fadeOverlay = document.getElementById('fade-overlay');
-// Fade the actual WebGL canvas so the entire rendered dungeon (room and arms)
-// is covered together. A DOM layer can be composited separately from WebGL.
 const facingLabel = document.getElementById('facing-label');
 const angleLabel = document.getElementById('angle-label');
 const torchLabel = document.getElementById('torch-label');
