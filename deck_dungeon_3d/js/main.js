@@ -5,7 +5,7 @@ import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.
 import { createGameState, getGameSummary, canFleeRoom, fleeRoom, equipWeapon, discardCard, usePotion, fightMonster, advanceRoom, undoGameAction, getRunLogText, getHpHistory, canWeaponSlay } from './game.js';
 import { getCardCatalogEntryForCard } from './card-catalog.js';
 import { createFirstPersonArms } from './voxels.js';
-import { renderRoomCards, removeRoomCards, updatePickupBeacons } from './card-renderer.js';
+import { renderRoomCards, removeRoomCards, updatePickupBeacons, setSelectedRoomCard } from './card-renderer.js';
 
 let playerCharacter = null;
 let playerRun = null;
@@ -255,12 +255,14 @@ function updateInspector() {
     const weaponActions = document.getElementById('insp-weapon-actions');
     const foodActions = document.getElementById('insp-food-actions');
     if (!playerGame || selectedSlot < 0 || !playerGame.room[selectedSlot] || playerGame.gameOver) {
+        setSelectedRoomCard(roomCardGroup, -1);
         box.classList.add('hidden');
         monsterActions.classList.add('hidden');
         weaponActions.classList.add('hidden');
         foodActions.classList.add('hidden');
         return;
     }
+    setSelectedRoomCard(roomCardGroup, selectedSlot);
     const card = playerGame.room[selectedSlot];
     const entry = getCardCatalogEntryForCard(card);
     box.classList.remove('hidden');
