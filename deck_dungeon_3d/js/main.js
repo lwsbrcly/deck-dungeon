@@ -438,6 +438,11 @@ window.addEventListener('keydown', event => {
     }
 });
 
+document.getElementById('go-copy-deck-id-btn')?.addEventListener('click', async () => {
+    if (!playerGame?.deckId) return;
+    try { await navigator.clipboard.writeText(playerGame.deckId); } catch (_) {}
+});
+
 document.getElementById('go-copy-log-btn')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(getRunLogText(playerGame)); } catch (_) {}
 });
