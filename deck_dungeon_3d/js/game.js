@@ -52,7 +52,6 @@ const finishResolvedAction = state => {
     const monstersRemainAfterBlow = state.deck.some(card => card.type === 'monster') ||
       state.room.some(card => card?.type === 'monster');
     state.gameOver = true;
-    state.lastOverkillDamage = Math.max(0, state._pendingDamage - state._hpBeforeAction);
     state.outcome = monstersRemainAfterBlow ? 'defeat' : 'pyrrhic';
     return;
   }
@@ -112,6 +111,7 @@ export function equipWeapon(state, slotIndex) {
   if (state.gameOver || !card || card.type !== 'weapon') return { state, ok: false, reason: 'not-a-weapon' };
   const next = pushHistory(state, { room: state.roomNumber, actionNum: state.resolvedThisRoom + 1,
     player: 'P1', type: 'weapon', detail: `${rankCode(card)} E` });
+  next.lastOverkillDamage = 0;
   next.weapon = { id: card.id, name: card.name, value: card.value, rank: card.rank,
     suit: card.suit, type: 'weapon', lastKillValue: null, slayStack: [] };
   next.room[slotIndex] = null;
@@ -126,6 +126,7 @@ export function discardCard(state, slotIndex) {
   const next = pushHistory(state, { room: state.roomNumber, actionNum: state.resolvedThisRoom + 1,
     player: 'P1', type: card.type === 'weapon' ? 'weapon' : 'food',
     detail: `${rankCode(card)} D` });
+  next.lastOverkillDamage = 0;
   next.room[slotIndex] = null;
   finishResolvedAction(next);
   return { state: next, ok: true, card };
@@ -136,6 +137,7 @@ export function usePotion(state, slotIndex) {
   const next = pushHistory(state);
   next.lastActionType = 'food';
   const hpBefore = next.hp;
+  next.lastOverkillDamage = 0;
   const healed = next.potionUsedThisRoom ? 0 : Math.min(potion.value, next.maxHp - next.hp);
   next.runStats.totalHealingAvailable += potion.value;
   next.hp += healed;
@@ -164,12 +166,8 @@ export function fightMonster(state, slotIndex, options = {}) {
     next.runStats.weaponDamageByName[next.weapon.name] =
       (next.runStats.weaponDamageByName[next.weapon.name] || 0) + Math.min(monster.value, next.weapon.value);
   }
-  next._hpBeforeAction = hpBefore;
-  next._pendingDamage = damageTaken;
   next.lastOverkillDamage = Math.max(0, damageTaken - hpBefore);
   next.hp = Math.max(0, next.hp - damageTaken);
-  delete next._hpBeforeAction;
-  delete next._pendingDamage;
   next.runLog.push({ room: next.roomNumber, actionNum: next.resolvedThisRoom + 1,
     player: 'P1', type: 'monster', detail: `${rankCode(monster)} ${weaponUsed} [${hpBefore},${next.hp}]` });
   if (next.hp > 0) next.runStats.monstersSlain++;
