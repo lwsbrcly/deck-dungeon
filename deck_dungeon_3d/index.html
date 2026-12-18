@@ -67,34 +67,55 @@
       </div>
     </section>
 
-    <!-- Run result -->
-    <div id="gameover-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
-      <div class="doom-panel w-full max-w-xl max-h-[94dvh] overflow-y-auto rounded-lg p-4 text-center">
-        <h2 id="go-banner" class="font-pixel text-lg text-red-400 mb-2">YOU PERISHED</h2>
-        <p id="go-subtitle" class="text-sm text-stone-300 mb-3"></p>
-        <div class="doom-inset rounded p-3 mb-3">
-          <div class="text-xs text-stone-400">FINAL SCORE</div>
-          <div id="go-score" class="font-pixel text-3xl text-amber-300 py-2">0</div>
-          <p id="go-score-breakdown" class="text-xs text-stone-300"></p>
-          <div class="flex items-center justify-center gap-2 mt-2 text-xs text-stone-400">DECK ID: <span id="go-deck-id" class="text-amber-300"></span><button id="go-copy-deck-id-btn" class="doom-btn rounded px-2 py-1 text-[9px]" type="button">COPY</button></div>
+  </main>
+
+    <!-- GAME OVER / VICTORY MODAL -->
+    <div id="gameover-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-3 z-50">
+        <div class="doom-panel max-w-lg w-full max-h-[92dvh] flex flex-col p-4 sm:p-5 rounded-md text-center shadow-2xl overflow-hidden">
+            <div id="go-banner" class="font-pixel text-lg sm:text-xl text-red-500 mb-1.5 drop-shadow-[2px_2px_0_#000]">YOU DIED</div>
+            <p id="go-subtitle" class="text-lg sm:text-xl text-stone-300 mb-3">Slain in the depths of the dungeon.</p>
+            
+            <div class="doom-inset p-3 rounded mb-3 space-y-1 shrink-0">
+                <div class="text-sm uppercase text-stone-400">Final Scoundrel Score</div>
+                <div id="go-score" class="font-pixel text-2xl sm:text-3xl text-amber-400 py-0.5">-42</div>
+                <div id="go-score-breakdown" class="text-base text-stone-300">Remaining monsters subtracted from 0</div>
+                <div class="pt-1.5 mt-1.5 border-t border-stone-700/80 text-xs sm:text-sm text-stone-400 font-mono flex items-center justify-between gap-2">
+                    <div>DECK ID: <span id="go-deck-id" class="text-amber-300 select-all">-----------</span></div>
+                    <button type="button" id="go-copy-deck-id-btn" class="doom-btn px-2.5 py-0.5 text-xs sm:text-sm font-bold text-amber-300 rounded" title="Copy Deck ID to Clipboard">
+                        COPY DECK ID
+                    </button>
+                </div>
+            </div>
+
+            <div class="doom-inset p-2.5 rounded mb-2 shrink-0 text-left">
+                <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-stone-700/80">
+                    <span class="font-pixel text-[10px] sm:text-xs text-amber-400">RUN HISTORY</span>
+                    <span class="text-xs sm:text-sm text-yellow-500">HP OVER TIME</span>
+                </div>
+                <div id="go-hp-chart" class="w-full" role="img" aria-label="Hero hit points after each run action"></div>
+            </div>
+            <details id="go-run-log-details" class="doom-inset rounded mb-3 flex-1 min-h-0 max-h-[30dvh] overflow-hidden flex flex-col text-left">
+                <summary class="list-none cursor-pointer flex items-center justify-between gap-2 p-2.5 select-none">
+                    <span class="font-pixel text-[10px] sm:text-xs text-amber-400">RUN LOG <span class="font-sans text-stone-400">▸ EXPAND</span></span>
+                    <button type="button" id="go-copy-log-btn" class="doom-btn px-2.5 py-0.5 text-xs sm:text-sm font-bold text-amber-300 rounded">📋 COPY LOG</button>
+                </summary>
+                <pre id="go-run-log" class="flex-1 min-h-0 max-h-[24dvh] overflow-y-auto overscroll-contain font-mono text-xs sm:text-sm text-stone-200 leading-snug whitespace-pre select-none m-0 px-2.5 pb-2.5"></pre>
+            </details>
+
+            <div class="flex items-stretch gap-2 shrink-0">
+                <button id="go-undo-btn" class="doom-btn w-1/5 px-1 sm:px-4 py-2 text-sm sm:text-xl font-bold text-cyan-300 rounded">
+                    ↶ UNDO
+                </button>
+                <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 min-w-0 px-1 sm:px-4 py-2 text-sm sm:text-xl font-bold rounded">
+                    ⚔️ NEW RUN
+                </button>
+                <button id="go-replay-deck-id-btn" class="doom-btn doom-btn-emerald flex-1 min-w-0 px-1 sm:px-4 py-2 text-sm sm:text-xl font-bold rounded" title="Start a new run with this same Deck ID">
+                    ↻ REPLAY DECK ID
+                </button>
+            </div>
         </div>
-        <div class="doom-inset rounded p-3 mb-3 text-left">
-          <div class="font-pixel text-[10px] text-amber-300 mb-2">HP OVER TIME</div>
-          <div id="go-hp-chart"></div>
-        </div>
-        <details id="go-run-log-details" class="doom-inset rounded p-2 mb-3 text-left">
-          <summary class="cursor-pointer text-amber-300 text-xs font-bold">RUN LOG</summary><button id="go-copy-log-btn" class="doom-btn px-2 py-1 rounded text-[10px] mt-2" type="button">COPY LOG</button>
-          <pre id="go-run-log" class="whitespace-pre-wrap break-words text-xs text-stone-200 mt-2"></pre>
-        </details>
-        <div class="flex gap-2">
-          <button id="go-undo-btn" class="doom-btn flex-1 rounded py-2 text-xs" type="button">UNDO</button>
-          <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">NEW RUN</button>
-          <button id="go-replay-deck-id-btn" class="doom-btn doom-btn-emerald flex-1 rounded py-2 text-xs" type="button">REPLAY DECK</button>
-        </div>
-      </div>
     </div>
 
-  </main>
 
     <!-- TITLE / CHARACTER CREATOR SPLASH SCREEN -->
     <div id="splash-modal" class="fixed inset-0 bg-black/90 flex items-center justify-center p-2 sm:p-4 z-40">
