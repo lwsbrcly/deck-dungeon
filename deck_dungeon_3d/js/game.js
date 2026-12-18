@@ -49,8 +49,10 @@ const finishResolvedAction = state => {
   state.fledLastRoom = false;
   if (state.hp <= 0) {
     state.hp = 0;
+    const monstersRemainAfterBlow = state.deck.some(card => card.type === 'monster') ||
+      state.room.some(card => card?.type === 'monster');
     state.gameOver = true;
-    state.outcome = 'defeat';
+    state.outcome = monstersRemainAfterBlow ? 'defeat' : 'pyrrhic';
     return;
   }
   const monstersRemain = state.deck.some(card => card.type === 'monster') ||
@@ -130,6 +132,7 @@ export function usePotion(state, slotIndex) {
   const potion = state.room[slotIndex];
   if (state.gameOver || !potion || potion.type !== 'potion') return { state, ok: false, reason: 'not-a-potion' };
   const next = pushHistory(state);
+  next.lastActionType = 'food';
   const hpBefore = next.hp;
   const healed = next.potionUsedThisRoom ? 0 : Math.min(potion.value, next.maxHp - next.hp);
   next.runStats.totalHealingAvailable += potion.value;
@@ -147,6 +150,7 @@ export function fightMonster(state, slotIndex, options = {}) {
   if (state.gameOver || !monster || monster.type !== 'monster') return { state, ok: false, reason: 'not-a-monster' };
   const useWeapon = options.useWeapon !== false && canWeaponSlay(state.weapon, monster, state.difficulty);
   const next = pushHistory(state);
+  next.lastActionType = 'monster';
   const hpBefore = next.hp;
   let damageTaken = monster.value;
   let weaponUsed = '--';
