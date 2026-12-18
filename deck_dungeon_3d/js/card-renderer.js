@@ -4,7 +4,7 @@
  */
 import { getCardCatalogEntryForCard } from './card-catalog.js';
 import { getSpriteForCard } from './sprites.js';
-import { createVoxelSprite } from './voxels.js';
+import { createVoxelSprite, createVoxelFromImage } from './voxels.js';
 
 const SLOT_X = [-2.4, -0.8, 0.8, 2.4];
 const CARD_Z = -5.4;
@@ -12,6 +12,9 @@ const CARD_Z = -5.4;
 function makeCardEntity(entry) {
    const sprite = getSpriteForCard(entry.id);
    if (sprite) {
+     if (sprite.image) {
+       return createVoxelFromImage(sprite.image, sprite.pixelSize, sprite.depth || 1);
+     }
      return createVoxelSprite(sprite.pattern, sprite.palette, sprite.pixelSize);
    }
    return makePlaceholderVoxel();
