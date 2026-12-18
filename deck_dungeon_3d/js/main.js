@@ -126,7 +126,7 @@ let startYaw = 0;
 let targetYaw = 0;
 let turnStartTime = 0;
 let previousYaw = null;
-const TURN_DURATION_MS = 650;
+const TURN_DURATION_MS = 1000;
 let facingNorth = true;
 
 function updateTorchHUD(count) {
