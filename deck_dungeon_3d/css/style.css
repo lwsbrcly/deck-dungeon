@@ -129,17 +129,45 @@ z-index: 5;
 .hud-counters div{display:flex;flex-direction:column;gap:5px}.hud-counters small{font-size:8px;color:#a8a29e}.hud-counters strong{font-size:11px;color:#f5f5f4}.hud-counters div:last-child strong{color:#67e8f9}.hud-counters i{height:24px;width:2px;background:#57534e}
 .hud-orientation{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:8px 11px;background:rgba(15,16,20,.88);border:3px solid #4a4e57;border-radius:6px;box-shadow:0 4px 0 #0a0b0e;font-size:9px;color:#f6c445;text-shadow:2px 2px 0 #000;white-space:nowrap}
 
-@media(max-width:700px){#game-hud{top:8px;left:5px;right:5px;gap:4px}.character-hud{padding:5px;gap:5px;border-width:3px}.character-hud-portrait{width:48px;height:52px}.character-hud-portrait canvas{width:44px;height:44px}.character-hud-main{gap:4px}.character-hud-health{font-size:8px;gap:4px}.character-hud-weapon{gap:4px}.character-hud-weapon canvas{width:28px;height:28px}.character-hud-weapon-copy{font-size:7px;gap:2px}.hud-action-row{gap:3px;flex-direction:column}.hud-action-row button{font-size:7px;padding:7px 5px}.hud-counters{gap:5px;padding:4px}.hud-counters small{font-size:6px}.hud-counters strong{font-size:8px}.hud-counters i{height:18px}.hud-orientation{display:none}}
+@media(max-width:700px){#game-hud{top:8px;left:5px;right:5px;gap:4px}.hud-utility-actions{gap:3px}.hud-utility-actions button{min-width:76px !important;padding:5px 3px !important;font-size:6px !important}.character-hud{padding:5px;gap:5px;border-width:3px}.character-hud-portrait{width:48px;height:52px}.character-hud-portrait canvas{width:44px;height:44px}.character-hud-main{gap:4px}.character-hud-health{font-size:8px;gap:4px}.character-hud-weapon{gap:4px}.character-hud-weapon canvas{width:28px;height:28px}.character-hud-weapon-copy{font-size:7px;gap:2px}.hud-action-row{gap:3px;flex-direction:column}.hud-action-row button{font-size:7px;padding:7px 5px}.hud-counters{gap:5px;padding:4px}.hud-counters small{font-size:6px}.hud-counters strong{font-size:8px}.hud-counters i{height:18px}.hud-orientation{display:none}}
 
 /* Place the action controls in a compact horizontal row below the character HUD. */
 #game-hud {
-    flex-direction: column;
+    flex-direction: row;
     align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
     max-height: none;
+}
+.hud-main-stack {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    gap: 5px;
 }
 .character-hud {
     width: 100%;
     box-sizing: border-box;
+}
+.hud-utility-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    pointer-events: auto;
+}
+#game-hud .hud-utility-actions button {
+    min-width: 108px;
+    min-height: 0;
+    padding: 6px 5px;
+    border-radius: 4px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px !important;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 .hud-action-row {
     width: 100%;
