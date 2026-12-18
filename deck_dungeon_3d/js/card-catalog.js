@@ -62,7 +62,7 @@ const FOOD = Object.freeze({
   hearts6:  { animation: 'eat',   subtitle: 'Char-grilled savory cuts' },
   hearts7:  { animation: 'eat',   subtitle: 'Juicy seasoned whole bird' },
   hearts8:  { animation: 'eat',   subtitle: 'Thick steaming cauldron broth' },
-  hearts9:  { animation: 'drink', subtitle: 'Bubbling ruby restorative tonic', voxelSprite: 'potion' },
+  hearts9:  { animation: 'drink', subtitle: 'Bubbling ruby restorative tonic' },
   hearts10: { animation: 'drink', subtitle: 'Radiant enchanted draught', voxelSprite: 'potion' }
 });
 
