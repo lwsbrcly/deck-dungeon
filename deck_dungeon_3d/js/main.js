@@ -583,15 +583,15 @@ function animate(now) {
     }
 
     if (roomAdvanceTransition) {
-        // Timings and phases retained from "3D Retro Dungeon Room (3).html":
-        // lift gate, walk through, hold black while resetting the room, fade in.
+        // Lift and walk through the old doorway, then reset under a guaranteed
+        // blackout hold. Arrival has its own clock so it cannot be skipped by
+        // a delayed animation frame.
         const elapsed = now - roomAdvanceTransition.started;
         const RAISE_END = 1050;
         const WALK_START = 250;
         const WALK_END = 1950;
-        const BLACK_HOLD = 2150;
+        const BLACK_HOLD_DURATION = 200;
         const ARRIVAL_FADE_DURATION = 1800;
-        const FADE_IN_END = BLACK_HOLD + ARRIVAL_FADE_DURATION;
         const dirZ = roomAdvanceTransition.directionZ;
 
         if (elapsed <= RAISE_END) {
@@ -599,13 +599,11 @@ function animate(now) {
             if (roomAdvanceTransition.portcullis) {
                 roomAdvanceTransition.portcullis.position.y = lift * 2.7;
             }
-        } else if (elapsed <= WALK_END && roomAdvanceTransition.portcullis) {
+        } else if (roomAdvanceTransition.portcullis) {
             roomAdvanceTransition.portcullis.position.y = 2.7;
         }
 
-        // The camera follows the original full-length walk. The survivor
-        // scurries ahead to the same doorway rather than moving the whole group.
-        if (elapsed >= WALK_START && elapsed <= WALK_END) {
+        if (elapsed >= WALK_START && elapsed < WALK_END) {
             const walk = (elapsed - WALK_START) / (WALK_END - WALK_START);
             const easedWalk = easeInOutCubic(walk);
             const walkBob = Math.sin(walk * Math.PI * 6) * 0.045;
@@ -624,67 +622,77 @@ function animate(now) {
                 object.scale.copy(startScale).multiplyScalar(1 - easedWalk * 0.78);
             }
 
-            // Fade to black over the final 45% of the walk.
+            // Fade out across the final 45% of the doorway walk.
             const fadeToBlack = Math.max(0, (walk - 0.55) / 0.45);
+            fadeOverlay.style.visibility = 'visible';
             fadeOverlay.style.opacity = String(Math.min(1, fadeToBlack));
-        } else if (elapsed > WALK_END && elapsed <= BLACK_HOLD) {
+        }
+
+        // This reset is guarded by a flag, not a narrow time window. Even if
+        // requestAnimationFrame skips several frames, the next phase still
+        // begins with the new room fully covered by black.
+        if (elapsed >= WALK_END && !roomAdvanceTransition.resetDone) {
+            roomAdvanceTransition.resetDone = true;
+            roomAdvanceTransition.phase = 'black-hold';
+            roomAdvanceTransition.phaseStarted = now;
+            roomAdvanceTransition.swapped = true;
+
+            if (roomAdvanceTransition.portcullis) {
+                roomAdvanceTransition.portcullis.position.y = 0;
+            }
+            roomAdvanceTransition.arrivalStartZ = -dirZ * 4.0;
+            camera.position.set(0, 1.7, roomAdvanceTransition.arrivalStartZ);
+            setCenterFillEnabled(false);
+            fadeOverlay.style.visibility = 'visible';
             fadeOverlay.style.opacity = '1';
 
-            if (!roomAdvanceTransition.resetDone) {
-                roomAdvanceTransition.resetDone = true;
-                roomAdvanceTransition.swapped = true;
+            const advanced = advanceRoom(playerGame);
+            if (advanced.ok) {
+                playerGame = advanced.state;
+                window.__deckDungeonGame = playerGame;
+                if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+                roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
+                const activeTorches = facingNorth ? northTorches : southTorches;
+                updateTorchHUD(randomizeTorches(activeTorches));
+                const activeLantern = facingNorth ? northLantern : southLantern;
+                setLanternPresent(activeLantern, Math.random() < 0.33);
+                syncGameUI();
+            }
+        }
 
-                // Reset the physical doorway/camera while the screen is black,
-                // then deal the next room and roll its environmental lighting.
-                if (roomAdvanceTransition.portcullis) {
-                    roomAdvanceTransition.portcullis.position.y = 0;
-                }
-                // Start just inside the new room, then take the final step
-                // into its centre while the scene fades back in.
-                roomAdvanceTransition.arrivalStartZ = -dirZ * 4.0;
-                camera.position.set(0, 1.7, roomAdvanceTransition.arrivalStartZ);
-                // Keep the centre fill off while the player emerges from
-                // darkness; it comes back only once the camera reaches centre.
-                setCenterFillEnabled(false);
+        if (roomAdvanceTransition.resetDone) {
+            const phaseElapsed = now - roomAdvanceTransition.phaseStarted;
+
+            if (roomAdvanceTransition.phase === 'black-hold') {
+                // Keep the screen completely black for the short room-swap hold.
                 fadeOverlay.style.visibility = 'visible';
                 fadeOverlay.style.opacity = '1';
 
-                const advanced = advanceRoom(playerGame);
-                if (advanced.ok) {
-                    playerGame = advanced.state;
-                    window.__deckDungeonGame = playerGame;
-                    if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
-                    roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
-                    const activeTorches = facingNorth ? northTorches : southTorches;
-                    updateTorchHUD(randomizeTorches(activeTorches));
-                    const activeLantern = facingNorth ? northLantern : southLantern;
-                    setLanternPresent(activeLantern, Math.random() < 0.33);
+                if (phaseElapsed >= BLACK_HOLD_DURATION) {
+                    roomAdvanceTransition.phase = 'arrival';
+                    roomAdvanceTransition.phaseStarted = now;
+                }
+            } else if (roomAdvanceTransition.phase === 'arrival') {
+                const fadeProgress = Math.min(1, Math.max(0, phaseElapsed / ARRIVAL_FADE_DURATION));
+                const arrivalProgress = easeInOutCubic(fadeProgress);
+                const stepPhase = fadeProgress * Math.PI * 4;
+
+                // Reveal the new room while moving from four units out to centre.
+                camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
+                camera.position.y = 1.7 + Math.sin(stepPhase) * 0.035;
+                camera.position.x = Math.sin(stepPhase * 0.5) * 0.025 * (1 - fadeProgress);
+                fadeOverlay.style.visibility = 'visible';
+                fadeOverlay.style.opacity = String(1 - fadeProgress);
+
+                if (fadeProgress >= 1) {
+                    fadeOverlay.style.opacity = '0';
+                    camera.position.set(0, 1.7, 0);
+                    setCenterFillEnabled(true);
+                    roomAdvanceTransition = null;
+                    isProgressing = false;
                     syncGameUI();
                 }
             }
-        } else if (elapsed > BLACK_HOLD && elapsed <= FADE_IN_END) {
-            const fadeProgress = Math.min(
-                1,
-                Math.max(0, (elapsed - BLACK_HOLD) / ARRIVAL_FADE_DURATION)
-            );
-            // The overlay itself fades steadily from opaque black to clear.
-            // Camera travel eases independently so the movement settles softly
-            // at the centre without exposing the room before the walk begins.
-            const arrivalProgress = easeInOutCubic(fadeProgress);
-            const stepPhase = fadeProgress * Math.PI * 4;
-            camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
-            camera.position.y = 1.7 + Math.sin(stepPhase) * 0.035;
-            camera.position.x = Math.sin(stepPhase * 0.5) * 0.025 * (1 - fadeProgress);
-            fadeOverlay.style.visibility = 'visible';
-            fadeOverlay.style.opacity = String(1 - fadeProgress);
-            if (fadeProgress >= 1) setCenterFillEnabled(true);
-        } else if (elapsed > FADE_IN_END) {
-            fadeOverlay.style.opacity = '0';
-            camera.position.set(0, 1.7, 0);
-            setCenterFillEnabled(true);
-            roomAdvanceTransition = null;
-            isProgressing = false;
-            syncGameUI();
         }
     }
 
