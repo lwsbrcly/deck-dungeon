@@ -231,6 +231,30 @@ document.getElementById('insp-btn-fists').addEventListener('click', () => perfor
 document.getElementById('insp-btn-equip').addEventListener('click', () => performCardAction('equip'));
 document.getElementById('insp-btn-discard').addEventListener('click', () => performCardAction('discard'));
 document.getElementById('insp-btn-eat').addEventListener('click', () => performCardAction('eat'));
+document.getElementById('held-weapon-close').addEventListener('click', () => {
+    document.getElementById('held-weapon-modal').classList.add('hidden');
+});
+function openHeldWeaponDescription() {
+    if (!playerGame?.weapon) return;
+    const descriptions = {
+        2: 'Your trusty dagger, with a sharp blade and a well-worn grip.',
+        3: 'A scarred wooden club, studded with iron spikes and darkened with age.',
+        4: 'A compact steel sword with a blue-wrapped grip and a quick, easy draw.',
+        5: 'A battered iron mace, its heavy head dented from hard use.',
+        6: 'A bright yellow-steel blade marked by a vivid red stripe.',
+        7: 'A broad-bladed battle axe, its handle worn smooth where you grip it.',
+        8: 'A hefty warhammer with a chipped striking face and a solid haft.',
+        9: 'A double-headed great axe, heavy in the hands and viciously sharp.',
+        10: 'A broad, finely bevelled greatsword with a red-gem gold guard and a blue-striped grip.'
+    };
+    document.getElementById('held-weapon-name').textContent = playerGame.weapon.name;
+    document.getElementById('held-weapon-description').textContent =
+        descriptions[playerGame.weapon.value] || 'A well-used weapon, ready for the next fight.';
+    document.getElementById('held-weapon-modal').classList.remove('hidden');
+}
+weaponCanvas.addEventListener('click', openHeldWeaponDescription);
+document.getElementById('hud-weapon-name').addEventListener('click', openHeldWeaponDescription);
+
 
 document.getElementById('play-again-btn').addEventListener('click', openNewRun);
 document.getElementById('restart-top-btn')?.addEventListener('click', openNewRun);
