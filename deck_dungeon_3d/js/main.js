@@ -38,6 +38,14 @@ initCharacterCreator({ onEnter: (character) => {
     window.__deckDungeonRun = playerRun;
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
+    previousYaw = null;
+    isTurning = false;
+    isProgressing = false;
+    roomAdvanceTransition = null;
+    camera.rotation.y = 0;
+    camera.position.set(0, 1.7, 0);
+    facingNorth = true;
+    fadeOverlay.style.opacity = '0';
     const gameSummary = getGameSummary(playerGame);
     document.getElementById('hud-room-num').textContent = gameSummary.roomNumber + '/' + ROOM_COUNT;
     document.getElementById('hud-deck-count').textContent = gameSummary.deckRemaining + '/' + DECK_SIZE;
@@ -112,7 +120,6 @@ let startYaw = 0;
 let targetYaw = 0;
 let turnStartTime = 0;
 let previousYaw = null;
-let previousGameState = null;
 const TURN_DURATION_MS = 650;
 let facingNorth = true;
 
