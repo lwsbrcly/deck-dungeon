@@ -14,14 +14,43 @@ background-color: #000000;
 font-family: 'Press Start 2P', monospace;
 color: #e2e8f0;
 }
-/* 3D Canvas fills the entire screen */
+body {
+display: grid;
+place-items: center;
+}
+/* Keep the play area deliberately framed instead of stretching edge-to-edge. */
+#game-viewport {
+position: relative;
+isolation: isolate;
+overflow: hidden;
+width: min(100vw, calc(100dvh * 4 / 3));
+height: min(100dvh, calc(100vw * 3 / 4));
+aspect-ratio: 4 / 3;
+background: #000;
+}
+/* The WebGL scene is contained by the framed play area. */
 #dungeon-canvas {
  display: block;
- position: relative;
+ position: absolute;
+ inset: 0;
  z-index: 0;
  width: 100%;
  height: 100%;
  image-rendering: pixelated;
+}
+#game-viewport .fixed {
+ position: absolute;
+}
+#game-viewport #splash-modal > .doom-panel,
+#game-viewport #gameover-modal > .doom-panel {
+ max-height: 94%;
+}
+@media (max-width: 700px) {
+ #game-viewport {
+   width: min(100vw, calc(100dvh * 3 / 4));
+   height: min(100dvh, calc(100vw * 4 / 3));
+   aspect-ratio: 3 / 4;
+ }
 }
 /* Bottom anchored control container */
 #hud-bottom {
@@ -71,7 +100,7 @@ cursor: not-allowed;
 }
 /* Subtle vignette overlay for moody dungeon atmosphere */
 #vignette {
-position: fixed;
+position: absolute;
 inset: 0;
 pointer-events: none;
 background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
@@ -79,7 +108,7 @@ z-index: 5;
 }
 /* Full-screen fade overlay for progressing through doorways */
 /* Character HUD ported from /3d/ and overlaid on the 3D viewport. */
-#game-hud{position:fixed;z-index:12;top:calc(env(safe-area-inset-top, 0px) + 12px);left:10px;right:10px;display:flex;align-items:stretch;gap:8px;pointer-events:none;box-sizing:border-box;max-height:calc(100dvh - 24px)}
+#game-hud{position:absolute;z-index:12;top:calc(env(safe-area-inset-top, 0px) + 12px);left:10px;right:10px;display:flex;align-items:stretch;gap:8px;pointer-events:none;box-sizing:border-box;max-height:calc(100% - 24px)}
 .character-hud{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(180deg,#303039 0%,#1d1d25 100%);border:4px solid #777782;border-top-color:#a0a0aa;border-left-color:#92929d;border-radius:8px;box-shadow:inset 0 0 0 3px #111116,inset 0 0 18px rgba(0,0,0,.75),0 3px 0 #09090d;pointer-events:auto}
 .character-hud-inset{background:linear-gradient(180deg,#17171e,#202027);border:3px solid #0b0b10;box-shadow:inset 0 2px 7px rgba(0,0,0,.9),2px 2px 0 #45454f}
 .character-hud-portrait{width:66px;height:70px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:3px;border-radius:4px}
@@ -100,4 +129,4 @@ z-index: 5;
 .hud-counters div{display:flex;flex-direction:column;gap:5px}.hud-counters small{font-size:8px;color:#a8a29e}.hud-counters strong{font-size:11px;color:#f5f5f4}.hud-counters div:last-child strong{color:#67e8f9}.hud-counters i{height:24px;width:2px;background:#57534e}
 .hud-orientation{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:8px 11px;background:rgba(15,16,20,.88);border:3px solid #4a4e57;border-radius:6px;box-shadow:0 4px 0 #0a0b0e;font-size:9px;color:#f6c445;text-shadow:2px 2px 0 #000;white-space:nowrap}
 
-@media(max-width:700px){#game-hud{top:calc(env(safe-area-inset-top, 0px) + 8px);left:5px;right:5px;gap:4px}.character-hud{padding:5px;gap:5px;border-width:3px}.character-hud-portrait{width:48px;height:52px}.character-hud-portrait canvas{width:44px;height:44px}.character-hud-main{gap:4px}.character-hud-health{font-size:8px;gap:4px}.character-hud-weapon{gap:4px}.character-hud-weapon canvas{width:28px;height:28px}.character-hud-weapon-copy{font-size:7px;gap:2px}.hud-action-row{gap:3px;flex-direction:column}.hud-action-row button{font-size:7px;padding:7px 5px}.hud-counters{gap:5px;padding:4px}.hud-counters small{font-size:6px}.hud-counters strong{font-size:8px}.hud-counters i{height:18px}.hud-orientation{display:none}}
+@media(max-width:700px){#game-hud{top:8px;left:5px;right:5px;gap:4px}.character-hud{padding:5px;gap:5px;border-width:3px}.character-hud-portrait{width:48px;height:52px}.character-hud-portrait canvas{width:44px;height:44px}.character-hud-main{gap:4px}.character-hud-health{font-size:8px;gap:4px}.character-hud-weapon{gap:4px}.character-hud-weapon canvas{width:28px;height:28px}.character-hud-weapon-copy{font-size:7px;gap:2px}.hud-action-row{gap:3px;flex-direction:column}.hud-action-row button{font-size:7px;padding:7px 5px}.hud-counters{gap:5px;padding:4px}.hud-counters small{font-size:6px}.hud-counters strong{font-size:8px}.hud-counters i{height:18px}.hud-orientation{display:none}}
