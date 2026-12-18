@@ -589,7 +589,7 @@ function animate(now) {
         const WALK_START = 250;
         const WALK_END = 1950;
         const BLACK_HOLD = 2150;
-        const FADE_IN_END = 2850;
+        const FADE_IN_END = 3650;
         const dirZ = roomAdvanceTransition.directionZ;
 
         if (elapsed <= RAISE_END) {
@@ -639,7 +639,7 @@ function animate(now) {
                 }
                 // Start just inside the new room, then take the final step
                 // into its centre while the scene fades back in.
-                roomAdvanceTransition.arrivalStartZ = -dirZ * 2.1;
+                roomAdvanceTransition.arrivalStartZ = -dirZ * 4.0;
                 camera.position.set(0, 1.7, roomAdvanceTransition.arrivalStartZ);
 
                 const advanced = advanceRoom(playerGame);
@@ -657,11 +657,15 @@ function animate(now) {
             }
         } else if (elapsed > BLACK_HOLD && elapsed <= FADE_IN_END) {
             const fadeProgress = (elapsed - BLACK_HOLD) / (FADE_IN_END - BLACK_HOLD);
-            const arrivalProgress = easeInOutCubic(fadeProgress);
+            // Begin moving promptly out of the darkness, then ease gently
+            // into the final position. The longer fade gives the arrival room
+            // to read as several natural steps rather than a single lurch.
+            const arrivalProgress = 1 - Math.pow(1 - fadeProgress, 3);
+            const stepPhase = fadeProgress * Math.PI * 4;
             camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
-            // A small single-step body bob makes the arrival feel continuous.
-            camera.position.y = 1.7 + Math.sin(fadeProgress * Math.PI) * 0.045;
-            fadeOverlay.style.opacity = String(1 - arrivalProgress);
+            camera.position.y = 1.7 + Math.sin(stepPhase) * 0.035;
+            camera.position.x = Math.sin(stepPhase * 0.5) * 0.025 * (1 - fadeProgress);
+            fadeOverlay.style.opacity = String(1 - easeInOutCubic(fadeProgress));
         } else if (elapsed > FADE_IN_END) {
             fadeOverlay.style.opacity = '0';
             camera.position.set(0, 1.7, 0);
