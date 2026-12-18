@@ -154,17 +154,20 @@ export function renderRoomCards(scene, cards) {
         haloColour, radius, 1.0
       );
       halo.userData.cardId = card.id;
+      halo.userData.slotIndex = index;
     }
 
     const entity = makePlaceholderVoxel();
     entity.position.set(SLOT_X[index], 1.05, CARD_Z);
     entity.userData.cardId = card.id;
+    entity.userData.slotIndex = index;
     entity.userData.cardName = entry.name;
     group.add(entity);
 
     const label = makeRankSuitLabel(entry);
     label.position.set(SLOT_X[index], 2.05, CARD_Z);
     label.userData.cardId = card.id;
+    label.userData.slotIndex = index;
     group.add(label);
   });
 
