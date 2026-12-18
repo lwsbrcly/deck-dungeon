@@ -142,6 +142,7 @@
 
             <!-- Original splash footer; Deck ID is intentionally not wired yet. -->
             <div class="p-3 sm:p-4 bg-[#1c1c22] border-t-2 border-stone-700 space-y-2">
+                <button type="button" id="difficulty-toggle-btn" class="doom-btn w-full py-2 font-pixel text-[10px] text-emerald-300 rounded">NORMAL MODE (≤)</button>
                 <button type="button" id="enter-dungeon-btn" class="doom-btn doom-btn-gold w-full py-3 sm:py-3.5 font-pixel text-xs sm:text-base text-amber-100 tracking-wider rounded shadow-lg">
                     ⚔️ ENTER DUNGEON
                 </button>
@@ -155,6 +156,60 @@
         </div>
     </div>
 
+
+
+    <!-- Card inspection and action panel -->
+    <section id="target-inspector" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[min(94vw,520px)] z-30 doom-panel border-2 border-amber-400 rounded-lg p-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="insp-card-badge" class="font-pixel text-xs px-2 py-1 bg-black/70 rounded text-amber-300 border border-stone-600">4♣</span>
+          <strong id="insp-name" class="text-lg text-white truncate">WOLF</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="insp-type" class="text-[10px] text-amber-300">MONSTER</span>
+          <button id="insp-btn-close" class="doom-btn px-2 py-1 rounded" type="button">✕</button>
+        </div>
+      </div>
+      <p id="insp-desc" class="text-sm text-stone-200 mt-2 leading-snug">Description</p>
+      <div id="insp-monster-actions" class="hidden flex gap-2 mt-3">
+        <button id="insp-btn-weapon" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">WEAPON</button>
+        <button id="insp-btn-fists" class="doom-btn doom-btn-danger flex-1 rounded py-2 text-xs" type="button">FISTS</button>
+      </div>
+      <div id="insp-weapon-actions" class="hidden flex gap-2 mt-3">
+        <button id="insp-btn-equip" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">EQUIP</button>
+        <button id="insp-btn-discard" class="doom-btn doom-btn-danger flex-1 rounded py-2 text-xs" type="button">DISCARD</button>
+      </div>
+      <div id="insp-food-actions" class="hidden flex gap-2 mt-3">
+        <button id="insp-btn-eat" class="doom-btn doom-btn-emerald flex-1 rounded py-2 text-xs" type="button">EAT / DRINK</button>
+      </div>
+    </section>
+
+    <!-- Run result -->
+    <div id="gameover-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
+      <div class="doom-panel w-full max-w-xl max-h-[94dvh] overflow-y-auto rounded-lg p-4 text-center">
+        <h2 id="go-banner" class="font-pixel text-lg text-red-400 mb-2">YOU PERISHED</h2>
+        <p id="go-subtitle" class="text-sm text-stone-300 mb-3"></p>
+        <div class="doom-inset rounded p-3 mb-3">
+          <div class="text-xs text-stone-400">FINAL SCORE</div>
+          <div id="go-score" class="font-pixel text-3xl text-amber-300 py-2">0</div>
+          <p id="go-score-breakdown" class="text-xs text-stone-300"></p>
+          <p class="text-xs text-stone-400 mt-2">DECK ID: <span id="go-deck-id" class="text-amber-300"></span></p>
+        </div>
+        <div class="doom-inset rounded p-3 mb-3 text-left">
+          <div class="font-pixel text-[10px] text-amber-300 mb-2">HP OVER TIME</div>
+          <div id="go-hp-chart"></div>
+        </div>
+        <details id="go-run-log-details" class="doom-inset rounded p-2 mb-3 text-left">
+          <summary class="cursor-pointer text-amber-300 text-xs font-bold">RUN LOG</summary>
+          <pre id="go-run-log" class="whitespace-pre-wrap break-words text-xs text-stone-200 mt-2"></pre>
+        </details>
+        <div class="flex gap-2">
+          <button id="go-undo-btn" class="doom-btn flex-1 rounded py-2 text-xs" type="button">UNDO</button>
+          <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">NEW RUN</button>
+          <button id="go-replay-deck-id-btn" class="doom-btn doom-btn-emerald flex-1 rounded py-2 text-xs" type="button">REPLAY DECK</button>
+        </div>
+      </div>
+    </div>
 
     <script type="module" src="js/main.js"></script>
 </body>
