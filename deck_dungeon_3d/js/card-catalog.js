@@ -16,7 +16,7 @@ import { CARD_DEFINITIONS, SUITS } from './deck.js';
 const MONSTERS = Object.freeze({
   clubs2:  { tier: 'rat',         description: 'A scurrying dungeon vermin with sharp teeth and a nasty bite.' },
   clubs3:  { tier: 'spider',      description: 'A skittering cave-dweller, all twitching legs and venomous fangs.' },
-  clubs4:  { tier: 'wolf',        description: 'A lean, hungry predator with bared teeth and a low growl.', voxelSprite: 'wolf' },
+  clubs4:  { tier: 'wolf',        description: 'A lean, hungry predator with bared teeth and a low growl.' },
   clubs5:  { tier: 'goblin',      description: 'A wiry green raider, quick with a blade and quicker to ambush.' },
   clubs6:  { tier: 'orc',         description: 'A hulking brute with tusks, muscle and a brutal temper.' },
   clubs7:  { tier: 'shaman',      description: 'An orc shaman daubed in warpaint, crowned with feathers and clutching a glowing, rune-carved wooden staff.' },
@@ -35,7 +35,7 @@ const MONSTERS = Object.freeze({
   spades7:  { tier: 'ghost',        description: 'A pale, floating spirit that flickers in and out of view.' },
   spades8:  { tier: 'ghoul',        description: 'A gaunt grave-feeder with hooked claws and a ravenous stare.' },
   spades9:  { tier: 'wraith',       description: 'The skeletal remains of a lord from a bygone age, now ruling over the legions of the dead.' },
-  spades10: { tier: 'necromancer',  description: 'A death-mage surrounded by whispering spirits and dark flames.', voxelSprite: 'necromancer' },
+  spades10: { tier: 'necromancer',  description: 'A death-mage surrounded by whispering spirits and dark flames.' },
   spadesJ:  { tier: 'vampire',      description: 'An elegant predator with pallid skin, crimson eyes and a cruel smile.' },
   spadesQ:  { tier: 'mummy',        description: 'An ancient wrapped corpse, risen from its tomb after centuries.' },
   spadesK:  { tier: 'lich_king',    description: 'A skeletal monarch crowned in darkness, radiating unholy power.' },
@@ -46,7 +46,7 @@ const WEAPONS = Object.freeze({
   diamonds2:  { description: 'Your trusty dagger, with a sharp blade and a well-worn grip.', color: '#9ca3af', accent: '#78350f', startingWeapon: true },
   diamonds3:  { description: 'A scarred wooden club, studded with iron spikes and darkened with age.', color: '#92400e', accent: '#d97706' },
   diamonds4:  { description: 'A compact steel sword with a blue-wrapped grip and a quick, easy draw.', color: '#d1d5db', accent: '#38bdf8' },
-  diamonds5:  { description: 'A battered iron mace, its heavy head dented from hard use.', color: '#94a3b8', accent: '#f59e0b', voxelSprite: 'mace' },
+  diamonds5:  { description: 'A battered iron mace, its heavy head dented from hard use.', color: '#94a3b8', accent: '#f59e0b' },
   diamonds6:  { description: 'A bright yellow-steel blade marked by a vivid red stripe.', color: '#fef08a', accent: '#dc2626' },
   diamonds7:  { description: 'A broad-bladed battle axe, its handle worn smooth where you grip it.', color: '#cbd5e1', accent: '#b45309' },
   diamonds8:  { description: 'A hefty warhammer with a chipped striking face and a solid haft.', color: '#64748b', accent: '#ef4444' },
@@ -63,7 +63,7 @@ const FOOD = Object.freeze({
   hearts7:  { animation: 'eat',   subtitle: 'Juicy seasoned whole bird' },
   hearts8:  { animation: 'eat',   subtitle: 'Thick steaming cauldron broth' },
   hearts9:  { animation: 'drink', subtitle: 'Bubbling ruby restorative tonic' },
-  hearts10: { animation: 'drink', subtitle: 'Radiant enchanted draught', voxelSprite: 'potion' }
+  hearts10: { animation: 'drink', subtitle: 'Radiant enchanted draught' }
 });
 
 const MONSTER_ART = Object.freeze({
@@ -125,7 +125,6 @@ function createCatalogEntry(card) {
       key: `${card.suit}_${card.value}`,
       size: 48
     }),
-    voxelSprite: metadata.voxelSprite || null,
     weaponColors: card.type === 'weapon'
       ? Object.freeze({ color: metadata.color, accent: metadata.accent })
       : null,
@@ -168,6 +167,3 @@ export function getCardArtwork(cardId) {
   return getCardCatalogEntry(cardId)?.artwork2D || null;
 }
 
-export function getCardVoxelSprite(cardId) {
-  return getCardCatalogEntry(cardId)?.voxelSprite || null;
-}
