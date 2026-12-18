@@ -1,3 +1,5 @@
+import { MONSTER_SPRITES } from './monster-sprites.js';
+
 /**
  * Entity sprite definitions. Weapon artwork is loaded from transparent PNGs;
  * the remaining entities retain their authored voxel patterns for now.
@@ -82,11 +84,13 @@ export const SPRITES = {
 
 // Adding an entity's cardId here automatically connects it to the renderer.
 const SPRITES_BY_CARD_ID = Object.freeze(
-    Object.fromEntries(
-        Object.values(SPRITES)
-            .filter(sprite => sprite.cardId)
-            .map(sprite => [sprite.cardId, sprite])
-    )
+    Object.fromEntries([
+        ...Object.values(SPRITES).filter(sprite => sprite.cardId),
+        ...Object.entries(MONSTER_SPRITES).map(([cardId, sprite]) => [
+            cardId,
+            { ...sprite, cardId }
+        ])
+    ].map(sprite => Array.isArray(sprite) ? sprite : [sprite.cardId, sprite]))
 );
 
 export function getSpriteForCard(cardId) {
