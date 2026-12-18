@@ -309,8 +309,7 @@ function performCardAction(action) {
     else if (action === 'fists') result = fightMonster(playerGame, selectedSlot, { useWeapon: false });
     else if (action === 'equip') result = equipWeapon(playerGame, selectedSlot);
     else if (action === 'discard') result = discardCard(playerGame, selectedSlot);
-    else if (action === 'eat') result = playerGame.potionUsedThisRoom
-        ? discardCard(playerGame, selectedSlot) : usePotion(playerGame, selectedSlot);
+    else if (action === 'eat') result = usePotion(playerGame, selectedSlot);
     if (!result?.ok) return;
     playerGame = result.state;
     selectedSlot = -1;
@@ -370,6 +369,27 @@ function renderHpChart() {
         ? '<svg viewBox="0 0 ' + width + ' ' + height + '" class="w-full" role="img"><line x1="' + left + '" y1="' + y(0) + '" x2="' + (width-12) + '" y2="' + y(0) + '" stroke="#8a7650"/><line x1="' + left + '" y1="' + y(20) + '" x2="' + (width-12) + '" y2="' + y(20) + '" stroke="#8a7650"/><polyline points="' + line + '" fill="none" stroke="#e5e5e5" stroke-width="2"/>' + dots + '<text x="4" y="' + (y(20)+3) + '" fill="#b5a66e" font-size="10">20</text><text x="15" y="' + (y(0)+3) + '" fill="#b5a66e" font-size="10">0</text></svg>'
         : '<p class="text-xs text-stone-400">No actions recorded.</p>';
 }
+
+window.addEventListener('keydown', event => {
+    if (!document.getElementById('splash-modal').classList.contains('hidden') ||
+        !document.getElementById('gameover-modal').classList.contains('hidden')) return;
+    if (event.key === 'Escape') {
+        selectedSlot = -1;
+        updateInspector();
+    } else if ((event.key === 'u' || event.key === 'U' ||
+        ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z')) && playerGame?.history.length) {
+        event.preventDefault();
+        performUndo();
+    } else if (event.key === 'f' || event.key === 'F') {
+        fleeBtn.click();
+    } else if (['1','2','3','4'].includes(event.key)) {
+        const index = Number(event.key) - 1;
+        if (playerGame?.room[index]) {
+            selectedSlot = index;
+            updateInspector();
+        }
+    }
+});
 
 document.getElementById('go-copy-log-btn')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(getRunLogText(playerGame)); } catch (_) {}
