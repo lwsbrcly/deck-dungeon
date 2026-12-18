@@ -369,7 +369,28 @@ function performCardAction(action) {
 function beginRoomAdvance() {
     selectedSlot = -1;
     updateInspector();
-    roomAdvanceTransition = { started: performance.now(), swapped: false, portcullis: facingNorth ? northPortcullis : southPortcullis };
+
+    // Carry the single surviving room card through the doorway alongside the
+    // original standalone Three.js walk-through sequence.
+    const survivorSlot = playerGame.room.findIndex(card => card !== null);
+    const survivorObjects = roomCardGroup
+        ? roomCardGroup.children
+            .filter(object => object.userData.slotIndex === survivorSlot)
+            .map(object => ({
+                object,
+                startPosition: object.position.clone(),
+                startScale: object.scale.clone()
+            }))
+        : [];
+
+    roomAdvanceTransition = {
+        started: performance.now(),
+        swapped: false,
+        resetDone: false,
+        portcullis: facingNorth ? northPortcullis : southPortcullis,
+        directionZ: facingNorth ? -1 : 1,
+        survivorObjects
+    };
     isProgressing = true;
     fleeBtn.disabled = true;
     undoBtn.disabled = true;
@@ -547,37 +568,84 @@ function animate(now) {
     }
 
     if (roomAdvanceTransition) {
+        // Timings and phases retained from "3D Retro Dungeon Room (3).html":
+        // lift gate, walk through, hold black while resetting the room, fade in.
         const elapsed = now - roomAdvanceTransition.started;
-        const duration = 1500;
-        const midpoint = 720;
-        if (elapsed < midpoint) {
-            const doorProgress = Math.min(1, elapsed / 650);
+        const RAISE_END = 1050;
+        const WALK_START = 250;
+        const WALK_END = 1950;
+        const BLACK_HOLD = 2150;
+        const FADE_IN_END = 2850;
+        const dirZ = roomAdvanceTransition.directionZ;
+
+        if (elapsed <= RAISE_END) {
+            const lift = easeInOutCubic(elapsed / RAISE_END);
             if (roomAdvanceTransition.portcullis) {
-                roomAdvanceTransition.portcullis.position.y = easeInOutCubic(doorProgress) * 2.7;
+                roomAdvanceTransition.portcullis.position.y = lift * 2.7;
             }
-            fadeOverlay.style.opacity = String(Math.min(1, elapsed / 520));
-            camera.position.z = -Math.min(1, elapsed / midpoint) * 1.5;
-            if (roomCardGroup) roomCardGroup.position.z = -Math.sin(Math.min(1, elapsed / midpoint) * Math.PI / 2) * 4.5;
-        } else {
-            fadeOverlay.style.opacity = String(Math.max(0, 1 - (elapsed - midpoint) / (duration - midpoint)));
-            if (!roomAdvanceTransition.swapped) {
+        } else if (elapsed <= WALK_END && roomAdvanceTransition.portcullis) {
+            roomAdvanceTransition.portcullis.position.y = 2.7;
+        }
+
+        // The camera follows the original full-length walk. The survivor
+        // scurries ahead to the same doorway rather than moving the whole group.
+        if (elapsed >= WALK_START && elapsed <= WALK_END) {
+            const walk = (elapsed - WALK_START) / (WALK_END - WALK_START);
+            const easedWalk = easeInOutCubic(walk);
+            const walkBob = Math.sin(walk * Math.PI * 6) * 0.045;
+            camera.position.z = dirZ * (easedWalk * (ROOM_L / 2 - 0.35));
+            camera.position.y = 1.7 + walkBob;
+
+            const doorZ = dirZ * (ROOM_L / 2 - 0.5);
+            for (const item of roomAdvanceTransition.survivorObjects) {
+                const { object, startPosition, startScale } = item;
+                object.position.x = startPosition.x * (1 - easedWalk);
+                object.position.z = startPosition.z + (doorZ - startPosition.z) * easedWalk;
+                const cardBob = object.userData.entityVoxel
+                    ? Math.abs(Math.sin(walk * Math.PI * 5)) * 0.10 * (1 - easedWalk * 0.35)
+                    : 0;
+                object.position.y = startPosition.y + cardBob;
+                object.scale.copy(startScale).multiplyScalar(1 - easedWalk * 0.78);
+            }
+
+            // Fade to black over the final 45% of the walk.
+            const fadeToBlack = Math.max(0, (walk - 0.55) / 0.45);
+            fadeOverlay.style.opacity = String(Math.min(1, fadeToBlack));
+        } else if (elapsed > WALK_END && elapsed <= BLACK_HOLD) {
+            fadeOverlay.style.opacity = '1';
+
+            if (!roomAdvanceTransition.resetDone) {
+                roomAdvanceTransition.resetDone = true;
                 roomAdvanceTransition.swapped = true;
+
+                // Reset the physical doorway/camera while the screen is black,
+                // then deal the next room and roll its environmental lighting.
+                if (roomAdvanceTransition.portcullis) {
+                    roomAdvanceTransition.portcullis.position.y = 0;
+                }
+                camera.position.set(0, 1.7, 0);
+
                 const advanced = advanceRoom(playerGame);
                 if (advanced.ok) {
                     playerGame = advanced.state;
-                    camera.position.set(0, 1.7, 0);
-                    if (roomAdvanceTransition.portcullis) roomAdvanceTransition.portcullis.position.y = 0;
+                    window.__deckDungeonGame = playerGame;
                     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
                     roomCardGroup = renderRoomCards(scene, playerGame.room);
+                    const activeTorches = facingNorth ? northTorches : southTorches;
+                    updateTorchHUD(randomizeTorches(activeTorches));
+                    const activeLantern = facingNorth ? northLantern : southLantern;
+                    setLanternPresent(activeLantern, Math.random() < 0.33);
                     syncGameUI();
                 }
             }
-        }
-        if (elapsed >= duration) {
+        } else if (elapsed > BLACK_HOLD && elapsed <= FADE_IN_END) {
+            const fadeProgress = (elapsed - BLACK_HOLD) / (FADE_IN_END - BLACK_HOLD);
+            fadeOverlay.style.opacity = String(1 - easeInOutCubic(fadeProgress));
+        } else if (elapsed > FADE_IN_END) {
+            fadeOverlay.style.opacity = '0';
+            camera.position.set(0, 1.7, 0);
             roomAdvanceTransition = null;
             isProgressing = false;
-            camera.position.set(0, 1.7, 0);
-            fadeOverlay.style.opacity = '0';
             syncGameUI();
         }
     }
