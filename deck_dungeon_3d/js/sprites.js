@@ -4,6 +4,7 @@
  */
 export const SPRITES = {
     potion: {
+        cardId: 'hearts10',
         pixelSize: 0.09,
         pattern: [
             '..yyy..',
@@ -25,6 +26,7 @@ export const SPRITES = {
     },
 
     dagger: {
+        cardId: 'diamonds2',
         pixelSize: 0.095,
         pattern: [
             '..s..',
@@ -46,6 +48,7 @@ export const SPRITES = {
     },
 
     club: {
+        cardId: 'diamonds3',
         pixelSize: 0.095,
         pattern: [
             'swsws',
@@ -66,6 +69,7 @@ export const SPRITES = {
     },
 
     short_sword: {
+        cardId: 'diamonds4',
         pixelSize: 0.095,
         pattern: [
             '..s..',
@@ -89,6 +93,7 @@ export const SPRITES = {
     },
 
     mace: {
+        cardId: 'diamonds5',
         pixelSize: 0.095,
         pattern: [
             '..s..',
@@ -110,6 +115,7 @@ export const SPRITES = {
     },
 
     necromancer: {
+        cardId: 'spades10',
         pixelSize: 0.11,
         pattern: [
             '..dddd...',
@@ -133,6 +139,7 @@ export const SPRITES = {
     },
 
     wolf: {
+        cardId: 'clubs4',
         pixelSize: 0.115,
         pattern: [
             '.g..g...',
@@ -151,3 +158,17 @@ export const SPRITES = {
         }
     }
 };
+
+// Sprite-to-card mapping lives beside the artwork, so adding a sprite only
+// requires defining its cardId here; the catalogue does not need editing.
+const SPRITES_BY_CARD_ID = Object.freeze(
+    Object.fromEntries(
+        Object.values(SPRITES)
+            .filter(sprite => sprite.cardId)
+            .map(sprite => [sprite.cardId, sprite])
+    )
+);
+
+export function getSpriteForCard(cardId) {
+    return SPRITES_BY_CARD_ID[cardId] || null;
+}
