@@ -1,6 +1,5 @@
 import { initCharacterCreator } from './character-creator.js';
 import { ROOM_L, createDungeonScene } from './scene.js';
-import { SPRITES } from './sprites.js';
 import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
 import { createGameState, getGameSummary, canFleeRoom, fleeRoom, equipWeapon, discardCard, usePotion, fightMonster, advanceRoom, undoGameAction, getRunLogText, getHpHistory, canWeaponSlay } from './game.js';
 import { getCardCatalogEntryForCard } from './card-catalog.js';
@@ -110,8 +109,18 @@ for (let i = 0; i < 20; i++) { const segment = document.createElement('span'); h
 const weaponCanvas = document.getElementById('hud-weapon-sprite');
 const weaponCtx = weaponCanvas.getContext('2d');
 weaponCtx.imageSmoothingEnabled = false;
-const maceSprite = SPRITES.mace;
-maceSprite.pattern.forEach((row, y) => [...row].forEach((cell, x) => { if (cell !== '.') { weaponCtx.fillStyle = '#' + maceSprite.palette[cell].toString(16).padStart(6, '0'); weaponCtx.fillRect(10 + x * 3, 4 + y * 3, 3, 3); } }));
+const hudWeaponImage = new Image();
+hudWeaponImage.onload = () => {
+    weaponCtx.clearRect(0, 0, weaponCanvas.width, weaponCanvas.height);
+    const scale = Math.min(38 / hudWeaponImage.width, 38 / hudWeaponImage.height);
+    const width = hudWeaponImage.width * scale;
+    const height = hudWeaponImage.height * scale;
+    weaponCtx.drawImage(hudWeaponImage,
+        (weaponCanvas.width - width) / 2,
+        (weaponCanvas.height - height) / 2,
+        width, height);
+};
+hudWeaponImage.src = './assets/mace.png';
 
 let isTurning = false;
 let isProgressing = false;
