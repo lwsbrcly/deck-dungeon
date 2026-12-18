@@ -82,6 +82,7 @@ const {
     turnOffTorches,
     randomizeTorches,
     setLanternPresent,
+    setCenterFillEnabled,
     updateLightsAndEmbers
 } = dungeon;
 
@@ -641,6 +642,10 @@ function animate(now) {
                 // into its centre while the scene fades back in.
                 roomAdvanceTransition.arrivalStartZ = -dirZ * 4.0;
                 camera.position.set(0, 1.7, roomAdvanceTransition.arrivalStartZ);
+                // Keep the centre fill off while the player emerges from
+                // darkness; it comes back only once the camera reaches centre.
+                setCenterFillEnabled(false);
+                fadeOverlay.style.opacity = '1';
 
                 const advanced = advanceRoom(playerGame);
                 if (advanced.ok) {
@@ -660,15 +665,19 @@ function animate(now) {
             // Begin moving promptly out of the darkness, then ease gently
             // into the final position. The longer fade gives the arrival room
             // to read as several natural steps rather than a single lurch.
-            const arrivalProgress = 1 - Math.pow(1 - fadeProgress, 3);
+            const arrivalProgress = easeInOutCubic(fadeProgress);
             const stepPhase = fadeProgress * Math.PI * 4;
             camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
             camera.position.y = 1.7 + Math.sin(stepPhase) * 0.035;
             camera.position.x = Math.sin(stepPhase * 0.5) * 0.025 * (1 - fadeProgress);
-            fadeOverlay.style.opacity = String(1 - easeInOutCubic(fadeProgress));
+            // The overlay stays fully black at the start and lifts in sync
+            // with the walk, reaching full clarity only at the room centre.
+            fadeOverlay.style.opacity = String(1 - arrivalProgress);
+            if (fadeProgress >= 1) setCenterFillEnabled(true);
         } else if (elapsed > FADE_IN_END) {
             fadeOverlay.style.opacity = '0';
             camera.position.set(0, 1.7, 0);
+            setCenterFillEnabled(true);
             roomAdvanceTransition = null;
             isProgressing = false;
             syncGameUI();
