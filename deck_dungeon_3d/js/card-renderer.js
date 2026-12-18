@@ -18,27 +18,26 @@ function makeCardEntity(entry) {
  }
 
  function makePlaceholderVoxel() {
-  const group = new THREE.Group();
-  const material = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.82,
-    metalness: 0
-  });
-
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.92, 0.92, 1.0),
-    material
-  );
-  group.add(body);
-
-  const crown = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.18, 1.0),
-    material
-  );
-  crown.position.set(0, 0.55, 0);
-  group.add(crown);
-
-  return group;
+  // A flat 2D pixel map extruded by createVoxelSprite into exactly one
+  // voxel of depth, matching the construction of the authored sprites.
+  const pattern = [
+    '..WWW..',
+    '.WWWWW.',
+    'WWWWWWW',
+    'WW.W.WW',
+    'WWWWWWW',
+    '.WWWWW.',
+    '.WW.WW.',
+    'WW...WW'
+  ];
+  const palette = {
+    W: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.82,
+      metalness: 0
+    })
+  };
+  return createVoxelSprite(pattern, palette, 0.11);
 }
 
 // Original pickup-beacon gradient and halo implementation from
