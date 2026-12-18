@@ -7,6 +7,150 @@ import { getSpriteForCard } from './sprites.js';
 import { createFirstPersonArms } from './voxels.js';
 import { renderRoomCards, removeRoomCards, updatePickupBeacons, setSelectedRoomCard } from './card-renderer.js';
 
+class RetroAudio {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freqStart, freqEnd, duration, type = 'sawtooth', gainVal = 0.15, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+        }
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    playNoise(duration, filterFreq = 800, gainVal = 0.2) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = filterFreq;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        noise.start();
+    }
+
+    sfxSlash() {
+        this.playNoise(0.16, 2200, 0.22);
+        this.playTone(520, 110, 0.16, 'sawtooth', 0.16);
+    }
+
+    sfxPunch() {
+        this.playNoise(0.12, 600, 0.25);
+        this.playTone(160, 45, 0.14, 'square', 0.2);
+    }
+
+    sfxHurt() {
+        this.playTone(190, 55, 0.28, 'sawtooth', 0.24);
+        this.playTone(130, 42, 0.30, 'square', 0.18, 0.04);
+    }
+
+    sfxEquip() {
+        this.playTone(330, 440, 0.08, 'square', 0.12);
+        this.playTone(440, 660, 0.14, 'square', 0.14, 0.07);
+    }
+
+    sfxEat() {
+        this.playNoise(0.06, 1400, 0.15);
+        this.playTone(280, 420, 0.1, 'triangle', 0.15, 0.05);
+        this.playTone(360, 580, 0.14, 'triangle', 0.15, 0.12);
+    }
+
+    sfxDrink() {
+        this.playTone(320, 520, 0.09, 'sine', 0.16, 0.0);
+        this.playTone(400, 680, 0.11, 'sine', 0.16, 0.08);
+        this.playTone(500, 840, 0.14, 'triangle', 0.14, 0.16);
+    }
+
+    sfxWasteFood() {
+        this.playTone(220, 150, 0.18, 'triangle', 0.12);
+    }
+
+    sfxDiscard() {
+        this.playTone(180, 110, 0.12, 'square', 0.12);
+    }
+
+    sfxFlee() {
+        this.playTone(240, 180, 0.08, 'square', 0.1);
+        this.playTone(200, 140, 0.08, 'square', 0.1, 0.09);
+        this.playTone(160, 110, 0.12, 'square', 0.1, 0.18);
+    }
+
+    sfxAdvanceRoom() {
+        this.playNoise(0.18, 420, 0.16);
+        this.playTone(130, 95, 0.18, 'sawtooth', 0.11);
+        this.playTone(110, 80, 0.08, 'square', 0.10, 0.16);
+        this.playTone(115, 82, 0.08, 'square', 0.10, 0.34);
+        this.playTone(220, 330, 0.18, 'triangle', 0.11, 0.52);
+    }
+
+    sfxVictory() {
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        notes.forEach((n, idx) => {
+            this.playTone(n, n, 0.22, 'square', 0.14, idx * 0.11);
+        });
+    }
+
+    sfxGameOver() {
+        const notes = [220, 196, 174.61, 130.81];
+        notes.forEach((n, idx) => {
+            this.playTone(n, n * 0.92, 0.32, 'sawtooth', 0.16, idx * 0.18);
+        });
+    }
+}
+
+const sfx = new RetroAudio();
+
+
+
 let playerCharacter = null;
 let playerRun = null;
 let playerGame = null;
@@ -15,6 +159,7 @@ let fleeingOldRoomCardGroup = null;
 let difficulty = 'normal';
 let selectedSlot = -1;
 let roomAdvanceTransition = null;
+let gameOverSfxPlayed = false;
 initCharacterCreator({ onEnter: (character) => {
     const deckIdInput = document.getElementById('deck-id-input');
     const deckIdError = document.getElementById('deck-id-error');
@@ -47,6 +192,7 @@ initCharacterCreator({ onEnter: (character) => {
     isTurning = false;
     isProgressing = false;
     roomAdvanceTransition = null;
+    gameOverSfxPlayed = false;
     camera.rotation.y = 0;
     camera.position.set(0, 1.7, 0);
     facingNorth = true;
@@ -202,6 +348,7 @@ fleeBtn.addEventListener('click', async function () {
     }
     isProgressing = false;
     if (!result.ok) { syncGameUI(); return; }
+    sfx.sfxFlee();
     playerGame = result.state;
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
@@ -251,13 +398,48 @@ function performUndo() {
 undoBtn.addEventListener('click', performUndo);
 document.getElementById('go-undo-btn').addEventListener('click', performUndo);
 
-document.getElementById('difficulty-toggle-btn').addEventListener('click', () => {
-    difficulty = difficulty === 'normal' ? 'hard' : 'normal';
-    const button = document.getElementById('difficulty-toggle-btn');
-    button.textContent = difficulty === 'hard' ? 'HARD MODE (<)' : 'NORMAL MODE (≤)';
+function syncSplashModeButton() {
+    const button = document.getElementById('splash-mode-btn');
+    if (!button) return;
+    button.textContent = difficulty === 'hard' ? 'HARD (<)' : 'NORMAL (≤)';
     button.className = difficulty === 'hard'
-        ? 'doom-btn doom-btn-danger w-full py-2 font-pixel text-[10px] rounded'
-        : 'doom-btn w-full py-2 font-pixel text-[10px] text-emerald-300 rounded';
+        ? 'doom-btn doom-btn-danger py-1.5 px-2 text-xs sm:text-sm font-bold rounded'
+        : 'doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-emerald-300 rounded';
+}
+
+function syncSplashSfxButton() {
+    const button = document.getElementById('splash-sfx-btn');
+    if (button) button.textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+}
+
+syncSplashModeButton();
+syncSplashSfxButton();
+
+document.getElementById('splash-mode-btn').addEventListener('click', () => {
+    sfx.init();
+    difficulty = difficulty === 'normal' ? 'hard' : 'normal';
+    sfx.sfxEquip();
+    syncSplashModeButton();
+});
+
+document.getElementById('splash-sfx-btn').addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    if (sfx.enabled) {
+        sfx.init();
+        sfx.sfxEquip();
+    }
+    syncSplashSfxButton();
+});
+
+const rulesModal = document.getElementById('rules-modal');
+document.getElementById('splash-rules-btn').addEventListener('click', () => {
+    rulesModal.classList.remove('hidden');
+});
+document.getElementById('close-rules-btn').addEventListener('click', () => {
+    rulesModal.classList.add('hidden');
+});
+document.getElementById('close-rules-footer-btn').addEventListener('click', () => {
+    rulesModal.classList.add('hidden');
 });
 
 document.getElementById('insp-btn-close').addEventListener('click', () => {
@@ -398,6 +580,16 @@ function performCardAction(action) {
     else if (action === 'discard') result = discardCard(playerGame, selectedSlot);
     else if (action === 'eat') result = usePotion(playerGame, selectedSlot);
     if (!result?.ok) return;
+    if (action === 'weapon') sfx.sfxSlash();
+    else if (action === 'fists') sfx.sfxPunch();
+    else if (action === 'equip') sfx.sfxEquip();
+    else if (action === 'discard') sfx.sfxDiscard();
+    else if (action === 'eat') {
+        const usedCard = playerGame.room[selectedSlot];
+        if (result.wasted) sfx.sfxWasteFood();
+        else if (usedCard?.animation === 'drink') sfx.sfxDrink();
+        else sfx.sfxEat();
+    }
     playerGame = result.state;
     selectedSlot = -1;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
@@ -409,6 +601,7 @@ function performCardAction(action) {
 }
 
 function beginRoomAdvance() {
+    sfx.sfxAdvanceRoom();
     selectedSlot = -1;
     updateInspector();
 
@@ -440,6 +633,11 @@ function beginRoomAdvance() {
 
 function showGameOver() {
     const state = playerGame;
+    if (!gameOverSfxPlayed) {
+        if (state.outcome === 'victory') sfx.sfxVictory();
+        else sfx.sfxGameOver();
+        gameOverSfxPlayed = true;
+    }
     const remaining = state.deck.concat(state.room.filter(Boolean));
     const monsterPower = remaining.filter(card => card.type === 'monster').reduce((sum, card) => sum + card.value, 0);
     const foodValue = remaining.filter(card => card.type === 'potion').reduce((sum, card) => sum + card.value, 0);
