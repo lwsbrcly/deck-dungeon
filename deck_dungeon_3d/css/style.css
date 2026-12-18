@@ -163,32 +163,39 @@ z-index: 5;
     flex: 0 0 auto;
 }
 
-/* Make the action strip span the HUD width with evenly sized controls. */
+/* Use a three-column grid so FLEE, counters and UNDO always share
+   the available HUD width equally, independent of button defaults. */
 #game-hud .hud-action-row {
     width: 100%;
-    display: flex;
-    flex-direction: row !important;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
     gap: 6px;
 }
 #game-hud .hud-action-row > button,
 #game-hud .hud-action-row > .hud-counters {
-    flex: 1 1 0;
-    width: 0;
+    width: 100%;
     min-width: 0;
+    min-height: 34px;
     box-sizing: border-box;
 }
 #game-hud .hud-action-row > button {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: initial;
     font-size: 7px !important;
     line-height: 1.35;
-    padding: 8px 4px;
+    padding: 6px 3px;
+    white-space: nowrap;
 }
 #game-hud .hud-action-row > .hud-counters {
+    display: flex;
+    flex: initial;
+    align-items: center;
     justify-content: space-evenly;
-    padding: 5px 4px;
+    gap: 3px;
+    padding: 4px 3px;
 }
 #game-hud .hud-action-row .hud-counters small {
     font-size: 7px !important;
