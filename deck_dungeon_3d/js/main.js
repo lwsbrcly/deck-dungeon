@@ -463,9 +463,11 @@ const BASE_FOV = 68;
 const MIN_ASPECT = 0.78;
 const MAX_ASPECT = 4 / 3;
 
+const gameViewport = document.getElementById('game-viewport');
+
 function updateCameraFraming() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = gameViewport.clientWidth;
+    const h = gameViewport.clientHeight;
     const aspect = w / h;
 
     const baseTan = Math.tan(THREE.MathUtils.degToRad(BASE_FOV) / 2);
@@ -488,6 +490,9 @@ function updateCameraFraming() {
 
 updateCameraFraming();
 window.addEventListener('resize', updateCameraFraming);
+if ('ResizeObserver' in window) {
+    new ResizeObserver(updateCameraFraming).observe(gameViewport);
+}
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
