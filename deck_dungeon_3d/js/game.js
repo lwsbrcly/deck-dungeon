@@ -177,15 +177,34 @@ export function fightMonster(state, slotIndex, options = {}) {
     monster, slain: next.hp > 0 };
 }
 
-export function fleeRoom(state) {
+async function seedFromDeck(deck) {
+  if (!Array.isArray(deck)) throw new Error('Deck seed requires a deck array.');
+  const canonical = deck.map(card => typeof card === 'string' ? card : card.id).join('|');
+  const bytes = new TextEncoder().encode(canonical);
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  const hash = new Uint8Array(digest);
+  let seed = 0n;
+  for (let i = 0; i < 8; i++) seed = (seed << 8n) | BigInt(hash[i]);
+  return seed;
+}
+
+export async function fleeRoom(state) {
   if (!canFleeRoom(state)) return { state, ok: false, reason: 'cannot-flee' };
   const next = pushHistory(state, { room: state.roomNumber, type: 'flee' });
   const fledCards = next.room.filter(Boolean);
   next.room = [null, null, null, null];
+
+  // Match the original 3D game's deterministic Flee sequence: deal the new
+  // room from the untouched deck first, then hash that remaining deck and
+  // reinsert the four fled cards without changing the other cards' order.
   drawIntoEmptySlots(next);
-  const fleeSeed = BigInt(next.seed ?? 0) ^
-    (BigInt(next.fleeCount + 1) * 0x9e3779b97f4a7c15n);
+  const fleeSeed = await seedFromDeck(next.deck);
   next.deck = insertSeeded(next.deck, fledCards, fleeSeed);
+
+  // Near the end of a run, the untouched deck may not fill all four slots.
+  // Once the fled cards are returned, fill any remaining room spaces.
+  drawIntoEmptySlots(next);
+  next.potionUsedThisRoom = false;
   next.fledLastRoom = true;
   next.fleeCount++;
   next.runStats.fleeCount++;
