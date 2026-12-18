@@ -150,8 +150,18 @@ function makeRankSuitLabel(entry) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 9;
-  ctx.strokeStyle = '#090a0d';
-  ctx.fillStyle = '#fff0c2';
+  // Keep each card category readable at a glance from across the room.
+  // Monsters use black lettering with a white outline for strong contrast.
+  if (entry.type === 'weapon') {
+    ctx.strokeStyle = '#090a0d';
+    ctx.fillStyle = '#facc15';
+  } else if (entry.type === 'potion') {
+    ctx.strokeStyle = '#090a0d';
+    ctx.fillStyle = '#ef4444';
+  } else {
+    ctx.strokeStyle = '#ffffff';
+    ctx.fillStyle = '#000000';
+  }
   const labelText = `${entry.rank}${entry.suitSymbol}`;
   ctx.strokeText(labelText, 128, 40);
   ctx.fillText(labelText, 128, 40);
