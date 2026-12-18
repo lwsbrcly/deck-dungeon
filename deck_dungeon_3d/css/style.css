@@ -131,6 +131,38 @@ z-index: 5;
 
 @media(max-width:700px){#game-hud{top:8px;left:5px;right:5px;gap:4px}.character-hud{padding:5px;gap:5px;border-width:3px}.character-hud-portrait{width:48px;height:52px}.character-hud-portrait canvas{width:44px;height:44px}.character-hud-main{gap:4px}.character-hud-health{font-size:8px;gap:4px}.character-hud-weapon{gap:4px}.character-hud-weapon canvas{width:28px;height:28px}.character-hud-weapon-copy{font-size:7px;gap:2px}.hud-action-row{gap:3px;flex-direction:column}.hud-action-row button{font-size:7px;padding:7px 5px}.hud-counters{gap:5px;padding:4px}.hud-counters small{font-size:6px}.hud-counters strong{font-size:8px}.hud-counters i{height:18px}.hud-orientation{display:none}}
 
+/* Place the action controls in a compact horizontal row below the character HUD. */
+#game-hud {
+    flex-direction: column;
+    align-items: flex-start;
+    max-height: none;
+}
+.character-hud {
+    width: 100%;
+    box-sizing: border-box;
+}
+.hud-action-row {
+    width: 100%;
+    display: flex;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+}
+.hud-action-row button,
+.hud-action-row .doom-btn {
+    flex: 0 0 auto;
+    min-width: 0;
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 9px !important;
+    line-height: 1.4;
+    padding: 9px 12px;
+    white-space: nowrap;
+}
+.hud-counters {
+    flex: 0 0 auto;
+}
+
 /* Keep every HUD text element the same readable size on desktop and mobile. */
 #game-hud,
 #game-hud * {
