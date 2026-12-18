@@ -26,13 +26,13 @@ function makeCardEntity(entry) {
   });
 
   const body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.92, 0.92, 0.92),
+    new THREE.BoxGeometry(0.92, 0.92, 1.0),
     material
   );
   group.add(body);
 
   const crown = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.18, 0.34),
+    new THREE.BoxGeometry(0.34, 0.18, 1.0),
     material
   );
   crown.position.set(0, 0.55, 0);
@@ -62,6 +62,7 @@ function createBeamGradientTexture() {
 
 const beamGradientTex = createBeamGradientTexture();
 const pickupBeacons = [];
+const animatedEntities = [];
 
 /**
  * Creates a glowing halo ring on the floor with a soft vertical light column.
@@ -108,6 +109,23 @@ function createPickupBeacon(parent, x, z, colorHex, radius = 0.48, height = 2.4)
 }
 
 export function updatePickupBeacons(entityT) {
+  for (const { entity, parent } of animatedEntities) {
+    if (entity.userData.idleAnimation === 'potion') {
+      entity.rotation.y = entityT * 0.9;
+      entity.position.y = entity.userData.baseY + Math.sin(entityT * 2.4) * 0.06;
+    } else if (entity.userData.idleAnimation === 'weapon') {
+      entity.rotation.y = entityT * 1.45;
+      entity.position.y = entity.userData.baseY + Math.sin(entityT * 2.8 + 1.0) * 0.07;
+    } else if (entity.userData.idleAnimation === 'monster') {
+      const bob = entity.userData.cardId === 'clubs4'
+        ? Math.abs(Math.sin(entityT * 2.2)) * 0.03
+        : entity.userData.cardId === 'spades10'
+          ? Math.sin(entityT * 1.8) * 0.04
+          : Math.sin(entityT * 1.8) * 0.04;
+      entity.position.y = entity.userData.baseY + bob;
+    }
+  }
+
   for (const beacon of pickupBeacons) {
     const pulse = 0.85 + Math.sin(entityT * 2.6 + beacon.phase) * 0.15;
     beacon.ring.material.opacity = 0.72 * pulse;
@@ -169,11 +187,21 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     }
 
     const entity = makeCardEntity(entry);
-    entity.position.set(SLOT_X[index], 1.05, cardZ);
+    const idleAnimation = entry.type === 'monster'
+      ? 'monster'
+      : entry.type === 'weapon'
+        ? 'weapon'
+        : entry.voxelSprite === 'potion' ? 'potion' : null;
+    const baseY = card.id === 'clubs4' ? 0.9
+      : card.id === 'diamonds5' ? 1.28 : 1.05;
+    entity.position.set(SLOT_X[index], baseY, cardZ);
     entity.userData.cardId = card.id;
     entity.userData.slotIndex = index;
     entity.userData.entityVoxel = true;
     entity.userData.cardName = entry.name;
+    entity.userData.idleAnimation = idleAnimation;
+    entity.userData.baseY = baseY;
+    if (idleAnimation) animatedEntities.push({ entity, parent: group });
     group.add(entity);
 
     const label = makeRankSuitLabel(entry);
@@ -190,6 +218,9 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
 export function removeRoomCards(scene, group) {
   if (!group) return;
   scene.remove(group);
+  for (let i = animatedEntities.length - 1; i >= 0; i--) {
+    if (animatedEntities[i].parent === group) animatedEntities.splice(i, 1);
+  }
   for (let i = pickupBeacons.length - 1; i >= 0; i--) {
     if (pickupBeacons[i].parent === group) pickupBeacons.splice(i, 1);
   }
