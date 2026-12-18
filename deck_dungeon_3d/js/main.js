@@ -13,7 +13,6 @@ let playerGame = null;
 let roomCardGroup = null;
 let difficulty = 'normal';
 let selectedSlot = -1;
-let lastActionWasFlee = false;
 let roomAdvanceTransition = null;
 initCharacterCreator({ onEnter: (character) => {
     const deckIdInput = document.getElementById('deck-id-input');
@@ -39,7 +38,6 @@ initCharacterCreator({ onEnter: (character) => {
     window.__deckDungeonRun = playerRun;
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
-    lastActionWasFlee = false;
     const gameSummary = getGameSummary(playerGame);
     document.getElementById('hud-room-num').textContent = gameSummary.roomNumber + '/' + ROOM_COUNT;
     document.getElementById('hud-deck-count').textContent = gameSummary.deckRemaining + '/' + DECK_SIZE;
@@ -154,7 +152,6 @@ fleeBtn.addEventListener('click', function () {
     playerGame = result.state;
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
-    lastActionWasFlee = true;
     previousYaw = camera.rotation.y;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
     roomCardGroup = renderRoomCards(scene, playerGame.room);
@@ -178,7 +175,7 @@ function performUndo() {
     playerGame = result.state;
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
-    if (lastActionWasFlee && previousYaw !== null) {
+    if (result.undoneActionType === 'flee' && previousYaw !== null) {
         isTurning = true;
         startYaw = camera.rotation.y;
         targetYaw = previousYaw;
@@ -188,8 +185,7 @@ function performUndo() {
         updateTorchHUD(randomizeTorches(targetTorches));
         setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
     }
-    lastActionWasFlee = false;
-    previousYaw = null;
+    if (result.undoneActionType === 'flee') previousYaw = null;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
     roomCardGroup = renderRoomCards(scene, playerGame.room);
     document.getElementById('gameover-modal').classList.add('hidden');
@@ -318,8 +314,6 @@ function performCardAction(action) {
     if (!result?.ok) return;
     playerGame = result.state;
     selectedSlot = -1;
-    lastActionWasFlee = false;
-    previousYaw = null;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
     roomCardGroup = renderRoomCards(scene, playerGame.room);
     syncGameUI();
@@ -484,7 +478,7 @@ function animate(now) {
         const midpoint = 720;
         if (elapsed < midpoint) {
             fadeOverlay.style.opacity = String(Math.min(1, elapsed / 520));
-            camera.position.z = -Math.sin(Math.min(1, elapsed / midpoint) * Math.PI / 2) * 4.5;
+            if (roomCardGroup) roomCardGroup.position.z = -Math.sin(Math.min(1, elapsed / midpoint) * Math.PI / 2) * 4.5;
         } else {
             fadeOverlay.style.opacity = String(Math.max(0, 1 - (elapsed - midpoint) / (duration - midpoint)));
             if (!roomAdvanceTransition.swapped) {
@@ -492,7 +486,6 @@ function animate(now) {
                 const advanced = advanceRoom(playerGame);
                 if (advanced.ok) {
                     playerGame = advanced.state;
-                    camera.position.set(0, 1.7, 0);
                     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
                     roomCardGroup = renderRoomCards(scene, playerGame.room);
                     syncGameUI();
