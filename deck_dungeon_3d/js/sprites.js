@@ -1,6 +1,6 @@
 /**
- * Pure 2D ASCII pixel-art sprite definitions for Scoundrel entities.
- * Prefix a color hex string or use { glow: 0xhex } for unlit emissive voxels.
+ * Entity sprite definitions. Weapon artwork is loaded from transparent PNGs;
+ * the remaining entities retain their authored voxel patterns for now.
  */
 export const SPRITES = {
     potion: {
@@ -25,92 +25,15 @@ export const SPRITES = {
         }
     },
 
-    dagger: {
-        cardId: 'diamonds2',
-        pixelSize: 0.095,
-        pattern: [
-            '..s..',
-            '.gsd.',
-            '.gsd.',
-            '.gsd.',
-            'ooooo',
-            '..h..',
-            '..h..'
-        ],
-        palette: {
-            s: 0xe2e8f0,
-            g: 0xa0a0a0,
-            d: 0x808080,
-            o: 0xc4681f,
-            h: 0x5c3a21
-        }
-    },
-
-    club: {
-        cardId: 'diamonds3',
-        pixelSize: 0.095,
-        pattern: [
-            'swsws',
-            '.www.',
-            'swsws',
-            '.www.',
-            'swsws',
-            '..w..',
-            '..h..',
-            '..h..'
-        ],
-        palette: {
-            s: 0xe2e8f0,
-            w: 0x8b4513,
-            h: 0x5c3a21
-        }
-    },
-
-    short_sword: {
-        cardId: 'diamonds4',
-        pixelSize: 0.095,
-        pattern: [
-            '..s..',
-            '.gsd.',
-            '.gsd.',
-            '.gsd.',
-            '.gsd.',
-            'bbbbb',
-            '..h..',
-            '..t..'
-        ],
-        palette: {
-            s: 0xe2e8f0,
-            g: 0xa0a0a0,
-            d: 0x808080,
-            b: 0x0094ff,
-            h: 0x4800ff,
-            t: 0x00137f
-        }
-    },
-
-    mace: {
-        cardId: 'diamonds5',
-        pixelSize: 0.095,
-        pattern: [
-            '..s..',
-            '.sgs.',
-            'sgsgs',
-            'sgsgs',
-            '.sgs.',
-            '..s..',
-            '..w..',
-            '..w..',
-            '..h..',
-            '..h..'
-        ],
-        palette: {
-            s: 0xe2e8f0,
-            g: 0x64748b,
-            w: 0x8b4513,
-            h: 0x5c3a21
-        }
-    },
+    dagger: { cardId: 'diamonds2', image: './assets/dagger.png', pixelSize: 0.095, depth: 1 },
+    club: { cardId: 'diamonds3', image: './assets/club.png', pixelSize: 0.095, depth: 1 },
+    short_sword: { cardId: 'diamonds4', image: './assets/short_sword.png', pixelSize: 0.095, depth: 1 },
+    mace: { cardId: 'diamonds5', image: './assets/mace.png', pixelSize: 0.095, depth: 1 },
+    long_sword: { cardId: 'diamonds6', image: './assets/longsword.png', pixelSize: 0.095, depth: 1 },
+    battle_axe: { cardId: 'diamonds7', image: './assets/battle_axe.png', pixelSize: 0.095, depth: 1 },
+    warhammer: { cardId: 'diamonds8', image: './assets/warhammer.png', pixelSize: 0.095, depth: 1 },
+    great_axe: { cardId: 'diamonds9', image: './assets/great_axe.png', pixelSize: 0.03, depth: 1 },
+    greatsword: { cardId: 'diamonds10', image: './assets/greatsword.png', pixelSize: 0.095, depth: 1 },
 
     necromancer: {
         cardId: 'spades10',
@@ -157,8 +80,7 @@ export const SPRITES = {
     }
 };
 
-// Sprite-to-card mapping lives beside the artwork, so adding a sprite only
-// requires defining its cardId here; the catalogue does not need editing.
+// Adding an entity's cardId here automatically connects it to the renderer.
 const SPRITES_BY_CARD_ID = Object.freeze(
     Object.fromEntries(
         Object.values(SPRITES)
