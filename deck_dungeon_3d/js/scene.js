@@ -442,6 +442,10 @@ export function createDungeonScene(canvas) {
     centerFill.position.set(0, 3.2, 0);
     scene.add(centerFill);
 
+    function setCenterFillEnabled(enabled) {
+        centerFill.intensity = enabled ? 0.45 : 0;
+    }
+
     const playerFrontLight = new THREE.PointLight(0xc8d4e8, 0.85, 14, 1.5);
     playerFrontLight.position.set(0, 1.0, 0);
     scene.add(playerFrontLight);
@@ -555,6 +559,7 @@ export function createDungeonScene(canvas) {
         turnOffTorches,
         randomizeTorches,
         setLanternPresent,
+        setCenterFillEnabled,
         updateLightsAndEmbers
     };
 }
