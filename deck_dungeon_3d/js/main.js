@@ -590,8 +590,8 @@ function animate(now) {
         const RAISE_END = 1050;
         const WALK_START = 250;
         const WALK_END = 1950;
-        const BLACK_HOLD_DURATION = 200;
-        const ARRIVAL_FADE_DURATION = 1800;
+        const BLACK_HOLD_DURATION = 80;
+        const ARRIVAL_FADE_DURATION = 750;
         const dirZ = roomAdvanceTransition.directionZ;
 
         // Animate the gate only during the outgoing-room phase. Once the
