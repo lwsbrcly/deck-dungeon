@@ -204,6 +204,36 @@ z-index: 5;
     font-size: 9px !important;
 }
 
+/* Hard-cap the FLEE / counters / UNDO strip height; do not rely on min-height. */
+#game-hud .hud-action-row {
+    height: 24px;
+    max-height: 24px;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+}
+#game-hud .hud-action-row > button,
+#game-hud .hud-action-row > .hud-counters {
+    height: 24px;
+    max-height: 24px;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+}
+#game-hud .hud-action-row > button {
+    line-height: 1;
+}
+#game-hud .hud-action-row > .hud-counters {
+    gap: 2px;
+}
+#game-hud .hud-action-row .hud-counters div {
+    gap: 0;
+}
+#game-hud .hud-action-row .hud-counters i {
+    height: 12px;
+}
+
 /* Keep every HUD text element the same readable size on desktop and mobile. */
 #game-hud,
 #game-hud * {
