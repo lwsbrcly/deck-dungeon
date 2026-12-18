@@ -24,19 +24,83 @@ export const SPRITES = {
         }
     },
 
+    dagger: {
+        pixelSize: 0.095,
+        pattern: [
+            '..s..',
+            '.gsd.',
+            '.gsd.',
+            '.gsd.',
+            '.gsd.',
+            'ooooo',
+            '..h..',
+            '..h..'
+        ],
+        palette: {
+            s: 0xc0c0c0,
+            g: 0xa0a0a0,
+            d: 0x808080,
+            o: 0xc4681f,
+            h: 0x5c3a21
+        }
+    },
+
+    club: {
+        pixelSize: 0.095,
+        pattern: [
+            '..s..',
+            '.gsd.',
+            '.gsd.',
+            '.gsd.',
+            '.gsd.',
+            'ooooo',
+            '..h..',
+            '..h..'
+        ],
+        palette: {
+            s: 0xe2e8f0,
+            g: 0xa0a0a0,
+            d: 0x808080,
+            o: 0xc4681f,
+            h: 0x5c3a21
+        }
+    },
+
+    short_sword: {
+        pixelSize: 0.095,
+        pattern: [
+            '..s..',
+            '.gsd.',
+            '.gsd.',
+            '.gsd.',
+            '.gsd.',
+            '.gsd.',
+            'ooooo',
+            '..h..',
+            '..t..'
+        ],
+        palette: {
+            s: 0xc0c0c0,
+            g: 0xa0a0a0,
+            d: 0x808080,
+            b: 0x0094ff,
+            h: 0x4800ff,
+            t: 0x00137f
+        }
+    },
+
     mace: {
         pixelSize: 0.095,
         pattern: [
-            '...s...',
-            '..sgs..',
-            '.sgggs.',
-            '..sgs..',
-            '...g...',
-            '...w...',
-            '...w...',
-            '...w...',
-            '...h...',
-            '...h...'
+            'swsws',
+            '.www.',
+            'swsws',
+            '.www.',
+            'swsws',
+            '..w..',
+            '..w..',
+            '..h..',
+            '..h..'
         ],
         palette: {
             s: 0xe2e8f0,
