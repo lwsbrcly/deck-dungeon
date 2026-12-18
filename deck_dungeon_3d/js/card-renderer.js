@@ -108,20 +108,25 @@ function createPickupBeacon(parent, x, z, colorHex, radius = 0.48, height = 2.4)
 }
 
 export function updatePickupBeacons(entityT) {
-  for (const { entity, parent } of animatedEntities) {
-    if (entity.userData.idleAnimation === 'potion') {
+  for (const { entity } of animatedEntities) {
+    const animation = entity.userData.idleAnimation;
+
+    if (animation === 'food') {
+      // All food and healing pickups use the original 10♥ potion motion.
       entity.rotation.y = entityT * 0.9;
       entity.position.y = entity.userData.baseY + Math.sin(entityT * 2.4) * 0.06;
-    } else if (entity.userData.idleAnimation === 'weapon') {
+    } else if (animation === 'weapon') {
+      // Every weapon uses the original mace's slow spin and gentle bob.
       entity.rotation.y = entityT * 1.45;
       entity.position.y = entity.userData.baseY + Math.sin(entityT * 2.8 + 1.0) * 0.07;
-    } else if (entity.userData.idleAnimation === 'monster') {
-      const bob = entity.userData.cardId === 'clubs4'
-        ? Math.abs(Math.sin(entityT * 2.2)) * 0.03
-        : entity.userData.cardId === 'spades10'
-          ? Math.sin(entityT * 1.8) * 0.04
-          : Math.sin(entityT * 1.8) * 0.04;
-      entity.position.y = entity.userData.baseY + bob;
+    } else if (animation === 'monster') {
+      // Give each monster a slightly different, fixed bob rhythm so the
+      // room feels alive without their movement changing unpredictably.
+      const speed = entity.userData.bobSpeed;
+      const phase = entity.userData.bobPhase;
+      const amplitude = entity.userData.bobAmplitude;
+      entity.position.y = entity.userData.baseY
+        + Math.sin(entityT * speed + phase) * amplitude;
     }
   }
 
@@ -190,7 +195,7 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
       ? 'monster'
       : entry.type === 'weapon'
         ? 'weapon'
-        : entry.voxelSprite === 'potion' ? 'potion' : null;
+        : entry.type === 'food' ? 'food' : null;
     const baseY = card.id === 'clubs4' ? 0.9
       : card.id === 'diamonds5' ? 1.28 : 1.05;
     entity.position.set(SLOT_X[index], baseY, cardZ);
@@ -200,6 +205,12 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     entity.userData.cardName = entry.name;
     entity.userData.idleAnimation = idleAnimation;
     entity.userData.baseY = baseY;
+    if (idleAnimation === 'monster') {
+      // Randomize once at spawn, then keep the motion smooth and stable.
+      entity.userData.bobSpeed = 1.6 + Math.random() * 0.9;
+      entity.userData.bobPhase = Math.random() * Math.PI * 2;
+      entity.userData.bobAmplitude = 0.025 + Math.random() * 0.025;
+    }
     if (idleAnimation) animatedEntities.push({ entity, parent: group });
     group.add(entity);
 
