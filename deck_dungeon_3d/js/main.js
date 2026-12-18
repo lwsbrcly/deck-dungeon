@@ -602,6 +602,15 @@ function animate(now) {
             roomAdvanceTransition.portcullis.position.y = 2.7;
         }
 
+        // Drive the fade from elapsed time on every frame, including a frame
+        // that lands exactly on or beyond WALK_END. This prevents a skipped
+        // animation frame from bypassing the fade-out entirely.
+        if (elapsed >= WALK_START && !roomAdvanceTransition.resetDone) {
+            const walk = Math.min(1, Math.max(0, (elapsed - WALK_START) / (WALK_END - WALK_START)));
+            const fadeToBlack = Math.min(1, Math.max(0, (walk - 0.55) / 0.45));
+            canvas.style.opacity = String(1 - fadeToBlack);
+        }
+
         if (elapsed >= WALK_START && elapsed < WALK_END) {
             const walk = (elapsed - WALK_START) / (WALK_END - WALK_START);
             const easedWalk = easeInOutCubic(walk);
@@ -621,9 +630,6 @@ function animate(now) {
                 object.scale.copy(startScale).multiplyScalar(1 - easedWalk * 0.78);
             }
 
-            // Fade out across the final 45% of the doorway walk.
-            const fadeToBlack = Math.max(0, (walk - 0.55) / 0.45);
-            canvas.style.opacity = String(1 - Math.min(1, fadeToBlack));
         }
 
         // This reset is guarded by a flag, not a narrow time window. Even if
