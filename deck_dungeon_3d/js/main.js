@@ -637,7 +637,10 @@ function animate(now) {
                 if (roomAdvanceTransition.portcullis) {
                     roomAdvanceTransition.portcullis.position.y = 0;
                 }
-                camera.position.set(0, 1.7, 0);
+                // Start just inside the new room, then take the final step
+                // into its centre while the scene fades back in.
+                roomAdvanceTransition.arrivalStartZ = -dirZ * 2.1;
+                camera.position.set(0, 1.7, roomAdvanceTransition.arrivalStartZ);
 
                 const advanced = advanceRoom(playerGame);
                 if (advanced.ok) {
@@ -654,7 +657,11 @@ function animate(now) {
             }
         } else if (elapsed > BLACK_HOLD && elapsed <= FADE_IN_END) {
             const fadeProgress = (elapsed - BLACK_HOLD) / (FADE_IN_END - BLACK_HOLD);
-            fadeOverlay.style.opacity = String(1 - easeInOutCubic(fadeProgress));
+            const arrivalProgress = easeInOutCubic(fadeProgress);
+            camera.position.z = roomAdvanceTransition.arrivalStartZ * (1 - arrivalProgress);
+            // A small single-step body bob makes the arrival feel continuous.
+            camera.position.y = 1.7 + Math.sin(fadeProgress * Math.PI) * 0.045;
+            fadeOverlay.style.opacity = String(1 - arrivalProgress);
         } else if (elapsed > FADE_IN_END) {
             fadeOverlay.style.opacity = '0';
             camera.position.set(0, 1.7, 0);
