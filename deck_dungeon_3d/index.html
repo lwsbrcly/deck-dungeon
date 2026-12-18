@@ -32,6 +32,70 @@
     <div id="vignette"></div>
     <canvas id="dungeon-canvas"></canvas>
 
+    <div id="held-weapon-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+      <div class="doom-panel relative w-full max-w-sm rounded-lg border-2 border-amber-500 p-4">
+        <button id="held-weapon-close" type="button" class="doom-btn absolute right-2 top-2 rounded px-2 py-1 text-amber-300">X</button>
+        <div class="font-pixel text-[10px] text-amber-400 mb-2">EQUIPPED WEAPON</div>
+        <h2 id="held-weapon-name" class="text-xl font-bold text-amber-300 mb-2">DAGGER</h2>
+        <p id="held-weapon-description" class="text-sm text-stone-200 leading-snug"></p>
+      </div>
+    </div>
+
+    <!-- Card inspection and action panel -->
+    <section id="target-inspector" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[min(94vw,520px)] z-30 doom-panel border-2 border-amber-400 rounded-lg p-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="insp-card-badge" class="font-pixel text-xs px-2 py-1 bg-black/70 rounded text-amber-300 border border-stone-600">4♣</span>
+          <strong id="insp-name" class="text-lg text-white truncate">WOLF</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="insp-type" class="text-[10px] text-amber-300">MONSTER</span>
+          <button id="insp-btn-close" class="doom-btn px-2 py-1 rounded" type="button">✕</button>
+        </div>
+      </div>
+      <p id="insp-desc" class="text-sm text-stone-200 mt-2 leading-snug">Description</p>
+      <div id="insp-monster-actions" class="hidden flex gap-2 mt-3">
+        <button id="insp-btn-weapon" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">WEAPON</button>
+        <button id="insp-btn-fists" class="doom-btn doom-btn-danger flex-1 rounded py-2 text-xs" type="button">FISTS</button>
+      </div>
+      <div id="insp-weapon-actions" class="hidden flex gap-2 mt-3">
+        <button id="insp-btn-equip" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">EQUIP</button>
+        <button id="insp-btn-discard" class="doom-btn doom-btn-danger flex-1 rounded py-2 text-xs" type="button">DISCARD</button>
+      </div>
+      <div id="insp-food-actions" class="hidden flex gap-2 mt-3">
+        <button id="insp-btn-eat" class="doom-btn doom-btn-emerald flex-1 rounded py-2 text-xs" type="button">EAT / DRINK</button>
+      </div>
+    </section>
+
+    <!-- Run result -->
+    <div id="gameover-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
+      <div class="doom-panel w-full max-w-xl max-h-[94dvh] overflow-y-auto rounded-lg p-4 text-center">
+        <h2 id="go-banner" class="font-pixel text-lg text-red-400 mb-2">YOU PERISHED</h2>
+        <p id="go-subtitle" class="text-sm text-stone-300 mb-3"></p>
+        <div class="doom-inset rounded p-3 mb-3">
+          <div class="text-xs text-stone-400">FINAL SCORE</div>
+          <div id="go-score" class="font-pixel text-3xl text-amber-300 py-2">0</div>
+          <p id="go-score-breakdown" class="text-xs text-stone-300"></p>
+          <div class="flex items-center justify-center gap-2 mt-2 text-xs text-stone-400">DECK ID: <span id="go-deck-id" class="text-amber-300"></span><button id="go-copy-deck-id-btn" class="doom-btn rounded px-2 py-1 text-[9px]" type="button">COPY</button></div>
+        </div>
+        <div class="doom-inset rounded p-3 mb-3 text-left">
+          <div class="font-pixel text-[10px] text-amber-300 mb-2">HP OVER TIME</div>
+          <div id="go-hp-chart"></div>
+        </div>
+        <details id="go-run-log-details" class="doom-inset rounded p-2 mb-3 text-left">
+          <summary class="cursor-pointer text-amber-300 text-xs font-bold">RUN LOG</summary><button id="go-copy-log-btn" class="doom-btn px-2 py-1 rounded text-[10px] mt-2" type="button">COPY LOG</button>
+          <pre id="go-run-log" class="whitespace-pre-wrap break-words text-xs text-stone-200 mt-2"></pre>
+        </details>
+        <div class="flex gap-2">
+          <button id="go-undo-btn" class="doom-btn flex-1 rounded py-2 text-xs" type="button">UNDO</button>
+          <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">NEW RUN</button>
+          <button id="go-replay-deck-id-btn" class="doom-btn doom-btn-emerald flex-1 rounded py-2 text-xs" type="button">REPLAY DECK</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
     <!-- TITLE / CHARACTER CREATOR SPLASH SCREEN -->
     <div id="splash-modal" class="fixed inset-0 bg-black/90 flex items-center justify-center p-2 sm:p-4 z-40">
         <div class="doom-panel max-w-2xl w-full max-h-[94dvh] flex flex-col rounded-md shadow-2xl overflow-hidden">
@@ -43,6 +107,20 @@
 
             <!-- Splash Body: Important controls first, then name and character creation -->
             <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+                <div class="md:col-span-12">
+                                    <!-- Mode, Audio & Rules Row -->
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <button type="button" id="splash-mode-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-emerald-300 rounded">
+                                            NORMAL (≤)
+                                        </button>
+                                        <button type="button" id="splash-sfx-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-stone-100 rounded">
+                                            SFX: ON
+                                        </button>
+                                        <button type="button" id="splash-rules-btn" class="doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-amber-300 rounded">
+                                            📖 RULES
+                                        </button>
+                                    </div>
+                </div>
                 <!-- Hero Name Input: full-width at the top -->
                 <div class="md:col-span-12 doom-inset p-2.5 rounded">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -139,9 +217,8 @@
                 </div>
             </div>
 
-            <!-- Original splash footer; Deck ID is intentionally not wired yet. -->
+            <!-- Splash Footer: Big Enter Dungeon Button + Optional 11-Char Deck ID Input -->
             <div class="p-3 sm:p-4 bg-[#1c1c22] border-t-2 border-stone-700 space-y-2">
-                <button type="button" id="difficulty-toggle-btn" class="doom-btn w-full py-2 font-pixel text-[10px] text-emerald-300 rounded">NORMAL MODE (≤)</button>
                 <button type="button" id="enter-dungeon-btn" class="doom-btn doom-btn-gold w-full py-3 sm:py-3.5 font-pixel text-xs sm:text-base text-amber-100 tracking-wider rounded shadow-lg">
                     ⚔️ ENTER DUNGEON
                 </button>
@@ -155,72 +232,51 @@
         </div>
     </div>
 
+    <!-- RULES / HOW TO PLAY MODAL -->
+    <div id="rules-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-3 z-50">
+        <div class="doom-panel max-w-xl w-full max-h-[88dvh] flex flex-col rounded-md shadow-2xl">
+            <div class="flex items-center justify-between p-3 border-b-2 border-stone-700 bg-[#232329]">
+                <h2 class="font-pixel text-xs sm:text-sm text-amber-400">SCOUNDREL // DUNGEON MANUAL</h2>
+                <button id="close-rules-btn" class="doom-btn px-2.5 py-1 text-sm font-bold rounded">X</button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-lg sm:text-xl text-stone-200 leading-snug">
+                <p><strong class="text-amber-300">OBJECTIVE:</strong> Survive all <span class="text-cyan-300">43 dungeon cards</span> (starting equipped with the <span class="text-amber-300">2♦ Dagger</span>) with at least <span class="text-red-400">1 HP</span> remaining.</p>
+                
+                <div class="doom-inset p-2.5 rounded space-y-1.5">
+                    <div class="text-amber-300 font-bold">THE ROOM &amp; TURNS:</div>
+                    <ul class="list-disc pl-5 space-y-1 text-base sm:text-lg">
+                        <li>Each room reveals <strong class="text-white">4 entities</strong> in front of you.</li>
+                        <li>You must resolve <strong class="text-white">3 of the 4 entities</strong> in any order. The 4th entity stays behind and carries into the next room!</li>
+                        <li><strong class="text-amber-300">Flee Room:</strong> Before touching any card in a room, you may flee to shuffle those 4 cards into the remaining dungeon deck. You <em>cannot</em> flee two rooms in a row, nor flee the final room.</li>
+                    </ul>
+                </div>
 
+                <div class="doom-inset p-2.5 rounded space-y-1.5">
+                    <div class="text-amber-300 font-bold">THE ENTITIES:</div>
+                    <ul class="list-disc pl-5 space-y-1 text-base sm:text-lg">
+                        <li><strong class="text-red-400">Monsters (♣ &amp; ♠, 2–14):</strong> Deal damage equal to their rank (J=11, Q=12, K=13, A=14).</li>
+                        <li><strong class="text-cyan-300">Weapons (♦, 3–10):</strong> Choose to <strong>Equip</strong> (replacing your current weapon) or <strong>Discard</strong> (consuming a room action without losing your good weapon).</li>
+                        <li><strong class="text-emerald-400">Food / Potions (♥, 2–10):</strong> Restores HP up to 20. <strong>Only 1 item can heal per room!</strong> A second item in the same room is wasted.</li>
+                    </ul>
+                </div>
 
-
-    <div id="held-weapon-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
-      <div class="doom-panel relative w-full max-w-sm rounded-lg border-2 border-amber-500 p-4">
-        <button id="held-weapon-close" type="button" class="doom-btn absolute right-2 top-2 rounded px-2 py-1 text-amber-300">X</button>
-        <div class="font-pixel text-[10px] text-amber-400 mb-2">EQUIPPED WEAPON</div>
-        <h2 id="held-weapon-name" class="text-xl font-bold text-amber-300 mb-2">DAGGER</h2>
-        <p id="held-weapon-description" class="text-sm text-stone-200 leading-snug"></p>
-      </div>
+                <div class="doom-inset p-2.5 rounded space-y-1.5">
+                    <div class="text-amber-300 font-bold">WEAPON DEGRADATION &amp; DIFFICULTY MODES:</div>
+                    <p class="text-base sm:text-lg">
+                        A fresh weapon can strike any monster. Once your weapon slays a monster, it becomes dulled based on your active mode:
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-base sm:text-lg">
+                        <li><strong class="text-emerald-300">NORMAL MODE (Default):</strong> Weapon can strike monsters with rank <strong class="text-white">less than or equal to (&le;)</strong> the last monster it defeated.</li>
+                        <li><strong class="text-red-300">HARD MODE (Classic):</strong> Weapon can <strong class="text-white">ONLY strike monsters strictly weaker (&lt;)</strong> than the last monster it defeated.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="p-3 border-t-2 border-stone-700 bg-[#232329] text-right">
+                <button id="close-rules-footer-btn" class="doom-btn doom-btn-gold px-4 py-1.5 text-lg font-bold rounded">GOT IT</button>
+            </div>
+        </div>
     </div>
 
-    <!-- Card inspection and action panel -->
-    <section id="target-inspector" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[min(94vw,520px)] z-30 doom-panel border-2 border-amber-400 rounded-lg p-3 shadow-2xl">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="insp-card-badge" class="font-pixel text-xs px-2 py-1 bg-black/70 rounded text-amber-300 border border-stone-600">4♣</span>
-          <strong id="insp-name" class="text-lg text-white truncate">WOLF</strong>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="insp-type" class="text-[10px] text-amber-300">MONSTER</span>
-          <button id="insp-btn-close" class="doom-btn px-2 py-1 rounded" type="button">✕</button>
-        </div>
-      </div>
-      <p id="insp-desc" class="text-sm text-stone-200 mt-2 leading-snug">Description</p>
-      <div id="insp-monster-actions" class="hidden flex gap-2 mt-3">
-        <button id="insp-btn-weapon" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">WEAPON</button>
-        <button id="insp-btn-fists" class="doom-btn doom-btn-danger flex-1 rounded py-2 text-xs" type="button">FISTS</button>
-      </div>
-      <div id="insp-weapon-actions" class="hidden flex gap-2 mt-3">
-        <button id="insp-btn-equip" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">EQUIP</button>
-        <button id="insp-btn-discard" class="doom-btn doom-btn-danger flex-1 rounded py-2 text-xs" type="button">DISCARD</button>
-      </div>
-      <div id="insp-food-actions" class="hidden flex gap-2 mt-3">
-        <button id="insp-btn-eat" class="doom-btn doom-btn-emerald flex-1 rounded py-2 text-xs" type="button">EAT / DRINK</button>
-      </div>
-    </section>
-
-    <!-- Run result -->
-    <div id="gameover-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
-      <div class="doom-panel w-full max-w-xl max-h-[94dvh] overflow-y-auto rounded-lg p-4 text-center">
-        <h2 id="go-banner" class="font-pixel text-lg text-red-400 mb-2">YOU PERISHED</h2>
-        <p id="go-subtitle" class="text-sm text-stone-300 mb-3"></p>
-        <div class="doom-inset rounded p-3 mb-3">
-          <div class="text-xs text-stone-400">FINAL SCORE</div>
-          <div id="go-score" class="font-pixel text-3xl text-amber-300 py-2">0</div>
-          <p id="go-score-breakdown" class="text-xs text-stone-300"></p>
-          <div class="flex items-center justify-center gap-2 mt-2 text-xs text-stone-400">DECK ID: <span id="go-deck-id" class="text-amber-300"></span><button id="go-copy-deck-id-btn" class="doom-btn rounded px-2 py-1 text-[9px]" type="button">COPY</button></div>
-        </div>
-        <div class="doom-inset rounded p-3 mb-3 text-left">
-          <div class="font-pixel text-[10px] text-amber-300 mb-2">HP OVER TIME</div>
-          <div id="go-hp-chart"></div>
-        </div>
-        <details id="go-run-log-details" class="doom-inset rounded p-2 mb-3 text-left">
-          <summary class="cursor-pointer text-amber-300 text-xs font-bold">RUN LOG</summary><button id="go-copy-log-btn" class="doom-btn px-2 py-1 rounded text-[10px] mt-2" type="button">COPY LOG</button>
-          <pre id="go-run-log" class="whitespace-pre-wrap break-words text-xs text-stone-200 mt-2"></pre>
-        </details>
-        <div class="flex gap-2">
-          <button id="go-undo-btn" class="doom-btn flex-1 rounded py-2 text-xs" type="button">UNDO</button>
-          <button id="play-again-btn" class="doom-btn doom-btn-gold flex-1 rounded py-2 text-xs" type="button">NEW RUN</button>
-          <button id="go-replay-deck-id-btn" class="doom-btn doom-btn-emerald flex-1 rounded py-2 text-xs" type="button">REPLAY DECK</button>
-        </div>
-      </div>
-    </div>
-
-    <script type="module" src="js/main.js"></script>
-  </main>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
