@@ -384,7 +384,9 @@ function renderHpChart() {
     const y = hp => top + (1 - hp / playerGame.maxHp) * plotH;
     const line = points.map((point, i) => x(i) + ',' + y(point.hp)).join(' ');
     const dots = points.map((point, i) => '<circle cx="' + x(i) + '" cy="' + y(point.hp) + '" r="4" fill="' +
-        (point.type === 'monster' ? '#ef5350' : point.type === 'food' ? '#4ade80' : point.type === 'flee' ? '#7896a8' : '#eab308') +
+        (point.type === 'monster' ? (/\s--\s/.test(point.detail) ? '#3b82f6' : '#ef5350') :
+        point.type === 'food' ? (/[\[,]\s*\d+\s*,\s*(\d+)\]/.test(point.detail) && Number(point.detail.match(/\[(\d+)\s*,\s*(\d+)\]/)?.[2]) > Number(point.detail.match(/\[(\d+)\s*,\s*(\d+)\]/)?.[1]) ? '#4ade80' : '#a8a29e') :
+        point.type === 'flee' ? '#7896a8' : point.type === 'weapon' && / E$/.test(point.detail) ? '#eab308' : '#a8a29e') +
         '"><title>Action ' + point.action + ': ' + point.hp + ' HP — ' + point.detail + '</title></circle>').join('');
     document.getElementById('go-hp-chart').innerHTML = points.length
         ? '<svg viewBox="0 0 ' + width + ' ' + height + '" class="w-full" role="img"><line x1="' + left + '" y1="' + y(0) + '" x2="' + (width-12) + '" y2="' + y(0) + '" stroke="#8a7650"/><line x1="' + left + '" y1="' + y(20) + '" x2="' + (width-12) + '" y2="' + y(20) + '" stroke="#8a7650"/><polyline points="' + line + '" fill="none" stroke="#e5e5e5" stroke-width="2"/>' + dots + '<text x="4" y="' + (y(20)+3) + '" fill="#b5a66e" font-size="10">20</text><text x="15" y="' + (y(0)+3) + '" fill="#b5a66e" font-size="10">0</text></svg>'
