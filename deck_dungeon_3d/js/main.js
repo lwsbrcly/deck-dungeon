@@ -408,8 +408,19 @@ function syncSplashModeButton() {
 }
 
 function syncSplashSfxButton() {
-    const button = document.getElementById('splash-sfx-btn');
-    if (button) button.textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+    const label = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+    const splashButton = document.getElementById('splash-sfx-btn');
+    const hudButton = document.getElementById('hud-sfx-btn');
+    if (splashButton) splashButton.textContent = label;
+    if (hudButton) hudButton.textContent = label;
+}
+function toggleSfx() {
+    sfx.enabled = !sfx.enabled;
+    if (sfx.enabled) {
+        sfx.init();
+        sfx.sfxEquip();
+    }
+    syncSplashSfxButton();
 }
 
 syncSplashModeButton();
@@ -422,17 +433,14 @@ document.getElementById('splash-mode-btn').addEventListener('click', () => {
     syncSplashModeButton();
 });
 
-document.getElementById('splash-sfx-btn').addEventListener('click', () => {
-    sfx.enabled = !sfx.enabled;
-    if (sfx.enabled) {
-        sfx.init();
-        sfx.sfxEquip();
-    }
-    syncSplashSfxButton();
-});
+document.getElementById('splash-sfx-btn').addEventListener('click', toggleSfx);
+document.getElementById('hud-sfx-btn').addEventListener('click', toggleSfx);
 
 const rulesModal = document.getElementById('rules-modal');
 document.getElementById('splash-rules-btn').addEventListener('click', () => {
+    rulesModal.classList.remove('hidden');
+});
+document.getElementById('hud-rules-btn').addEventListener('click', () => {
     rulesModal.classList.remove('hidden');
 });
 document.getElementById('close-rules-btn').addEventListener('click', () => {
@@ -478,6 +486,7 @@ document.getElementById('hud-weapon-name').addEventListener('click', openHeldWea
 
 // Click handlers must not pass their PointerEvent into openNewRun as a Deck ID.
 document.getElementById('play-again-btn').addEventListener('click', () => openNewRun());
+document.getElementById('hud-new-run-btn').addEventListener('click', () => openNewRun());
 document.getElementById('restart-top-btn')?.addEventListener('click', () => openNewRun());
 document.getElementById('go-replay-deck-id-btn').addEventListener('click', () => {
     const deckId = playerRun?.deckId || '';
@@ -699,10 +708,13 @@ window.addEventListener('keydown', event => {
     }
 });
 
-document.getElementById('go-copy-deck-id-btn')?.addEventListener('click', async () => {
-    if (!playerGame?.deckId) return;
-    try { await navigator.clipboard.writeText(playerGame.deckId); } catch (_) {}
-});
+async function copyCurrentDeckId() {
+    const deckId = playerGame?.deckId || playerRun?.deckId;
+    if (!deckId) return;
+    try { await navigator.clipboard.writeText(deckId); } catch (_) {}
+}
+document.getElementById('go-copy-deck-id-btn')?.addEventListener('click', copyCurrentDeckId);
+document.getElementById('hud-copy-deck-btn').addEventListener('click', copyCurrentDeckId);
 
 document.getElementById('go-copy-log-btn')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(getRunLogText(playerGame)); } catch (_) {}
