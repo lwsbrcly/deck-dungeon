@@ -283,7 +283,7 @@ function updateInspector() {
         monsterActions.classList.remove('hidden');
         const canUse = canWeaponSlay(playerGame.weapon, card, playerGame.difficulty);
         weaponBtn.classList.toggle('hidden', !canUse);
-        if (canUse) weaponBtn.textContent = '⚔ WEAPON (−' + Math.max(0, card.value - playerGame.weapon.value) + ' HP';
+        if (canUse) weaponBtn.textContent = '⚔ WEAPON (−' + Math.max(0, card.value - playerGame.weapon.value) + ' HP)';
         fistsBtn.textContent = '👊 FISTS (−' + card.value + ' HP)';
     } else if (card.type === 'weapon') {
         type.textContent = 'WEAPON • ATK ' + card.value;
@@ -490,8 +490,7 @@ function animate(now) {
             const behindLantern = facingNorth ? southLantern : northLantern;
             setLanternPresent(behindLantern, false);
             isTurning = false;
-            fleeBtn.disabled = !playerGame || !canFleeRoom(playerGame);
-            undoBtn.disabled = previousYaw === null;
+            syncGameUI();
         }
     }
 
