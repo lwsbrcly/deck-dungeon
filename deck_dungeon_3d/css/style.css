@@ -149,8 +149,8 @@ z-index: 5;
     justify-content: flex-start;
     gap: 7px;
 }
-.hud-action-row button,
-.hud-action-row .doom-btn {
+#game-hud .hud-action-row button,
+#game-hud .hud-action-row .doom-btn {
     flex: 0 0 auto;
     min-width: 0;
     font-family: 'Press Start 2P', monospace !important;
