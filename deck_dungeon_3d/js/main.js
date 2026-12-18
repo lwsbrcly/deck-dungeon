@@ -243,14 +243,17 @@ weaponCanvas.addEventListener('click', openHeldWeaponDescription);
 document.getElementById('hud-weapon-name').addEventListener('click', openHeldWeaponDescription);
 
 
-document.getElementById('play-again-btn').addEventListener('click', openNewRun);
-document.getElementById('restart-top-btn')?.addEventListener('click', openNewRun);
+// Click handlers must not pass their PointerEvent into openNewRun as a Deck ID.
+document.getElementById('play-again-btn').addEventListener('click', () => openNewRun());
+document.getElementById('restart-top-btn')?.addEventListener('click', () => openNewRun());
 document.getElementById('go-replay-deck-id-btn').addEventListener('click', () => {
     const deckId = playerRun?.deckId || '';
     openNewRun(deckId);
 });
 
 function openNewRun(deckId = '') {
+    // Only an actual string is a Deck ID; ignore accidental DOM event arguments.
+    if (typeof deckId !== 'string') deckId = '';
     document.getElementById('gameover-modal').classList.add('hidden');
     document.getElementById('splash-modal').classList.remove('hidden');
     document.getElementById('deck-id-input').value = deckId;
