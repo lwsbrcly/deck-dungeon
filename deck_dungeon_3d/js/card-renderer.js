@@ -161,6 +161,7 @@ export function renderRoomCards(scene, cards) {
     entity.position.set(SLOT_X[index], 1.05, CARD_Z);
     entity.userData.cardId = card.id;
     entity.userData.slotIndex = index;
+    entity.userData.entityVoxel = true;
     entity.userData.cardName = entry.name;
     group.add(entity);
 
@@ -186,5 +187,13 @@ export function removeRoomCards(scene, group) {
       if (object.material.map) object.material.map.dispose();
       object.material.dispose();
     }
+  });
+}
+
+export function setSelectedRoomCard(group, selectedSlot) {
+  if (!group) return;
+  group.children.forEach(object => {
+    if (!object.userData.entityVoxel) return;
+    object.scale.setScalar(object.userData.slotIndex === selectedSlot ? 1.14 : 1);
   });
 }
