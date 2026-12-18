@@ -49,20 +49,21 @@ export const SPRITES = {
     necromancer: {
         pixelSize: 0.11,
         pattern: [
-            '..ddd....',
-            '.d...d...',
-            '.d.c.d...',
-            '.dc.cd...',
-            '.d...d..o',
-            '..ddd..oo',
-            '.ddddd.oo',
-            '.d...d...',
-            'dd...dd..',
-            'dd...dd..',
-            'ddd.ddd..'
+            '..dddd...',
+            '.dbbbbd..',
+            '.dcbbcd..',
+            '.dbbbbd..',
+            '.dbbbbd.o',
+            '..dddd.oo',
+            '.ddddddoo',
+            '.dbbbbd..',
+            'ddbbbbdd.',
+            'ddbbbbdd.',
+            '.ddd.ddd.'
         ],
         palette: {
             d: 0x334155,
+            b: 0x111111,
             c: { glow: 0x38bdf8 },
             o: { glow: 0x60a5fa }
         }
@@ -73,8 +74,8 @@ export const SPRITES = {
         pattern: [
             '.g..g...',
             '.gggg...',
-            'gyggg...',
-            'g..gg..g',
+            'gygyg...',
+            'gbbgg..g',
             'gggggg.g',
             '.ggggggg',
             '.g.gg.g.',
@@ -82,6 +83,7 @@ export const SPRITES = {
         ],
         palette: {
             g: 0x475569,
+            b: 0x111111,
             y: { glow: 0xfacc15 }
         }
     }
