@@ -130,3 +130,9 @@ z-index: 5;
 .hud-orientation{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:8px 11px;background:rgba(15,16,20,.88);border:3px solid #4a4e57;border-radius:6px;box-shadow:0 4px 0 #0a0b0e;font-size:9px;color:#f6c445;text-shadow:2px 2px 0 #000;white-space:nowrap}
 
 @media(max-width:700px){#game-hud{top:8px;left:5px;right:5px;gap:4px}.character-hud{padding:5px;gap:5px;border-width:3px}.character-hud-portrait{width:48px;height:52px}.character-hud-portrait canvas{width:44px;height:44px}.character-hud-main{gap:4px}.character-hud-health{font-size:8px;gap:4px}.character-hud-weapon{gap:4px}.character-hud-weapon canvas{width:28px;height:28px}.character-hud-weapon-copy{font-size:7px;gap:2px}.hud-action-row{gap:3px;flex-direction:column}.hud-action-row button{font-size:7px;padding:7px 5px}.hud-counters{gap:5px;padding:4px}.hud-counters small{font-size:6px}.hud-counters strong{font-size:8px}.hud-counters i{height:18px}.hud-orientation{display:none}}
+
+/* Keep every HUD text element the same readable size on desktop and mobile. */
+#game-hud,
+#game-hud * {
+    font-size: 12px !important;
+}
