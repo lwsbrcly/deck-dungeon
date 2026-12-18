@@ -333,7 +333,7 @@ function performCardAction(action) {
 function beginRoomAdvance() {
     selectedSlot = -1;
     updateInspector();
-    roomAdvanceTransition = { started: performance.now(), swapped: false };
+    roomAdvanceTransition = { started: performance.now(), swapped: false, portcullis: facingNorth ? northPortcullis : southPortcullis };
     isProgressing = true;
     fleeBtn.disabled = true;
     undoBtn.disabled = true;
@@ -508,7 +508,12 @@ function animate(now) {
         const duration = 1500;
         const midpoint = 720;
         if (elapsed < midpoint) {
+            const doorProgress = Math.min(1, elapsed / 650);
+            if (roomAdvanceTransition.portcullis) {
+                roomAdvanceTransition.portcullis.position.y = easeInOutCubic(doorProgress) * 2.7;
+            }
             fadeOverlay.style.opacity = String(Math.min(1, elapsed / 520));
+            camera.position.z = -Math.min(1, elapsed / midpoint) * 1.5;
             if (roomCardGroup) roomCardGroup.position.z = -Math.sin(Math.min(1, elapsed / midpoint) * Math.PI / 2) * 4.5;
         } else {
             fadeOverlay.style.opacity = String(Math.max(0, 1 - (elapsed - midpoint) / (duration - midpoint)));
@@ -517,6 +522,8 @@ function animate(now) {
                 const advanced = advanceRoom(playerGame);
                 if (advanced.ok) {
                     playerGame = advanced.state;
+                    camera.position.set(0, 1.7, 0);
+                    if (roomAdvanceTransition.portcullis) roomAdvanceTransition.portcullis.position.y = 0;
                     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
                     roomCardGroup = renderRoomCards(scene, playerGame.room);
                     syncGameUI();
