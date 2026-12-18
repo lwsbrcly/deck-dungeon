@@ -11,6 +11,7 @@ let playerCharacter = null;
 let playerRun = null;
 let playerGame = null;
 let roomCardGroup = null;
+let fleeingOldRoomCardGroup = null;
 let difficulty = 'normal';
 let selectedSlot = -1;
 let roomAdvanceTransition = null;
@@ -23,6 +24,10 @@ initCharacterCreator({ onEnter: (character) => {
         playerRun = createDeckFromId(deckId);
         playerGame = createGameState(playerRun, { difficulty });
         if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+        if (fleeingOldRoomCardGroup) {
+            removeRoomCards(scene, fleeingOldRoomCardGroup);
+            fleeingOldRoomCardGroup = null;
+        }
         roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth: true });
     } catch (error) {
         deckIdError.textContent = error.message;
@@ -175,7 +180,9 @@ fleeBtn.addEventListener('click', async function () {
     // The camera turns to the opposite doorway, so place the replacement
     // room at that end before the turn animation completes.
     facingNorth = !facingNorth;
-    if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
+    // Keep the original room visible behind the player during the 180° turn.
+    // The replacement room is dealt at the opposite end before the turn starts.
+    fleeingOldRoomCardGroup = roomCardGroup;
     roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
     syncGameUI();
     isTurning = true;
@@ -564,6 +571,11 @@ function animate(now) {
             turnOffTorches(behindTorches);
             const behindLantern = facingNorth ? southLantern : northLantern;
             setLanternPresent(behindLantern, false);
+            // Only tidy the fled room once the player has completed the turn.
+            if (fleeingOldRoomCardGroup) {
+                removeRoomCards(scene, fleeingOldRoomCardGroup);
+                fleeingOldRoomCardGroup = null;
+            }
             isTurning = false;
             syncGameUI();
         }
