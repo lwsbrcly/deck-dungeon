@@ -176,7 +176,7 @@ z-index: 5;
 #game-hud .hud-action-row > .hud-counters {
     width: 100%;
     min-width: 0;
-    min-height: 34px;
+    min-height: 28px;
     box-sizing: border-box;
 }
 #game-hud .hud-action-row > button {
@@ -186,7 +186,7 @@ z-index: 5;
     flex: initial;
     font-size: 7px !important;
     line-height: 1.35;
-    padding: 6px 3px;
+    padding: 3px 3px;
     white-space: nowrap;
 }
 #game-hud .hud-action-row > .hud-counters {
@@ -195,7 +195,7 @@ z-index: 5;
     align-items: center;
     justify-content: space-evenly;
     gap: 3px;
-    padding: 4px 3px;
+    padding: 2px 3px;
 }
 #game-hud .hud-action-row .hud-counters small {
     font-size: 7px !important;
