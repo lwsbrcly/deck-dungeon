@@ -195,7 +195,7 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
       ? 'monster'
       : entry.type === 'weapon'
         ? 'weapon'
-        : entry.type === 'food' ? 'food' : null;
+        : entry.type === 'potion' ? 'food' : null;
     const baseY = card.id === 'clubs4' ? 0.9
       : card.id === 'diamonds5' ? 1.28 : 1.05;
     entity.position.set(SLOT_X[index], baseY, cardZ);
