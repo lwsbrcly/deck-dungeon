@@ -209,7 +209,7 @@ export function createFirstPersonArms() {
     // Use the exact same pixel-art source as the floor pickup, converted
     // into voxels. The smaller pixel size keeps it framed naturally in hand.
     const dagger = createVoxelFromImage('./assets/dagger.png', 0.065, 1);
-    dagger.position.set(-0.02, 0.42, -0.08);
+    dagger.position.set(-0.02, 0.34, -0.08);
     rightArm.add(dagger);
 
     rightArm.position.set(0.34, -0.58, -0.62);
