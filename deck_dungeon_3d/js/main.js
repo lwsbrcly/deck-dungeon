@@ -1020,8 +1020,8 @@ function animate(now) {
                 const t = Math.max(0, Math.min(1, value));
                 return t * t * (3 - 2 * t);
             };
-            const windup = { x: -0.07, y: -0.06, z: -0.07, rx: 0.08, ry: 0.12, rz: -0.12 };
-            const strike = { x: 0.23, y: 0.025, z: 0.42, rx: -0.12, ry: -0.28, rz: 0.08 };
+            const windup = { x: -0.07, y: -0.06, z: 0.07, rx: 0.08, ry: 0.12, rz: -0.12 };
+            const strike = { x: 0.23, y: 0.025, z: -0.42, rx: -0.12, ry: -0.28, rz: 0.08 };
             const mix = (from, to, t) => from + (to - from) * ease(t);
             let pose;
             if (p < 0.2) {
