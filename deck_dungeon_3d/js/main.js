@@ -277,7 +277,11 @@ function updateHudWeaponIcon(weapon) {
         return;
     }
 
-    const imageUrl = sprite.image;
+    // Layered voxel weapons keep their original flat artwork in the
+    // centre layer. The HUD remains a 2D icon and should load that PNG only.
+    const imageUrl = Array.isArray(sprite.image)
+        ? sprite.image[Math.floor(sprite.image.length / 2)]
+        : sprite.image;
     if (hudWeaponImage && hudWeaponImageUrl === imageUrl && hudWeaponImage.complete) {
         drawHudWeaponImage(hudWeaponImage);
         return;
