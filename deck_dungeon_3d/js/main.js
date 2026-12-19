@@ -621,7 +621,10 @@ function performCardAction(action) {
     else if (action === 'discard') result = discardCard(playerGame, selectedSlot);
     else if (action === 'eat') result = usePotion(playerGame, selectedSlot);
     if (!result?.ok) return;
-    if (action === 'weapon') sfx.sfxSlash();
+    if (action === 'weapon') {
+        sfx.sfxSlash();
+        weaponSlashStartedAt = performance.now();
+    }
     else if (action === 'fists') sfx.sfxPunch();
     else if (action === 'equip') sfx.sfxEquip();
     else if (action === 'discard') sfx.sfxDiscard();
@@ -829,6 +832,12 @@ canvas.addEventListener('click', event => {
 // ---------------------------------------------------------
 
 let lastTime = 0;
+let weaponSlashStartedAt = null;
+const WEAPON_SLASH_DURATION_MS = 380;
+const RIGHT_ARM_REST = {
+    x: -0.82, y: -0.18, z: 0.1,
+    positionX: 0.34, positionY: -0.58
+};
 
 function animate(now) {
     requestAnimationFrame(animate);
@@ -990,7 +999,26 @@ function animate(now) {
     updatePickupBeacons(entityT);
     const armBob = Math.sin(entityT * 2.2) * 0.015;
     leftArm.position.y = -0.52 + armBob;
-    rightArm.position.y = -0.58 - armBob;
+
+    // Quick first-person slash: draw the weapon back, sweep across the view,
+    // then return the arm smoothly to its idle pose.
+    let slashAmount = 0;
+    if (weaponSlashStartedAt !== null) {
+        const slashProgress = (now - weaponSlashStartedAt) / WEAPON_SLASH_DURATION_MS;
+        if (slashProgress >= 1) {
+            weaponSlashStartedAt = null;
+        } else {
+            const t = Math.max(0, slashProgress);
+            slashAmount = Math.sin(Math.PI * t);
+        }
+    }
+    rightArm.position.x = RIGHT_ARM_REST.positionX - slashAmount * 0.2;
+    rightArm.position.y = RIGHT_ARM_REST.positionY - armBob + slashAmount * 0.06;
+    rightArm.rotation.set(
+        RIGHT_ARM_REST.x - slashAmount * 0.34,
+        RIGHT_ARM_REST.y + slashAmount * 0.48,
+        RIGHT_ARM_REST.z + slashAmount * 1.05
+    );
 
     renderer.render(scene, camera);
 }
