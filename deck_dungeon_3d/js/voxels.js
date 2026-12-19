@@ -210,7 +210,7 @@ export function createFirstPersonArms() {
     // dagger grip transform so the starting weapon retains its current pose.
     const weaponMount = new THREE.Group();
     weaponMount.position.set(-0.02, 0.34, -0.08);
-    weaponMount.rotation.z = Math.PI / 2;
+    weaponMount.rotation.y = Math.PI / 2;
     rightArm.add(weaponMount);
 
     rightArm.position.set(0.34, -0.58, -0.62);
