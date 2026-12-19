@@ -833,7 +833,7 @@ canvas.addEventListener('click', event => {
 
 let lastTime = 0;
 let weaponSlashStartedAt = null;
-const WEAPON_SLASH_DURATION_MS = 380;
+const WEAPON_SLASH_DURATION_MS = 460;
 const RIGHT_ARM_REST = {
     x: -0.82, y: -0.18, z: 0.1,
     positionX: 0.34, positionY: -0.58
@@ -1000,24 +1000,71 @@ function animate(now) {
     const armBob = Math.sin(entityT * 2.2) * 0.015;
     leftArm.position.y = -0.52 + armBob;
 
-    // Quick first-person slash: draw the weapon back, sweep across the view,
-    // then return the arm smoothly to its idle pose.
-    let slashAmount = 0;
+    // Three-part diagonal slash: lift the weapon back to the right,
+    // drive it sharply down and left, then recover to the idle pose.
+    let slashX = 0, slashY = 0;
+    let slashRotX = 0, slashRotY = 0, slashRotZ = 0;
     if (weaponSlashStartedAt !== null) {
-        const slashProgress = (now - weaponSlashStartedAt) / WEAPON_SLASH_DURATION_MS;
-        if (slashProgress >= 1) {
+        const p = (now - weaponSlashStartedAt) / WEAPON_SLASH_DURATION_MS;
+        if (p >= 1) {
             weaponSlashStartedAt = null;
         } else {
-            const t = Math.max(0, slashProgress);
-            slashAmount = Math.sin(Math.PI * t);
+            const smooth = value => {
+                const t = Math.max(0, Math.min(1, value));
+                return t * t * (3 - 2 * t);
+            };
+            const windup = {
+                x: 0.22, y: 0.27,
+                rx: -0.12, ry: -0.22, rz: -0.58
+            };
+            const impact = {
+                x: -0.24, y: -0.25,
+                rx: 0.16, ry: 0.42, rz: 0.92
+            };
+            const interpolate = (a, b, t) => a + (b - a) * smooth(t);
+
+            let pose;
+            if (p < 0.3) {
+                const t = p / 0.3;
+                pose = {
+                    x: interpolate(0, windup.x, t),
+                    y: interpolate(0, windup.y, t),
+                    rx: interpolate(0, windup.rx, t),
+                    ry: interpolate(0, windup.ry, t),
+                    rz: interpolate(0, windup.rz, t)
+                };
+            } else if (p < 0.62) {
+                const t = (p - 0.3) / 0.32;
+                pose = {
+                    x: interpolate(windup.x, impact.x, t),
+                    y: interpolate(windup.y, impact.y, t),
+                    rx: interpolate(windup.rx, impact.rx, t),
+                    ry: interpolate(windup.ry, impact.ry, t),
+                    rz: interpolate(windup.rz, impact.rz, t)
+                };
+            } else {
+                const t = (p - 0.62) / 0.38;
+                pose = {
+                    x: interpolate(impact.x, 0, t),
+                    y: interpolate(impact.y, 0, t),
+                    rx: interpolate(impact.rx, 0, t),
+                    ry: interpolate(impact.ry, 0, t),
+                    rz: interpolate(impact.rz, 0, t)
+                };
+            }
+            slashX = pose.x;
+            slashY = pose.y;
+            slashRotX = pose.rx;
+            slashRotY = pose.ry;
+            slashRotZ = pose.rz;
         }
     }
-    rightArm.position.x = RIGHT_ARM_REST.positionX - slashAmount * 0.2;
-    rightArm.position.y = RIGHT_ARM_REST.positionY - armBob + slashAmount * 0.06;
+    rightArm.position.x = RIGHT_ARM_REST.positionX + slashX;
+    rightArm.position.y = RIGHT_ARM_REST.positionY - armBob + slashY;
     rightArm.rotation.set(
-        RIGHT_ARM_REST.x - slashAmount * 0.34,
-        RIGHT_ARM_REST.y + slashAmount * 0.48,
-        RIGHT_ARM_REST.z + slashAmount * 1.05
+        RIGHT_ARM_REST.x + slashRotX,
+        RIGHT_ARM_REST.y + slashRotY,
+        RIGHT_ARM_REST.z + slashRotZ
     );
 
     renderer.render(scene, camera);
