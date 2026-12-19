@@ -1,4 +1,5 @@
 import { MONSTER_SPRITES } from './monster-sprites.js';
+import { FOOD_SPRITES } from './food-sprites.js';
 
 /**
  * Entity sprite definitions. Weapon artwork is loaded from transparent PNGs;
@@ -86,6 +87,10 @@ export const SPRITES = {
 const SPRITES_BY_CARD_ID = Object.freeze(
     Object.fromEntries([
         ...Object.values(SPRITES).filter(sprite => sprite.cardId),
+        ...Object.entries(FOOD_SPRITES).map(([cardId, sprite]) => [
+            cardId,
+            { ...sprite, cardId }
+        ]),
         ...Object.entries(MONSTER_SPRITES).map(([cardId, sprite]) => [
             cardId,
             { ...sprite, cardId }
