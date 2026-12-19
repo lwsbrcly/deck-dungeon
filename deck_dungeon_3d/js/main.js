@@ -575,8 +575,11 @@ function updateInspector() {
             ? ' You have already used your healing allowance this room.'
             : ' Restores up to ' + actual + ' HP.');
         foodActions.classList.remove('hidden');
-        document.getElementById('insp-btn-eat').textContent = wasted ? 'DISCARD (NO HEAL)'
+        const eatButton = document.getElementById('insp-btn-eat');
+        eatButton.textContent = wasted ? 'DISCARD (NO HEAL)'
             : (card.animation === 'drink' ? 'DRINK +' : 'EAT +') + actual + ' HP';
+        eatButton.classList.toggle('doom-btn-danger', wasted);
+        eatButton.classList.toggle('doom-btn-emerald', !wasted);
     }
 }
 
