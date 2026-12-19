@@ -1015,7 +1015,7 @@ function animate(now) {
             };
             const windup = {
                 x: 0.22, y: 0.27,
-                rx: -0.12, ry: -0.22, rz: -0.58
+                rx: -0.62, ry: -0.22, rz: -0.58
             };
             const impact = {
                 x: -0.24, y: -0.25,
