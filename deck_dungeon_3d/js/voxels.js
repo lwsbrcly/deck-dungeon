@@ -206,22 +206,11 @@ export function createFirstPersonArms() {
     rightHand.position.set(0, 0.11, -0.02);
     rightArm.add(rightHand);
 
-    // Dagger hilt, crossguard, and tapered blade
-    const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.05), sleeveMat);
-    hilt.position.set(-0.02, 0.16, -0.08);
-    rightArm.add(hilt);
-
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.06), goldTrimMat);
-    guard.position.set(-0.02, 0.24, -0.08);
-    rightArm.add(guard);
-
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.38, 0.03), bladeMat);
-    blade.position.set(-0.02, 0.44, -0.08);
-    rightArm.add(blade);
-
-    const bladeTip = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.08, 0.03), bladeMat);
-    bladeTip.position.set(-0.02, 0.66, -0.08);
-    rightArm.add(bladeTip);
+    // Use the exact same pixel-art source as the floor pickup, converted
+    // into voxels. The smaller pixel size keeps it framed naturally in hand.
+    const dagger = createVoxelFromImage('./assets/dagger.png', 0.065, 1);
+    dagger.position.set(-0.02, 0.42, -0.08);
+    rightArm.add(dagger);
 
     rightArm.position.set(0.34, -0.58, -0.62);
     rightArm.rotation.set(-0.82, -0.18, 0.1);
