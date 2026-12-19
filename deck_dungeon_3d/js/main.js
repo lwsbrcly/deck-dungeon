@@ -625,7 +625,10 @@ function performCardAction(action) {
         sfx.sfxSlash();
         weaponSlashStartedAt = performance.now();
     }
-    else if (action === 'fists') sfx.sfxPunch();
+    else if (action === 'fists') {
+        sfx.sfxPunch();
+        fistPunchStartedAt = performance.now();
+    }
     else if (action === 'equip') sfx.sfxEquip();
     else if (action === 'discard') sfx.sfxDiscard();
     else if (action === 'eat') {
@@ -833,6 +836,12 @@ canvas.addEventListener('click', event => {
 
 let lastTime = 0;
 let weaponSlashStartedAt = null;
+let fistPunchStartedAt = null;
+const FIST_PUNCH_DURATION_MS = 320;
+const LEFT_ARM_REST = {
+    x: 0.15, y: 0.18, z: -0.1,
+    positionX: -0.34, positionY: -0.52, positionZ: -0.62
+};
 const WEAPON_SLASH_DURATION_MS = 460;
 const RIGHT_ARM_REST = {
     x: -0.82, y: -0.18, z: 0.1,
@@ -998,7 +1007,56 @@ function animate(now) {
     const entityT = now * 0.001;
     updatePickupBeacons(entityT);
     const armBob = Math.sin(entityT * 2.2) * 0.015;
-    leftArm.position.y = -0.52 + armBob;
+    // Left-hand straight punch: recoil, drive the fist toward the target,
+    // add a brief impact check, then snap back to the idle pose.
+    let punchX = 0, punchY = 0, punchZ = 0;
+    let punchRotX = 0, punchRotY = 0, punchRotZ = 0;
+    if (fistPunchStartedAt !== null) {
+        const p = (now - fistPunchStartedAt) / FIST_PUNCH_DURATION_MS;
+        if (p >= 1) {
+            fistPunchStartedAt = null;
+        } else {
+            const ease = value => {
+                const t = Math.max(0, Math.min(1, value));
+                return t * t * (3 - 2 * t);
+            };
+            const windup = { x: -0.07, y: -0.06, z: -0.07, rx: 0.08, ry: 0.12, rz: -0.12 };
+            const strike = { x: 0.23, y: 0.025, z: 0.42, rx: -0.12, ry: -0.28, rz: 0.08 };
+            const mix = (from, to, t) => from + (to - from) * ease(t);
+            let pose;
+            if (p < 0.2) {
+                const t = p / 0.2;
+                pose = {
+                    x: mix(0, windup.x, t), y: mix(0, windup.y, t), z: mix(0, windup.z, t),
+                    rx: mix(0, windup.rx, t), ry: mix(0, windup.ry, t), rz: mix(0, windup.rz, t)
+                };
+            } else if (p < 0.58) {
+                const t = (p - 0.2) / 0.38;
+                pose = {
+                    x: mix(windup.x, strike.x, t), y: mix(windup.y, strike.y, t), z: mix(windup.z, strike.z, t),
+                    rx: mix(windup.rx, strike.rx, t), ry: mix(windup.ry, strike.ry, t), rz: mix(windup.rz, strike.rz, t)
+                };
+            } else {
+                const t = (p - 0.58) / 0.42;
+                pose = {
+                    x: mix(strike.x, 0, t), y: mix(strike.y, 0, t), z: mix(strike.z, 0, t),
+                    rx: mix(strike.rx, 0, t), ry: mix(strike.ry, 0, t), rz: mix(strike.rz, 0, t)
+                };
+            }
+            punchX = pose.x; punchY = pose.y; punchZ = pose.z;
+            punchRotX = pose.rx; punchRotY = pose.ry; punchRotZ = pose.rz;
+        }
+    }
+    leftArm.position.set(
+        LEFT_ARM_REST.positionX + punchX,
+        LEFT_ARM_REST.positionY + armBob + punchY,
+        LEFT_ARM_REST.positionZ + punchZ
+    );
+    leftArm.rotation.set(
+        LEFT_ARM_REST.x + punchRotX,
+        LEFT_ARM_REST.y + punchRotY,
+        LEFT_ARM_REST.z + punchRotZ
+    );
 
     // Three-part diagonal slash: lift the weapon back to the right,
     // drive it sharply down and left, then recover to the idle pose.
