@@ -4,7 +4,7 @@ import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.
 import { createGameState, getGameSummary, canFleeRoom, fleeRoom, equipWeapon, discardCard, usePotion, fightMonster, advanceRoom, undoGameAction, getRunLogText, getHpHistory, canWeaponSlay } from './game.js';
 import { getCardCatalogEntryForCard } from './card-catalog.js';
 import { getSpriteForCard } from './sprites.js';
-import { createFirstPersonArms } from './voxels.js';
+import { createFirstPersonArms, createVoxelFromImage } from './voxels.js';
 import { renderRoomCards, removeRoomCards, updatePickupBeacons, setSelectedRoomCard } from './card-renderer.js';
 
 class RetroAudio {
@@ -238,9 +238,33 @@ const {
 // ---------------------------------------------------------
 
 // Attach first-person voxel arms to camera
-const { armsGroup, leftArm, rightArm } = createFirstPersonArms();
+const { armsGroup, leftArm, rightArm, weaponMount } = createFirstPersonArms();
 camera.add(armsGroup);
 scene.add(camera);
+
+let heldWeaponModel = null;
+
+function updateHeldWeapon(weapon) {
+    if (heldWeaponModel) {
+        weaponMount.remove(heldWeaponModel);
+        heldWeaponModel = null;
+    }
+
+    if (!weapon) return;
+
+    const sprite = getSpriteForCard('diamonds' + weapon.value);
+    if (!sprite?.image) return;
+
+    // Keep the dagger's established in-hand pixel scale, while retaining
+    // the larger great axe's deliberately smaller source-pixel scale.
+    const handPixelSize = sprite.pixelSize === 0.03 ? 0.02 : 0.065;
+    heldWeaponModel = createVoxelFromImage(
+        sprite.image,
+        handPixelSize,
+        sprite.depth || 1
+    );
+    weaponMount.add(heldWeaponModel);
+}
 
 // ---------------------------------------------------------
 // 2. HUD & CAMERA TRANSITION LOGIC
@@ -520,6 +544,7 @@ function syncGameUI() {
     document.getElementById('hud-weapon-name').textContent = summary.weapon
         ? summary.weapon.name + ' (' + summary.weapon.value + ')' : 'Bare Fists';
     updateHudWeaponIcon(summary.weapon);
+    updateHeldWeapon(summary.weapon);
     document.getElementById('hud-weapon-cap-badge').textContent = summary.weaponMaxTarget === null
         ? 'Max target - Any' : 'Max target - ' + summary.weaponMaxTarget;
     document.getElementById('hud-weapon-history').textContent = summary.slayStack.join(', ') || '—';
