@@ -206,16 +206,16 @@ export function createFirstPersonArms() {
     rightHand.position.set(0, 0.11, -0.02);
     rightArm.add(rightHand);
 
-    // Use the exact same pixel-art source as the floor pickup, converted
-    // into voxels. The smaller pixel size keeps it framed naturally in hand.
-    const dagger = createVoxelFromImage('./assets/dagger.png', 0.065, 1);
-    dagger.position.set(-0.02, 0.34, -0.08);
-    dagger.rotation.z = Math.PI / 2;
-    rightArm.add(dagger);
+    // Mount for the currently equipped voxel weapon. Keep the original
+    // dagger grip transform so the starting weapon retains its current pose.
+    const weaponMount = new THREE.Group();
+    weaponMount.position.set(-0.02, 0.34, -0.08);
+    weaponMount.rotation.z = Math.PI / 2;
+    rightArm.add(weaponMount);
 
     rightArm.position.set(0.34, -0.58, -0.62);
     rightArm.rotation.set(-0.82, -0.18, 0.1);
     armsGroup.add(rightArm);
 
-    return { armsGroup, leftArm, rightArm };
+    return { armsGroup, leftArm, rightArm, weaponMount };
 }
