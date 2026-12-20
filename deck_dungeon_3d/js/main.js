@@ -246,6 +246,7 @@ const {
     southLantern,
     northPortcullis,
     southPortcullis,
+    escapeDoorwayMaterial,
     turnOffTorches,
     randomizeTorches,
     setLanternPresent,
@@ -1099,6 +1100,12 @@ function animate(now) {
         canvas.style.opacity = '1';
 
         if (elapsed >= RAISE_DURATION) {
+            // Replace the black doorway panel itself with a white-to-golden
+            // exterior sky gradient once the portcullis has cleared it.
+            const doorwayPanel = roomAdvanceTransition.portcullis.userData.doorwayVoid;
+            if (doorwayPanel.material !== escapeDoorwayMaterial) {
+                doorwayPanel.material = escapeDoorwayMaterial;
+            }
             const walkProgress = Math.min(1, Math.max(0, (elapsed - RAISE_DURATION) / WALK_DURATION));
             const walkEase = easeInOutCubic(walkProgress);
             // Let the outside light bloom in only after the gate is fully raised,
