@@ -216,6 +216,25 @@ initCharacterCreator({ onEnter: (character) => {
 } });
 
 const canvas = document.getElementById('dungeon-canvas');
+const damageFlash = document.createElement('div');
+damageFlash.setAttribute('aria-hidden', 'true');
+Object.assign(damageFlash.style, {
+    position: 'absolute',
+    inset: '0',
+    zIndex: '8',
+    pointerEvents: 'none',
+    background: 'rgba(220, 24, 24, 0.0)',
+    opacity: '0'
+});
+canvas.parentElement.appendChild(damageFlash);
+let damageFeedback = null;
+let previousDamageShakeX = 0;
+let previousDamageShakeY = 0;
+
+function beginDamageFeedback(now) {
+    damageFeedback = { startedAt: now, duration: 270 };
+}
+
 const dungeon = createDungeonScene(canvas);
 const {
     scene,
@@ -735,6 +754,10 @@ function performCardAction(action) {
     else if (action === 'eat') result = usePotion(playerGame, selectedSlot);
     if (!result?.ok) return;
     const actionStartedAt = performance.now();
+    // Only show a hit reaction when this attack actually reduces player HP.
+    if ((action === 'weapon' || action === 'fists') && result.state.hp < playerGame.hp) {
+        beginDamageFeedback(actionStartedAt);
+    }
     if ((action === 'weapon' || action === 'fists') && result.slain) {
         beginMonsterDeath(selectedSlot, actionStartedAt + (action === 'weapon' ? 135 : 75));
     } else if (action === 'equip') {
@@ -1433,6 +1456,33 @@ function animate(now) {
             RIGHT_ARM_REST.y + slashRotY,
             RIGHT_ARM_REST.z + slashRotZ
         );
+    }
+
+    // Apply a short red hit flash and a decaying camera jolt. Use offset
+    // deltas so the shake never accumulates or interferes with room movement.
+    camera.position.x -= previousDamageShakeX;
+    camera.position.y -= previousDamageShakeY;
+    previousDamageShakeX = 0;
+    previousDamageShakeY = 0;
+    if (damageFeedback) {
+        const progress = Math.max(0, Math.min(1,
+            (now - damageFeedback.startedAt) / damageFeedback.duration));
+        const envelope = Math.sin(progress * Math.PI);
+        damageFlash.style.opacity = String(envelope * 0.34);
+        damageFlash.style.backgroundColor = 'rgb(220, 24, 24)';
+        if (progress < 1) {
+            const decay = 1 - progress;
+            const shake = Math.sin((now - damageFeedback.startedAt) * 0.075)
+                * 0.075 * decay;
+            previousDamageShakeX = shake;
+            previousDamageShakeY = Math.cos((now - damageFeedback.startedAt) * 0.095)
+                * 0.035 * decay;
+            camera.position.x += previousDamageShakeX;
+            camera.position.y += previousDamageShakeY;
+        } else {
+            damageFlash.style.opacity = '0';
+            damageFeedback = null;
+        }
     }
 
     renderer.render(scene, camera);
