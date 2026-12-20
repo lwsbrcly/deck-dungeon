@@ -325,6 +325,10 @@ function beginMonsterDeath(slotIndex, startedAt) {
 
     monsterDeathAnimations.push({
         pivot, materials, startedAt,
+        // The room is placed at the opposite end after a flee. Reverse the
+        // world-space pivot direction there so the monster still falls away
+        // from the player's current viewpoint.
+        fallDirection: facingNorth ? -1 : 1,
         flashDuration: 145,
         fallStart: 145,
         fallDuration: 560,
@@ -1192,7 +1196,7 @@ function animate(now) {
 
         const fallProgress = Math.max(0, Math.min(1, (elapsed - death.fallStart) / death.fallDuration));
         const fallEase = fallProgress * fallProgress * (3 - 2 * fallProgress);
-        death.pivot.rotation.x = -Math.PI / 2 * fallEase;
+        death.pivot.rotation.x = death.fallDirection * Math.PI / 2 * fallEase;
 
         const fadeProgress = Math.max(0, Math.min(1, (elapsed - death.fadeStart) / death.fadeDuration));
         if (fadeProgress > 0) {
