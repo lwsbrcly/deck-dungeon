@@ -1046,7 +1046,7 @@ canvas.addEventListener('click', event => {
 let lastTime = 0;
 let weaponSlashStartedAt = null;
 let fistPunchStartedAt = null;
-const WEAPON_EQUIP_DURATION_MS = 620;
+const WEAPON_EQUIP_DURATION_MS = 820;
 const FIST_PUNCH_DURATION_MS = 320;
 const LEFT_ARM_REST = {
     x: 0.15, y: 0.18, z: -0.1,
@@ -1411,21 +1411,24 @@ function animate(now) {
             equip.droppedWeapon.rotation.z += dt * 1.7;
         }
 
-        const punchIn = p < 0.2 ? 0 : p < 0.48
-            ? ease((p - 0.2) / 0.28)
-            : p < 0.72 ? 1 : 1 - ease((p - 0.72) / 0.28);
+        // Make the empty-hand strike travel clearly toward the camera's
+        // forward direction, then reveal the new weapon at full extension.
+        // The recovery pulls the weapon back into its normal ready position.
+        const punchIn = p < 0.12 ? 0
+            : p < 0.48 ? ease((p - 0.12) / 0.36)
+            : 1 - ease((p - 0.48) / 0.52);
         rightArm.position.set(
-            RIGHT_ARM_REST.positionX + 0.18 * punchIn,
-            RIGHT_ARM_REST.positionY - armBob + 0.015 * punchIn,
-            -0.62 - 0.38 * punchIn
+            RIGHT_ARM_REST.positionX + 0.24 * punchIn,
+            RIGHT_ARM_REST.positionY - armBob + 0.045 * punchIn,
+            -0.62 - 0.72 * punchIn
         );
         rightArm.rotation.set(
-            RIGHT_ARM_REST.x - 0.10 * punchIn,
-            RIGHT_ARM_REST.y - 0.25 * punchIn,
-            RIGHT_ARM_REST.z + 0.12 * punchIn
+            RIGHT_ARM_REST.x - 0.18 * punchIn,
+            RIGHT_ARM_REST.y - 0.34 * punchIn,
+            RIGHT_ARM_REST.z + 0.20 * punchIn
         );
 
-        if (p >= 0.72 && !equip.equippedWeaponShown) {
+        if (p >= 0.48 && !equip.equippedWeaponShown) {
             equip.equippedWeaponShown = true;
             updateHeldWeapon(equip.weapon, true);
         }
