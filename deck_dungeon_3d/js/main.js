@@ -243,6 +243,51 @@ camera.add(armsGroup);
 scene.add(camera);
 
 let heldWeaponModel = null;
+const monsterDeathAnimations = [];
+
+function beginMonsterDeath(slotIndex, startedAt) {
+    const entity = roomCardGroup?.children.find(object =>
+        object.userData.entityVoxel &&
+        object.userData.slotIndex === slotIndex &&
+        object.userData.idleAnimation === 'monster'
+    );
+    if (!entity) return;
+
+    // Move the monster into a floor-level pivot so its feet stay planted
+    // while its head and body tip backwards.
+    entity.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(entity);
+    const pivot = new THREE.Group();
+    pivot.position.set(entity.position.x, 0, entity.position.z);
+    entity.position.set(0, -bounds.min.y, 0);
+    entity.rotation.set(0, 0, 0);
+    roomCardGroup.remove(entity);
+    pivot.add(entity);
+    scene.add(pivot);
+
+    const materials = [];
+    entity.traverse(object => {
+        if (!object.isMesh || !object.material) return;
+        const originals = Array.isArray(object.material) ? object.material : [object.material];
+        const clones = originals.map(material => {
+            const clone = material.clone();
+            clone.transparent = true;
+            clone.opacity = 1;
+            materials.push({ material: clone, originalColor: clone.color?.clone() ?? null });
+            return clone;
+        });
+        object.material = Array.isArray(object.material) ? clones : clones[0];
+    });
+
+    monsterDeathAnimations.push({
+        pivot, materials, startedAt,
+        flashDuration: 145,
+        fallStart: 145,
+        fallDuration: 560,
+        fadeStart: 620,
+        fadeDuration: 680
+    });
+}
 let weaponEquipAnimation = null;
 
 function updateHeldWeapon(weapon, force = false) {
@@ -633,12 +678,17 @@ function updateInspector() {
 function performCardAction(action) {
     if (!playerGame || selectedSlot < 0 || isTurning || isProgressing || roomAdvanceTransition) return;
     let result;
+    if (!playerGame || selectedSlot < 0 || isTurning || isProgressing || roomAdvanceTransition) return;
+    let result;
     if (action === 'weapon') result = fightMonster(playerGame, selectedSlot, { useWeapon: true });
     else if (action === 'fists') result = fightMonster(playerGame, selectedSlot, { useWeapon: false });
     else if (action === 'equip') result = equipWeapon(playerGame, selectedSlot);
     else if (action === 'discard') result = discardCard(playerGame, selectedSlot);
     else if (action === 'eat') result = usePotion(playerGame, selectedSlot);
     if (!result?.ok) return;
+    if ((action === 'weapon' || action === 'fists') && result.slain) {
+        beginMonsterDeath(selectedSlot, performance.now() + (action === 'weapon' ? 135 : 75));
+    }
     if (action === 'weapon') {
         sfx.sfxSlash();
         weaponSlashStartedAt = performance.now();
@@ -1029,6 +1079,52 @@ function animate(now) {
 
     const entityT = now * 0.001;
     updatePickupBeacons(entityT);
+    // Monster death: red hit flash, a backward fall around the feet,
+    // then a gradual ghost-like fade.
+    for (let i = monsterDeathAnimations.length - 1; i >= 0; i--) {
+        const death = monsterDeathAnimations[i];
+        const elapsed = now - death.startedAt;
+        if (elapsed < 0) continue;
+
+        if (elapsed <= death.flashDuration) {
+            const flash = Math.sin((elapsed / death.flashDuration) * Math.PI);
+            for (const item of death.materials) {
+                if (item.material.color && item.originalColor) {
+                    item.material.color.setRGB(
+                        item.originalColor.r * (1 - flash) + flash,
+                        item.originalColor.g * (1 - flash),
+                        item.originalColor.b * (1 - flash)
+                    );
+                }
+            }
+        } else {
+            for (const item of death.materials) {
+                if (item.material.color && item.originalColor) item.material.color.copy(item.originalColor);
+            }
+        }
+
+        const fallProgress = Math.max(0, Math.min(1, (elapsed - death.fallStart) / death.fallDuration));
+        const fallEase = fallProgress * fallProgress * (3 - 2 * fallProgress);
+        death.pivot.rotation.x = -Math.PI / 2 * fallEase;
+
+        const fadeProgress = Math.max(0, Math.min(1, (elapsed - death.fadeStart) / death.fadeDuration));
+        if (fadeProgress > 0) {
+            const opacity = 1 - fadeProgress;
+            for (const item of death.materials) item.material.opacity = opacity;
+        }
+        if (fadeProgress >= 1) {
+            scene.remove(death.pivot);
+            death.pivot.traverse(object => {
+                if (object.isMesh && object.material) {
+                    const list = Array.isArray(object.material) ? object.material : [object.material];
+                    list.forEach(material => material.dispose());
+                    object.geometry?.dispose();
+                }
+            });
+            monsterDeathAnimations.splice(i, 1);
+        }
+    }
+
     const armBob = Math.sin(entityT * 2.2) * 0.015;
     // Left-hand straight punch: recoil, drive the fist toward the target,
     // add a brief impact check, then snap back to the idle pose.
