@@ -244,6 +244,36 @@ scene.add(camera);
 
 let heldWeaponModel = null;
 const monsterDeathAnimations = [];
+const cardFadeAnimations = [];
+
+function beginCardFade(slotIndex, startedAt, duration = 360) {
+    if (!roomCardGroup) return;
+    const targets = roomCardGroup.children.filter(object =>
+        object.userData.slotIndex === slotIndex &&
+        (object.userData.entityVoxel || object.isSprite)
+    );
+    if (!targets.length) return;
+
+    const materials = [];
+    for (const object of targets) {
+        scene.attach(object);
+        object.traverse(child => {
+            if (!child.isMesh && !child.isSprite) return;
+            if (!child.material) return;
+            const originals = Array.isArray(child.material) ? child.material : [child.material];
+            const clones = originals.map(material => {
+                const clone = material.clone();
+                clone.transparent = true;
+                clone.opacity = 1;
+                materials.push(clone);
+                return clone;
+            });
+            child.material = Array.isArray(child.material) ? clones : clones[0];
+        });
+    }
+    cardFadeAnimations.push({ targets, materials, startedAt, duration });
+}
+
 
 function beginMonsterDeath(slotIndex, startedAt) {
     const entity = roomCardGroup?.children.find(object =>
@@ -685,8 +715,18 @@ function performCardAction(action) {
     else if (action === 'discard') result = discardCard(playerGame, selectedSlot);
     else if (action === 'eat') result = usePotion(playerGame, selectedSlot);
     if (!result?.ok) return;
+    const actionStartedAt = performance.now();
     if ((action === 'weapon' || action === 'fists') && result.slain) {
-        beginMonsterDeath(selectedSlot, performance.now() + (action === 'weapon' ? 135 : 75));
+        beginMonsterDeath(selectedSlot, actionStartedAt + (action === 'weapon' ? 135 : 75));
+    } else if (action === 'equip') {
+        // The picked-up weapon vanishes on the empty-hand equip strike.
+        beginCardFade(selectedSlot, actionStartedAt + 300, 240);
+    } else if (action === 'eat') {
+        // Food disappears as the reaching fist makes contact.
+        beginCardFade(selectedSlot, actionStartedAt + 185, 220);
+    } else if (action === 'discard') {
+        // Discarded cards dissolve instead of being removed instantly.
+        beginCardFade(selectedSlot, actionStartedAt, 380);
     }
     if (action === 'weapon') {
         sfx.sfxSlash();
@@ -1078,6 +1118,21 @@ function animate(now) {
 
     const entityT = now * 0.001;
     updatePickupBeacons(entityT);
+    // Card pickups and discards detach from the dealt room and fade
+    // independently while the replacement room is rendered.
+    for (let i = cardFadeAnimations.length - 1; i >= 0; i--) {
+        const fade = cardFadeAnimations[i];
+        const progress = Math.max(0, Math.min(1, (now - fade.startedAt) / fade.duration));
+        const eased = progress * progress * (3 - 2 * progress);
+        for (const material of fade.materials) material.opacity = 1 - eased;
+        for (const object of fade.targets) object.scale.setScalar(1 - 0.18 * eased);
+        if (progress >= 1) {
+            for (const object of fade.targets) scene.remove(object);
+            for (const material of fade.materials) material.dispose();
+            cardFadeAnimations.splice(i, 1);
+        }
+    }
+
     // Monster death: red hit flash, a backward fall around the feet,
     // then a gradual ghost-like fade.
     for (let i = monsterDeathAnimations.length - 1; i >= 0; i--) {
