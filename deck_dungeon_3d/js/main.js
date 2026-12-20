@@ -679,8 +679,6 @@ function updateInspector() {
 function performCardAction(action) {
     if (!playerGame || selectedSlot < 0 || isTurning || isProgressing || roomAdvanceTransition) return;
     let result;
-    if (!playerGame || selectedSlot < 0 || isTurning || isProgressing || roomAdvanceTransition) return;
-    let result;
     if (action === 'weapon') result = fightMonster(playerGame, selectedSlot, { useWeapon: true });
     else if (action === 'fists') result = fightMonster(playerGame, selectedSlot, { useWeapon: false });
     else if (action === 'equip') result = equipWeapon(playerGame, selectedSlot);
