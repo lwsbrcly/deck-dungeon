@@ -259,7 +259,8 @@ function beginMonsterDeath(slotIndex, startedAt) {
     const bounds = new THREE.Box3().setFromObject(entity);
     const pivot = new THREE.Group();
     pivot.position.set(entity.position.x, 0, entity.position.z);
-    entity.position.set(0, -bounds.min.y, 0);
+    const footHeight = entity.position.y - bounds.min.y;
+    entity.position.set(0, footHeight, 0);
     entity.rotation.set(0, 0, 0);
     roomCardGroup.remove(entity);
     pivot.add(entity);
