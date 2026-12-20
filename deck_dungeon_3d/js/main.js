@@ -243,20 +243,19 @@ camera.add(armsGroup);
 scene.add(camera);
 
 let heldWeaponModel = null;
+let weaponEquipAnimation = null;
 
-function updateHeldWeapon(weapon) {
+function updateHeldWeapon(weapon, force = false) {
+    if (weaponEquipAnimation && !force) return;
     if (heldWeaponModel) {
         weaponMount.remove(heldWeaponModel);
         heldWeaponModel = null;
     }
 
     if (!weapon) return;
-
     const sprite = getSpriteForCard('diamonds' + weapon.value);
     if (!sprite?.image) return;
 
-    // Keep the dagger's established in-hand pixel scale, while retaining
-    // the larger great axe's deliberately smaller source-pixel scale.
     const handPixelSize = sprite.pixelSize === 0.03 ? 0.02 : 0.065;
     heldWeaponModel = createVoxelFromImage(
         sprite.image,
@@ -264,6 +263,25 @@ function updateHeldWeapon(weapon) {
         sprite.depth || 1
     );
     weaponMount.add(heldWeaponModel);
+}
+
+function beginWeaponEquipAnimation(weapon, now) {
+    const droppedWeapon = heldWeaponModel;
+    if (droppedWeapon) {
+        // Re-parent without changing its current world pose so it can fall
+        // independently while the empty hand performs the equip flourish.
+        armsGroup.attach(droppedWeapon);
+        heldWeaponModel = null;
+    }
+    weaponEquipAnimation = {
+        startedAt: now,
+        weapon,
+        droppedWeapon,
+        dropStartY: droppedWeapon?.position.y ?? 0,
+        dropStartX: droppedWeapon?.position.x ?? 0,
+        dropStartZ: droppedWeapon?.position.z ?? 0,
+        equippedWeaponShown: false
+    };
 }
 
 // ---------------------------------------------------------
@@ -544,7 +562,7 @@ function syncGameUI() {
     document.getElementById('hud-weapon-name').textContent = summary.weapon
         ? summary.weapon.name + ' (' + summary.weapon.value + ')' : 'Bare Fists';
     updateHudWeaponIcon(summary.weapon);
-    updateHeldWeapon(summary.weapon);
+    if (!weaponEquipAnimation) updateHeldWeapon(summary.weapon);
     document.getElementById('hud-weapon-cap-badge').textContent = summary.weaponMaxTarget === null
         ? 'Max target - Any' : 'Max target - ' + summary.weaponMaxTarget;
     document.getElementById('hud-weapon-history').textContent = summary.slayStack.join(', ') || '—';
@@ -629,7 +647,10 @@ function performCardAction(action) {
         sfx.sfxPunch();
         fistPunchStartedAt = performance.now();
     }
-    else if (action === 'equip') sfx.sfxEquip();
+    else if (action === 'equip') {
+        sfx.sfxEquip();
+        beginWeaponEquipAnimation(result.state.weapon, performance.now());
+    }
     else if (action === 'discard') sfx.sfxDiscard();
     else if (action === 'eat') {
         const usedCard = playerGame.room[selectedSlot];
@@ -837,6 +858,7 @@ canvas.addEventListener('click', event => {
 let lastTime = 0;
 let weaponSlashStartedAt = null;
 let fistPunchStartedAt = null;
+const WEAPON_EQUIP_DURATION_MS = 620;
 const FIST_PUNCH_DURATION_MS = 320;
 const LEFT_ARM_REST = {
     x: 0.15, y: 0.18, z: -0.1,
@@ -1057,6 +1079,52 @@ function animate(now) {
         LEFT_ARM_REST.y + punchRotY,
         LEFT_ARM_REST.z + punchRotZ
     );
+
+    // Weapon equip flourish: old weapon drops away, the empty right hand
+    // punches forward, and the replacement appears as the arm recovers.
+    if (weaponEquipAnimation) {
+        const equip = weaponEquipAnimation;
+        const p = Math.min(1, (now - equip.startedAt) / WEAPON_EQUIP_DURATION_MS);
+        const ease = value => {
+            const t = Math.max(0, Math.min(1, value));
+            return t * t * (3 - 2 * t);
+        };
+        if (equip.droppedWeapon) {
+            const dropProgress = ease(Math.min(1, p / 0.72));
+            equip.droppedWeapon.position.set(
+                equip.dropStartX + 0.12 * dropProgress,
+                equip.dropStartY - 2.1 * dropProgress,
+                equip.dropStartZ + 0.28 * dropProgress
+            );
+            equip.droppedWeapon.rotation.x += dt * 2.8;
+            equip.droppedWeapon.rotation.z += dt * 1.7;
+        }
+
+        const punchIn = p < 0.2 ? 0 : p < 0.48
+            ? ease((p - 0.2) / 0.28)
+            : p < 0.72 ? 1 : 1 - ease((p - 0.72) / 0.28);
+        rightArm.position.set(
+            RIGHT_ARM_REST.positionX + 0.18 * punchIn,
+            RIGHT_ARM_REST.positionY - armBob + 0.015 * punchIn,
+            -0.62 - 0.38 * punchIn
+        );
+        rightArm.rotation.set(
+            RIGHT_ARM_REST.x - 0.10 * punchIn,
+            RIGHT_ARM_REST.y - 0.25 * punchIn,
+            RIGHT_ARM_REST.z + 0.12 * punchIn
+        );
+
+        if (p >= 0.72 && !equip.equippedWeaponShown) {
+            equip.equippedWeaponShown = true;
+            updateHeldWeapon(equip.weapon, true);
+        }
+        if (p >= 1) {
+            if (equip.droppedWeapon) armsGroup.remove(equip.droppedWeapon);
+            weaponEquipAnimation = null;
+            rightArm.position.set(RIGHT_ARM_REST.positionX, RIGHT_ARM_REST.positionY - armBob, -0.62);
+            rightArm.rotation.set(RIGHT_ARM_REST.x, RIGHT_ARM_REST.y, RIGHT_ARM_REST.z);
+        }
+    }
 
     // Three-part diagonal slash: lift the weapon back to the right,
     // drive it sharply down and left, then recover to the idle pose.
