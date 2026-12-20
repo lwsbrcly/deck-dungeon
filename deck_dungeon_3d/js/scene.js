@@ -120,6 +120,33 @@ export function createDungeonScene(canvas) {
         metalness: 0.05
     });
     const doorwayBlackMat = new THREE.MeshBasicMaterial({ color: 0x050507 });
+    // A luminous exterior gradient replaces the black doorway surface during
+    // the final escape, rather than relying on light cast onto a dark panel.
+    const escapeDoorwayCanvas = document.createElement('canvas');
+    escapeDoorwayCanvas.width = 128;
+    escapeDoorwayCanvas.height = 256;
+    const escapeDoorwayContext = escapeDoorwayCanvas.getContext('2d');
+    const escapeGradient = escapeDoorwayContext.createLinearGradient(0, 0, 0, 256);
+    escapeGradient.addColorStop(0, '#fffef4');
+    escapeGradient.addColorStop(0.42, '#fff2c7');
+    escapeGradient.addColorStop(0.78, '#f8d88e');
+    escapeGradient.addColorStop(1, '#e8ad58');
+    escapeDoorwayContext.fillStyle = escapeGradient;
+    escapeDoorwayContext.fillRect(0, 0, 128, 256);
+    const exteriorBloom = escapeDoorwayContext.createRadialGradient(64, 92, 8, 64, 110, 112);
+    exteriorBloom.addColorStop(0, 'rgba(255,255,255,0.82)');
+    exteriorBloom.addColorStop(1, 'rgba(255,255,255,0)');
+    escapeDoorwayContext.fillStyle = exteriorBloom;
+    escapeDoorwayContext.fillRect(0, 0, 128, 256);
+    const escapeDoorwayTexture = new THREE.CanvasTexture(escapeDoorwayCanvas);
+    escapeDoorwayTexture.magFilter = THREE.LinearFilter;
+    escapeDoorwayTexture.minFilter = THREE.LinearFilter;
+    const escapeDoorwayMaterial = new THREE.MeshBasicMaterial({
+        map: escapeDoorwayTexture,
+        color: 0xffffff,
+        side: THREE.DoubleSide,
+        toneMapped: false
+    });
     const ironMat = new THREE.MeshStandardMaterial({
         color: 0x6b7280,
         roughness: 0.45,
@@ -372,6 +399,8 @@ export function createDungeonScene(canvas) {
         const doorwayVoid = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), doorwayBlackMat);
         doorwayVoid.position.set(0, doorH / 2, 0.02);
         group.add(doorwayVoid);
+        // Keep a direct reference so the final escape can swap the actual
+        // doorway surface while ordinary room changes remain pitch black.
 
         const frameMat = new THREE.MeshStandardMaterial({
             color: 0x3f434d,
@@ -416,6 +445,7 @@ export function createDungeonScene(canvas) {
         });
 
         group.add(portcullisGroup);
+        portcullisGroup.userData.doorwayVoid = doorwayVoid;
 
         createTorch(group, -1.95, 2.05, 0.02, 0, torchBucket);
         createTorch(group, 1.95, 2.05, 0.02, 0, torchBucket);
@@ -560,6 +590,7 @@ export function createDungeonScene(canvas) {
         southLantern,
         northPortcullis,
         southPortcullis,
+        escapeDoorwayMaterial,
         turnOffTorches,
         randomizeTorches,
         setLanternPresent,
