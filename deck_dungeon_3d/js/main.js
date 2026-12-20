@@ -797,7 +797,7 @@ function performCardAction(action) {
     } else if (action === 'equip') {
         // Keep the weapon and its label unchanged while the equip flourish
         // plays; remove them only when the hand animation has finished.
-        beginCardDelay(selectedSlot, actionStartedAt, WEAPON_EQUIP_DURATION_MS);
+        beginCardDelay(selectedSlot, actionStartedAt, WEAPON_EQUIP_DURATION_MS * 0.48);
     } else if (action === 'eat') {
         // Keep the food sprite and label completely unchanged until the
         // reaching fist makes contact, then remove them cleanly.
