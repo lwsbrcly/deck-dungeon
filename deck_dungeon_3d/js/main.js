@@ -1093,7 +1093,8 @@ function animate(now) {
         // portcullis fully, then walk through in the still-lit room.
         const elapsed = now - roomAdvanceTransition.started;
         const RAISE_DURATION = 1050;
-        const WALK_DURATION = 1700;
+        // Stop at the bright threshold instead of moving beyond the doorway.
+        const WALK_DURATION = 1250;
         const dirZ = roomAdvanceTransition.directionZ;
         const gateProgress = Math.min(1, Math.max(0, elapsed / RAISE_DURATION));
         roomAdvanceTransition.portcullis.position.y = easeInOutCubic(gateProgress) * 2.7;
@@ -1115,9 +1116,11 @@ function animate(now) {
             camera.position.z = dirZ * walkEase * (ROOM_L / 2 + 1.0);
             camera.position.y = 1.7 + Math.sin(walkProgress * Math.PI * 5) * 0.035;
             if (walkProgress >= 1) {
-                camera.position.z = dirZ * (ROOM_L / 2 + 1.0);
+                // Hold the camera just before the threshold so the bright
+                // exterior remains in view when the score screen appears.
+                camera.position.z = dirZ * (ROOM_L / 2 - 0.2);
                 canvas.style.opacity = '1';
-                setEscapeDoorwayGlow(dirZ, 0);
+                setEscapeDoorwayGlow(dirZ, 1);
                 roomAdvanceTransition = null;
                 isProgressing = false;
                 gameOverPresentationPending = false;
