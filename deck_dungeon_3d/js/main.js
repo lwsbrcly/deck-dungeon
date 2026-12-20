@@ -254,6 +254,39 @@ const {
     updateLightsAndEmbers
 } = dungeon;
 
+// A bright exterior glow is reserved for the final escape. Ordinary room
+// transitions never enable these doorway lights, so their blackout remains intact.
+const escapeDoorwayLights = [-1, 1].map(directionZ => {
+    const glow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.35, 2.85),
+        new THREE.MeshBasicMaterial({
+            color: 0xffedc2,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        })
+    );
+    glow.position.set(0, 1.95, directionZ * (ROOM_L / 2 + 0.12));
+    glow.rotation.y = directionZ < 0 ? 0 : Math.PI;
+    glow.renderOrder = 2;
+    scene.add(glow);
+
+    const light = new THREE.SpotLight(0xffe2a0, 0, 18, Math.PI / 3.2, 0.7, 1.2);
+    light.position.set(0, 2.4, directionZ * (ROOM_L / 2 + 1.8));
+    light.target.position.set(0, 1.2, directionZ * (ROOM_L / 2 - 1.2));
+    scene.add(light, light.target);
+    return { directionZ, glow, light };
+});
+
+function setEscapeDoorwayGlow(directionZ, amount) {
+    for (const doorway of escapeDoorwayLights) {
+        const strength = doorway.directionZ === directionZ ? amount : 0;
+        doorway.glow.material.opacity = 0.96 * strength;
+        doorway.light.intensity = 5.5 * strength;
+    }
+}
+
 // ---------------------------------------------------------
 // 1. PLAYER VIEWMODEL
 // ---------------------------------------------------------
@@ -1068,11 +1101,16 @@ function animate(now) {
         if (elapsed >= RAISE_DURATION) {
             const walkProgress = Math.min(1, Math.max(0, (elapsed - RAISE_DURATION) / WALK_DURATION));
             const walkEase = easeInOutCubic(walkProgress);
+            // Let the outside light bloom in only after the gate is fully raised,
+            // then build it as the scoundrel approaches the threshold.
+            const lightProgress = easeInOutCubic(Math.min(1, walkProgress * 1.35));
+            setEscapeDoorwayGlow(dirZ, lightProgress);
             camera.position.z = dirZ * walkEase * (ROOM_L / 2 + 1.0);
             camera.position.y = 1.7 + Math.sin(walkProgress * Math.PI * 5) * 0.035;
             if (walkProgress >= 1) {
                 camera.position.z = dirZ * (ROOM_L / 2 + 1.0);
                 canvas.style.opacity = '1';
+                setEscapeDoorwayGlow(dirZ, 0);
                 roomAdvanceTransition = null;
                 isProgressing = false;
                 gameOverPresentationPending = false;
