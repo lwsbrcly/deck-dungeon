@@ -1113,7 +1113,7 @@ function animate(now) {
             // then build it as the scoundrel approaches the threshold.
             const lightProgress = easeInOutCubic(Math.min(1, walkProgress * 1.35));
             setEscapeDoorwayGlow(dirZ, lightProgress);
-            camera.position.z = dirZ * walkEase * (ROOM_L / 2 + 1.0);
+            camera.position.z = dirZ * walkEase * (ROOM_L / 2 - 0.2);
             camera.position.y = 1.7 + Math.sin(walkProgress * Math.PI * 5) * 0.035;
             if (walkProgress >= 1) {
                 // Hold the camera just before the threshold so the bright
