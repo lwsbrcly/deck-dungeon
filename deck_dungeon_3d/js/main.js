@@ -1185,13 +1185,15 @@ function animate(now) {
             slashRotZ = pose.rz;
         }
     }
-    rightArm.position.x = RIGHT_ARM_REST.positionX + slashX;
-    rightArm.position.y = RIGHT_ARM_REST.positionY - armBob + slashY;
-    rightArm.rotation.set(
-        RIGHT_ARM_REST.x + slashRotX,
-        RIGHT_ARM_REST.y + slashRotY,
-        RIGHT_ARM_REST.z + slashRotZ
-    );
+    if (!weaponEquipAnimation) {
+        rightArm.position.x = RIGHT_ARM_REST.positionX + slashX;
+        rightArm.position.y = RIGHT_ARM_REST.positionY - armBob + slashY;
+        rightArm.rotation.set(
+            RIGHT_ARM_REST.x + slashRotX,
+            RIGHT_ARM_REST.y + slashRotY,
+            RIGHT_ARM_REST.z + slashRotZ
+        );
+    }
 
     renderer.render(scene, camera);
 }
