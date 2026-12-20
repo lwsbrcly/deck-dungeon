@@ -742,8 +742,9 @@ function performCardAction(action) {
         // plays; remove them only when the hand animation has finished.
         beginCardDelay(selectedSlot, actionStartedAt, WEAPON_EQUIP_DURATION_MS);
     } else if (action === 'eat') {
-        // Food disappears as the reaching fist makes contact.
-        beginCardFade(selectedSlot, actionStartedAt + 185, 220);
+        // Keep the food sprite and label completely unchanged until the
+        // reaching fist makes contact, then remove them cleanly.
+        beginCardDelay(selectedSlot, actionStartedAt + 185, 0);
     } else if (action === 'discard') {
         // Discarded cards dissolve instead of being removed instantly.
         beginCardFade(selectedSlot, actionStartedAt, 380);
@@ -1194,6 +1195,10 @@ function animate(now) {
                 delay.entity.rotation.y = entityT * 1.45;
                 delay.entity.position.y = delay.entity.userData.baseY
                     + Math.sin(entityT * 2.8 + 1.0) * 0.07;
+            } else if (animation === 'food') {
+                delay.entity.rotation.y = entityT * 0.9;
+                delay.entity.position.y = delay.entity.userData.baseY
+                    + Math.sin(entityT * 2.4) * 0.06;
             }
         }
         if (elapsed >= delay.duration) {
