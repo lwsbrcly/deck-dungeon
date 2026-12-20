@@ -748,14 +748,14 @@ export const MONSTER_SPRITES = {
     },
 
     spadesJ: { // Vampire — faithful 13x21 pixel translation of the original Jack of Spades sprite
-        pixelSize: 0.066,
+        pixelSize: 0.069,
         pattern: [
+            '....BBBBB....',
             '.RRRBBBBBRRR.',
-            '.RRRBBBBBRRR.',
-            '.RRRWWWWWRRR.',
+            'RRRRWWWWWRRRR',
             '.RRRWEWEWRRR.',
-            'CRRRWWWWWRRRC',
-            'CRRRWWWWWRRRC',
+            'CCRRWWWWWRRCC',
+            'CCCRWWWWWRCCC',
             'CCCBBBBBBBCCC',
             'CCCBBBWBBBCCC',
             'CCCBBBRBBBCCC',
@@ -782,7 +782,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesQ: { // Mummy
-        pixelSize: 0.066,
+        pixelSize: 0.069,
         pattern: [
             '....wwwww....',
             '...wggwggw...',
@@ -814,7 +814,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesK: { // Lich King
-        pixelSize: 0.068,
+        pixelSize: 0.072,
         pattern: [
             'w.w.w.w.w.w.w',
             '.wwwwwwwwwww.',
@@ -847,7 +847,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesA: { // Bone Dragon
-        pixelSize: 0.066,
+        pixelSize: 0.076,
         pattern: [
             'w...g...g...w',
             'ww..ww.ww..ww',
