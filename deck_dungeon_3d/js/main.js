@@ -657,6 +657,7 @@ function performCardAction(action) {
         if (result.wasted) sfx.sfxWasteFood();
         else if (usedCard?.animation === 'drink') sfx.sfxDrink();
         else sfx.sfxEat();
+        fistPunchStartedAt = performance.now();
     }
     playerGame = result.state;
     selectedSlot = -1;
