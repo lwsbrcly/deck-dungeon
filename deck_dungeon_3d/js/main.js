@@ -285,7 +285,7 @@ function beginMonsterDeath(slotIndex, startedAt) {
         flashDuration: 145,
         fallStart: 145,
         fallDuration: 560,
-        fadeStart: 620,
+        fadeStart: 720,
         fadeDuration: 680
     });
 }
