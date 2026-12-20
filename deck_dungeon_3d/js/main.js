@@ -245,6 +245,19 @@ scene.add(camera);
 let heldWeaponModel = null;
 const monsterDeathAnimations = [];
 const cardFadeAnimations = [];
+const cardDelayAnimations = [];
+
+function beginCardDelay(slotIndex, startedAt, duration = WEAPON_EQUIP_DURATION_MS) {
+    if (!roomCardGroup) return;
+    const targets = roomCardGroup.children.filter(object =>
+        object.userData.slotIndex === slotIndex &&
+        (object.userData.entityVoxel || object.isSprite)
+    );
+    if (!targets.length) return;
+    const entity = targets.find(object => object.userData.entityVoxel) || null;
+    for (const object of targets) scene.attach(object);
+    cardDelayAnimations.push({ targets, entity, startedAt, duration });
+}
 
 function beginCardFade(slotIndex, startedAt, duration = 360) {
     if (!roomCardGroup) return;
@@ -719,8 +732,9 @@ function performCardAction(action) {
     if ((action === 'weapon' || action === 'fists') && result.slain) {
         beginMonsterDeath(selectedSlot, actionStartedAt + (action === 'weapon' ? 135 : 75));
     } else if (action === 'equip') {
-        // The picked-up weapon vanishes on the empty-hand equip strike.
-        beginCardFade(selectedSlot, actionStartedAt + 300, 240);
+        // Keep the weapon and its label unchanged while the equip flourish
+        // plays; remove them only when the hand animation has finished.
+        beginCardDelay(selectedSlot, actionStartedAt, WEAPON_EQUIP_DURATION_MS);
     } else if (action === 'eat') {
         // Food disappears as the reaching fist makes contact.
         beginCardFade(selectedSlot, actionStartedAt + 185, 220);
@@ -1118,6 +1132,25 @@ function animate(now) {
 
     const entityT = now * 0.001;
     updatePickupBeacons(entityT);
+    // Equipped weapons keep their original spin and proportions until
+    // the equip flourish completes, then disappear in one clean removal.
+    for (let i = cardDelayAnimations.length - 1; i >= 0; i--) {
+        const delay = cardDelayAnimations[i];
+        const elapsed = now - delay.startedAt;
+        if (delay.entity) {
+            const animation = delay.entity.userData.idleAnimation;
+            if (animation === 'weapon') {
+                delay.entity.rotation.y = entityT * 1.45;
+                delay.entity.position.y = delay.entity.userData.baseY
+                    + Math.sin(entityT * 2.8 + 1.0) * 0.07;
+            }
+        }
+        if (elapsed >= delay.duration) {
+            for (const object of delay.targets) scene.remove(object);
+            cardDelayAnimations.splice(i, 1);
+        }
+    }
+
     // Card pickups and discards detach from the dealt room and fade
     // independently while the replacement room is rendered.
     for (let i = cardFadeAnimations.length - 1; i >= 0; i--) {
