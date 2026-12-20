@@ -701,7 +701,13 @@ function syncGameUI() {
     const summary = getGameSummary(playerGame);
     document.getElementById('hud-room-num').textContent = summary.roomNumber + '/' + ROOM_COUNT;
     document.getElementById('hud-deck-count').textContent = summary.deckRemaining + '/' + DECK_SIZE;
-    document.getElementById('hud-hp-num').textContent = summary.hp + '/' + summary.maxHp;
+    const hpHue = summary.maxHp > 1
+        ? Math.max(0, Math.min(120, (summary.hp - 1) * 120 / (summary.maxHp - 1)))
+        : (summary.hp > 0 ? 120 : 0);
+    const hpColor = `hsl(${hpHue}, 85%, 45%)`;
+    const hpNumber = document.getElementById('hud-hp-num');
+    hpNumber.textContent = summary.hp + '/' + summary.maxHp;
+    hpNumber.style.color = hpColor;
     const hpContainer = document.getElementById('hp-bar-segments');
     [...hpContainer.children].forEach((segment, index) => {
         segment.style.backgroundColor = index < summary.hp
