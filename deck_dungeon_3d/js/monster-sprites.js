@@ -747,36 +747,37 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spadesJ: { // Vampire
+    spadesJ: { // Vampire — faithful 13x21 pixel translation of the original Jack of Spades sprite
         pixelSize: 0.066,
         pattern: [
-            '....ddddd....',
-            '...dwwwwwd...',
-            '..ddwwwwwdd..',
-            '..ddtwwwtdd..',
-            '..dwwwwwwwd..',
-            '...dwwwwwd...',
-            '.dddddddddd..',
-            'ddggggggggdd.',
-            'd.gggggggg.d.',
-            'd.gggdgdgg.d.',
-            'd.gggggggg.d.',
-            '...gggggg....',
-            '...gg..gg....',
-            '...dd..dd....',
-            '...dd..dd....',
-            '...dd..dd....',
-            '..ddd..ddd...',
-            '..ddd..ddd...',
-            '.............',
-            '.............',
+            '.RRRBBBBBRRR.',
+            '.RRRBBBBBRRR.',
+            '.RRRWWWWWRRR.',
+            '.RRRWEWEWRRR.',
+            'CRRRWWWWWRRRC',
+            'CRRRWWWWWRRRC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBWBBBCCC',
+            'CCCBBBRBBBCCC',
+            'CCCBBBWBBBCCC',
+            'CCCBBBWBBBCCC',
+            'CCCBBBWBBBCCC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBBBBBCCC',
+            'CCCBBBBBBBCCC',
             '.............'
         ],
         palette: {
-            d: 0x111827,           // Black cloak
-            w: 0xe5e7eb,           // Pallid skin
-            g: 0x374151,           // Dark coat
-            t: { glow: 0x2dd4bf }  // Glowing teal eyes
+            C: 0x991b1b, // Crimson cape
+            R: 0xdc2626, // Raised collar and cravat
+            B: 0x09090b, // Black hair and formal suit
+            W: 0xf8fafc, // Pale skin, shirt and fangs
+            E: 0xef4444  // Individual crimson eyes
         }
     },
 
