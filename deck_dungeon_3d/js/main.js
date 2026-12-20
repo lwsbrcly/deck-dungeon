@@ -160,6 +160,7 @@ let difficulty = 'normal';
 let selectedSlot = -1;
 let roomAdvanceTransition = null;
 let gameOverSfxPlayed = false;
+let gameOverPresentationPending = false;
 initCharacterCreator({ onEnter: (character) => {
     const deckIdInput = document.getElementById('deck-id-input');
     const deckIdError = document.getElementById('deck-id-error');
@@ -193,6 +194,7 @@ initCharacterCreator({ onEnter: (character) => {
     isProgressing = false;
     roomAdvanceTransition = null;
     gameOverSfxPlayed = false;
+    gameOverPresentationPending = false;
     camera.rotation.y = 0;
     camera.position.set(0, 1.7, 0);
     facingNorth = true;
@@ -662,7 +664,7 @@ function syncGameUI() {
     fleeBtn.disabled = !summary.canFlee || isTurning || isProgressing || Boolean(roomAdvanceTransition);
     undoBtn.disabled = summary.historyCount === 0 || isTurning || isProgressing || Boolean(roomAdvanceTransition);
     updateInspector();
-    if (summary.gameOver) showGameOver();
+    if (summary.gameOver && !gameOverPresentationPending) showGameOver();
 }
 
 function updateInspector() {
@@ -767,6 +769,11 @@ function performCardAction(action) {
         fistPunchStartedAt = performance.now();
     }
     playerGame = result.state;
+    if (playerGame.gameOver && (playerGame.outcome === 'victory' || playerGame.outcome === 'pyrrhic')) {
+        // Let the monster's complete death animation play before opening the
+        // gate and walking through into the bright end-of-run reveal.
+        beginTerminalExit(actionStartedAt + 135 + 145 + 560 + 680 + 80);
+    }
     selectedSlot = -1;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
     roomCardGroup = renderRoomCards(scene, playerGame.room, { facingNorth });
@@ -774,6 +781,21 @@ function performCardAction(action) {
     if (!playerGame.gameOver && playerGame.resolvedThisRoom >= 3 && playerGame.deck.length > 0) {
         beginRoomAdvance();
     }
+}
+
+function beginTerminalExit(startedAt) {
+    gameOverPresentationPending = true;
+    selectedSlot = -1;
+    updateInspector();
+    roomAdvanceTransition = {
+        terminal: true,
+        started: startedAt,
+        portcullis: facingNorth ? northPortcullis : southPortcullis,
+        directionZ: facingNorth ? -1 : 1
+    };
+    isProgressing = true;
+    fleeBtn.disabled = true;
+    undoBtn.disabled = true;
 }
 
 function beginRoomAdvance() {
@@ -1008,7 +1030,32 @@ function animate(now) {
         }
     }
 
-    if (roomAdvanceTransition) {
+    if (roomAdvanceTransition?.terminal) {
+        // End-of-run exit: wait for the monster death animation, raise the
+        // portcullis fully, then walk through in the still-lit room.
+        const elapsed = now - roomAdvanceTransition.started;
+        const RAISE_DURATION = 1050;
+        const WALK_DURATION = 1700;
+        const dirZ = roomAdvanceTransition.directionZ;
+        const gateProgress = Math.min(1, Math.max(0, elapsed / RAISE_DURATION));
+        roomAdvanceTransition.portcullis.position.y = easeInOutCubic(gateProgress) * 2.7;
+        canvas.style.opacity = '1';
+
+        if (elapsed >= RAISE_DURATION) {
+            const walkProgress = Math.min(1, Math.max(0, (elapsed - RAISE_DURATION) / WALK_DURATION));
+            const walkEase = easeInOutCubic(walkProgress);
+            camera.position.z = dirZ * walkEase * (ROOM_L / 2 + 1.0);
+            camera.position.y = 1.7 + Math.sin(walkProgress * Math.PI * 5) * 0.035;
+            if (walkProgress >= 1) {
+                camera.position.z = dirZ * (ROOM_L / 2 + 1.0);
+                canvas.style.opacity = '1';
+                roomAdvanceTransition = null;
+                isProgressing = false;
+                gameOverPresentationPending = false;
+                showGameOver();
+            }
+        }
+    } else if (roomAdvanceTransition) {
         // Lift and walk through the old doorway, then reset under a guaranteed
         // blackout hold. Arrival has its own clock so it cannot be skipped by
         // a delayed animation frame.
