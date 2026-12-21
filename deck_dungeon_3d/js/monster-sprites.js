@@ -119,14 +119,14 @@ export const MONSTER_SPRITES = {
             '.S...........',
             'Sss..........',
             '.t...bbb.....',
-            '.w..bbbbb....',
-            '.w.GbGggbg...',
+            '.t..bbbbb....',
+            '.w.GbggGbg...',
             'GgggogggogGgg',
             '.d..ggGgg....',
             '.w..dgggd....',
-            '.t..rbgbrr...',
-            'Gbgrrrbrbrr..',
-            '.t..rbrbr.bg.',
+            '.w..rbgbrr...',
+            'Gbgrrrbrrbr..',
+            '.w..rbrbr.bg.',
             '.w..bbSbb..G.',
             '.w...rrr.....',
             '.w...r.r.....',
@@ -142,7 +142,7 @@ export const MONSTER_SPRITES = {
             d: 0x3b2618,           // Dark brown shadows and boots
             r: 0x9a3412,           // Rusty red tunic
             w: 0x92400e,           // Wooden spear shaft and wraps
-            t: 0xe6e3c1,           // Spear binding
+            t: 0xd6d391,           // Spear binding
             s: 0x64748b,           // Spear blade iron
             S: 0xcbd5e1,           // Spear edge and buckle highlight
             o: { glow: 0xf97316 }  // Single-pixel glowing orange eyes
