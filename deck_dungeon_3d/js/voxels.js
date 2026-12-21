@@ -118,6 +118,7 @@ export function createVoxelSprite(pattern, palette, pixelSize = 0.08) {
     const positions = [];
     const normals = [];
     const indices = [];
+    const geometryGroups = [];
     const faceDefs = [
         { neighbor: [0, 0, 1], normal: [0, 0, 1], corners: [[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] },
         { neighbor: [0, 0, -1], normal: [0, 0, -1], corners: [[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]] },
@@ -158,7 +159,6 @@ export function createVoxelSprite(pattern, palette, pixelSize = 0.08) {
         }
     }
 
-    const geometryGroups = [];
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
