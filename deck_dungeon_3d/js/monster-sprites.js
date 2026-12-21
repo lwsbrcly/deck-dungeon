@@ -524,25 +524,25 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spades4: { // Snakes
+    spades4: { // Ghost — translucent spectral form
         pixelSize: 0.06,
         pattern: [
             '.............',
-            '.............',
-            '..ggg...ggg..',
-            '.gtgtg.gtgtg.',
-            '..ggg...ggg..',
-            '..wgw...wgw..',
-            '..ggg...ggg..',
-            '.g..ggggg..g.',
-            '.g.g.....g.g.',
-            '..g.g...g.g..',
-            '...ggggggg...',
+            '....ggggg....',
+            '...gwwwwwg...',
+            '..gwwwwwwwg..',
+            '..gwtwwwtwg..',
+            '..gwwwwwwwg..',
+            '..gwwwwwwwg..',
+            '...gwwwwwg...',
+            '..ggwwwwwgg..',
+            '.gg.gwwwg.gg.',
             '..g..ggg..g..',
             '.g...g.g...g.',
-            '.g..g...g..g.',
-            '..gg.....gg..',
-            '...g.....g...',
+            '..g...g...g..',
+            '.....g.g.....',
+            '....g...g....',
+            '.............',
             '.............',
             '.............',
             '.............',
@@ -550,9 +550,9 @@ export const MONSTER_SPRITES = {
             '.............'
         ],
         palette: {
-            g: 0x4b5563,           // Ash-grey scales
-            w: 0xe5e7eb,           // Pale fangs/bones
-            t: { glow: 0x2dd4bf }  // Teal eyes
+            g: { color: 0x55c8c4, opacity: 0.24 }, // Faint spectral edge
+            w: { color: 0xc8fffb, opacity: 0.46 }, // Translucent ghost body
+            t: { glow: 0x7ffff0 }                  // Bright spectral eyes
         }
     },
 
@@ -619,34 +619,36 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spades7: { // Ghost
+    spades7: { // Ghoul
         pixelSize: 0.062,
         pattern: [
             '.............',
-            '....wwwww....',
-            '...wwwwwww...',
-            '..wwwwwwwww..',
-            '..wtwwwwwtw..',
-            '..wwwwwwwww..',
-            '..wwwtttwww..',
-            '.wwwwtttwwww.',
-            '.wwwwwwwwwww.',
-            '.wwwwwwwwwww.',
-            '.wwwwwwwwwww.',
-            '.wwwwwwwwwww.',
-            '.wwwwwwwwwww.',
-            '.ww.wwwww.ww.',
-            '.w..w.w.w..w.',
-            '....w...w....',
-            '...w.....w...',
+            '....ggggg....',
+            '...ggggggg...',
+            '..ggtgggtgg..',
+            '...ggwwwgg...',
+            '....ggggg....',
+            '.w..ggggg..w.',
+            'ww.gdddddg.ww',
+            '.g.ddddddd.g.',
+            '...ddddddd...',
+            '...dd...dd...',
+            '...gg...gg...',
+            '...gg...gg...',
+            '...gg...gg...',
+            '...dd...dd...',
+            '..w.w...w.w..',
+            '.w.w.....w.w.',
             '.............',
             '.............',
             '.............',
             '.............'
         ],
         palette: {
-            w: 0xd1d5db,           // Spectral pale white
-            t: { glow: 0x2dd4bf }  // Glowing teal eyes
+            g: 0x4b5563,
+            d: 0x111827,
+            w: 0xf3f4f6,
+            t: { glow: 0x2dd4bf }
         }
     },
 
