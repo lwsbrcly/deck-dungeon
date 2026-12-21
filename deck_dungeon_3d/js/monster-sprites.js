@@ -822,36 +822,38 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spadesK: { // Lich King
-        pixelSize: 0.072,
+    spadesK: { // Lich King — floating undead monarch
+        pixelSize: 0.066,
         pattern: [
-            'w.w.w.w.w.w.w',
-            '.wwwwwwwwwww.',
-            '..wwwwwwwww..',
-            '..wwtwwwtww..',
-            '...wwwwwww...',
-            '....ddddd....',
-            '.ddgggggggdd.',
-            'ddggwgggwggdd',
-            'd.ggggggggg.d',
-            'd.gggwgggwg.d',
-            '.dd.ggggg.dd.',
-            '...ddddddd...',
-            '...dd...dd...',
-            '...d.....d...',
-            '...d.....d...',
-            '..dd.....dd..',
-            '..dd.....dd..',
-            '.ddd.....ddd.',
-            '.............',
-            '.............',
+            '..R...R...R..',
+            '..RR.RRR.RR..',
+            '..RRRRRRRRR..',
+            '..CRCRERCRC..',
+            '...WWWWWWW...',
+            '..WWWWWWWWW..',
+            '..WWEWWWEWW..',
+            '...WWBWBWW...',
+            '...WWWWWWW...',
+            '....W.W.W....',
+            'W...WWWWW...W',
+            'WW..BWWWB..WW',
+            '.W.BWWWWWB.W.',
+            '..BBBW.WBBB..',
+            '..BB.WWW.BB..',
+            '..CCBBWBBCC..',
+            '.CCCB.B.BCCC.',
+            '.C.CB.B.BC.C.',
+            '.B..C...C..B.',
+            '....B...B....',
             '.............'
         ],
         palette: {
-            w: 0xf3f4f6,           // Bone crown & skull
-            d: 0x111827,           // Dark monarch robes
-            g: 0x374151,           // Armored ribs
-            t: { glow: 0x2dd4bf }  // Unholy teal glow
+            C: 0x991b1b,           // Dark crimson tattered robes
+            R: 0xdc2626,           // Big bright red crown
+            B: 0x09090b,           // Deep black robe shadows & voids
+            S: 0xc2fdfb,           // Unused; retained for palette consistency
+            W: 0xf8fafc,           // White bony skull, ribs & reaching arms
+            E: { glow: 0xef4444 }  // Individual crimson glowing eyes
         }
     },
 
