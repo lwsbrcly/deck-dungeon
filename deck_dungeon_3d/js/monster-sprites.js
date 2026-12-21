@@ -783,7 +783,7 @@ export const MONSTER_SPRITES = {
             B: 0x09090b, // Black hair and formal suit
             S: 0xc2fdfb, // Pale skin
             W: 0xf8fafc, // Shirt and fangs
-            E: 0xef4444  // Individual crimson eyes
+            E: { glow: 0xef4444 }  // Individual crimson eyes
         }
     },
 
