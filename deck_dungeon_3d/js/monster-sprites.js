@@ -110,39 +110,34 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    clubs5: { // Goblin
-        pixelSize: 0.062,
+    clubs5: { // Goblin — compact hooded greenskin with spear
+        pixelSize: 0.075,
         pattern: [
-            '.............',
-            '..g.......g..',
-            '.gg.ggggg.gg.',
-            '..ggggggggg..',
-            '..ggygggygg..',
-            '..ggggggggg..',
-            '...gwwwwwg...',
-            '....ggggg....',
-            '...bbbbbbb...',
-            '..bbbbbbbbb..',
-            '.g.bbbbbbb.g.',
-            '.g.bbobobb.g.',
-            '.g.bbbbbbb.s.',
-            '..g.bbbbb..s.',
-            '....bb.bb..s.',
-            '....gg.gg..w.',
-            '....gg.gg....',
-            '....bb.bb....',
-            '...bbb.bbb...',
-            '...ddd.ddd...',
-            '.............'
+            '.m...........',
+            '.mmm.........',
+            '..s...hhh....',
+            '..s..hhhhh...',
+            '..s.gghhhhgg.',
+            '..s.gghhhgggg',
+            '..s..ggyygg..',
+            '..s..gggg....',
+            '..sggrrrrr...',
+            '..s.lrrrrrl..',
+            '..s.bbobbb...',
+            '..s.bb..bb...',
+            '...dd..dd....'
         ],
         palette: {
-            g: 0x4d7c0f,           // Goblin green
-            y: { glow: 0xfacc15 }, // Yellow eyes
-            w: 0xfef3c7,           // Teeth / hilt
-            b: 0x713f12,           // Leather tunic
-            o: 0xd97706,           // Belt buckle
-            s: 0x9ca3af,           // Dagger blade
-            d: 0x451a03            // Boots
+            g: 0x65a82e,           // Bright greenskin
+            h: 0x503729,           // Dark leather hood
+            l: 0x895735,           // Lighter leather straps
+            r: 0xa84925,           // Rust-red tunic
+            s: 0x795033,           // Wooden spear shaft
+            m: 0xb9b3a4,           // Worn spearhead
+            y: { glow: 0xf5c542 }, // Amber eyes
+            b: 0x38291f,           // Dark belt
+            o: 0xc08a3e,           // Belt buckle
+            d: 0x493326            // Leather boots
         }
     },
 
