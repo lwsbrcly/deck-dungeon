@@ -492,7 +492,7 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spades3: { // Slime
+    spades3: { // Slime — low, spreading floor blob
         pixelSize: 0.06,
         pattern: [
             '.............',
@@ -501,26 +501,26 @@ export const MONSTER_SPRITES = {
             '.............',
             '.............',
             '.............',
-            '....ggggg....',
-            '...gwwwwwg...',
-            '..gwwwwwwwg..',
-            '.gwwtwwwtwwg.',
+            '.............',
+            '.............',
+            '.............',
+            '.............',
+            '.............',
+            '.............',
+            '.....ggg.....',
+            '...ggwwwwwg..',
+            '..gwwwwwwwwg.',
+            '.gwwwwwwwwwgg',
+            'gwwtwwtwwwwwg',
+            'gwwwwwwwwwwwg',
             '.gwwwwwwwwwg.',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwgwgwwwwg',
-            'ggggggggggggg',
-            '.gg.ggggg.gg.',
-            '..g..ggg..g..',
-            '.............',
-            '.............',
-            '.............',
+            '..ggggggggg..',
             '.............'
         ],
         palette: {
-            g: 0x374151,           // Dark ooze border
-            w: 0x6b7280,           // Translucent grey body
-            t: { glow: 0x2dd4bf }  // Teal eyes
+            g: { color: 0x55c8c4, opacity: 0.33 }, // Faint translucent cyan edge
+            w: { color: 0xc8fffb, opacity: 0.66 }, // Translucent slime body
+            t: { glow: 0x00ffff }                  // Fully opaque glowing cyan eyes
         }
     },
 
