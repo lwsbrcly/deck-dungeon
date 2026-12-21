@@ -113,13 +113,15 @@ export const MONSTER_SPRITES = {
     clubs5: { // Goblin Warrior — hooded greenskin with spear
         pixelSize: 0.062,
         pattern: [
+            '.............',
+            '.............',
             's............',
             'ss...........',
             'Ss...........',
             '.t...bbb.....',
             '.t..bbbbb....',
             '.t.gbGggbg...',
-            'gg.gogogog.gg',
+            'ggggogggogggg',
             '..d.gGggG.d..',
             '..w.dgggd.b..',
             '..w..rrr.rbr.',
@@ -129,11 +131,9 @@ export const MONSTER_SPRITES = {
             '...w.rrr.....',
             '...w.r.r.....',
             '.....g.g.....',
-            '.....g.g.....',
             '....bb.bb....',
             '....dd.dd....',
-            '...ddd.ddd...',
-            '.............'
+            '...ddd.ddd...'
         ],
         palette: {
             g: 0x4d7c0f,           // Goblin green skin
