@@ -142,29 +142,33 @@ export function updatePickupBeacons(entityT) {
 
 function makeRankSuitLabel(entry) {
   const canvas = document.createElement('canvas');
+  // Match the old game's compact 46:14 bordered nameplate proportions.
   canvas.width = 256;
   canvas.height = 80;
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.font = 'bold 58px monospace';
+
+  const colours = entry.type === 'monster'
+    ? { border: '#dc2626', text: '#fca5a5' }
+    : entry.type === 'weapon'
+      ? { border: '#f59e0b', text: '#fde047' }
+      : { border: '#10b981', text: '#6ee7b7' };
+
+  // The original /3d/ labels used a near-black panel with a one-pixel
+  // category-coloured outline: red monsters, amber weapons, green food.
+  ctx.fillStyle = 'rgba(15, 15, 20, 0.88)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = colours.border;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+
+  ctx.font = 'bold 43px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineWidth = 9;
-  // Keep each card category readable at a glance from across the room.
-  // Monsters use black lettering with a white outline for strong contrast.
-  if (entry.type === 'weapon') {
-    ctx.strokeStyle = '#090a0d';
-    ctx.fillStyle = '#facc15';
-  } else if (entry.type === 'potion') {
-    ctx.strokeStyle = '#090a0d';
-    ctx.fillStyle = '#ef4444';
-  } else {
-    ctx.strokeStyle = '#ffffff';
-    ctx.fillStyle = '#000000';
-  }
-  const labelText = `${entry.rank}${entry.suitSymbol}`;
-  ctx.strokeText(labelText, 128, 40);
-  ctx.fillText(labelText, 128, 40);
+  ctx.fillStyle = colours.text;
+  const labelText = entry.value >= 11
+    ? `${entry.rank} ${entry.value}`
+    : entry.rank;
+  ctx.fillText(labelText, canvas.width / 2, canvas.height / 2 + 1);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
