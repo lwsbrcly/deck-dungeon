@@ -460,24 +460,24 @@ export const MONSTER_SPRITES = {
     // SPADES — UNDEAD (blacks, greys, bone-whites, glowing teal)
     // =========================================================
 
-    spades2: { // Fog
+    spades2: { // Spooky Fog — high, scattered wisps
         pixelSize: 0.06,
         pattern: [
-            '.............',
-            '.............',
-            '....ggggg....',
-            '...gwwwwwg...',
-            '..gwwwwwwwg..',
-            '..gwtwwwtwg..',
-            '..gwwwwwwwg..',
-            '...gwwwwwg...',
-            '..ggwwwwwgg..',
-            '.gg.gwwwg.gg.',
-            '..g..ggg..g..',
-            '.g...g.g...g.',
-            '..g...g...g..',
-            '.....g.g.....',
             '....g...g....',
+            '...g.g.g.g...',
+            '..g...w...g..',
+            '...ggwwwgg...',
+            '.g..gwwww..g.',
+            '..g.gwwwwwg..',
+            '.g..gwtwwtwg.',
+            '.g.gwwwwwg...',
+            '..g..gwwwg...',
+            '...g..g.g....',
+            '.....g...g...',
+            '.............',
+            '.............',
+            '.............',
+            '.............',
             '.............',
             '.............',
             '.............',
@@ -486,9 +486,9 @@ export const MONSTER_SPRITES = {
             '.............'
         ],
         palette: {
-            g: 0x4b5563,           // Mist grey
-            w: 0x9ca3af,           // Pale core
-            t: { glow: 0x2dd4bf }  // Glowing teal eyes
+            g: { color: 0x55c8c4, opacity: 0.33 }, // Mostly faint, evaporating cyan mist
+            w: { color: 0xc8fffb, opacity: 0.66 }, // Occasional denser wisps
+            t: { glow: 0x00ffff }                  // Fully opaque glowing cyan eyes
         }
     },
 
