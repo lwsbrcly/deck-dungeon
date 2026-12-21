@@ -524,35 +524,35 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spades4: { // Ghost — translucent spectral form
+    spades4: { // Ghost — classic arcade ghost silhouette
         pixelSize: 0.06,
         pattern: [
             '.............',
-            '....ggggg....',
-            '...gwwwwwg...',
+            '.....ggg.....',
+            '...ggwwggg...',
             '..gwwwwwwwg..',
-            '..gwtwwwtwg..',
-            '..gwwwwwwwg..',
-            '..gwwwwwwwg..',
-            '...gwwwwwg...',
-            '..ggwwwwwgg..',
-            '.gg.gwwwg.gg.',
-            '..g..ggg..g..',
-            '.g...g.g...g.',
-            '..g...g...g..',
-            '.....g.g.....',
-            '....g...g....',
-            '.............',
-            '.............',
-            '.............',
-            '.............',
-            '.............',
+            '.gwwwwwwwwwg.',
+            '.gwwtwwtwwwg.',
+            '.gwwtwwtwwwg.',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gwwwwwwwwwwwg',
+            'gggwwgggwwggg',
             '.............'
         ],
         palette: {
-            g: { color: 0x55c8c4, opacity: 0.24 }, // Faint spectral edge
-            w: { color: 0xc8fffb, opacity: 0.46 }, // Translucent ghost body
-            t: { glow: 0x7ffff0 }                  // Bright spectral eyes
+            g: { color: 0x55c8c4, opacity: 0.33 }, // Faint cyan outline
+            w: { color: 0xc8fffb, opacity: 0.66 }, // Translucent spectral body
+            t: { glow: 0x00ffff }                  // Fully opaque glowing cyan eyes
         }
     },
 
