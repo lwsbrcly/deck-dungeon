@@ -29,9 +29,9 @@ const CARD_NAMES = Object.freeze({
     10: 'Dark Wizard', J: 'Minotaur', Q: 'Ogre', K: 'Giant', A: 'Dragon'
   }),
   spades: Object.freeze({
-    2: 'Spooky Fog', 3: 'Slime', 4: 'Snakes', 5: 'Skeleton',
-    6: 'Zombie', 7: 'Ghost', 8: 'Ghoul', 9: 'Wraith',
-    10: 'Necromancer', J: 'Vampire', Q: 'Mummy', K: 'Lich King', A: 'Bone Dragon'
+    2: 'Spooky Fog', 3: 'Slime', 4: 'Ghost', 5: 'Skeleton',
+    6: 'Zombie', 7: 'Ghoul', 8: 'Wraith', 9: 'Mummy',
+    10: 'Flesh Golem', J: 'Vampire', Q: 'Necromancer', K: 'Lich King', A: 'Bone Dragon'
   }),
   diamonds: Object.freeze({
     3: 'Club', 4: 'Short Sword', 5: 'Mace', 6: 'Longsword',
