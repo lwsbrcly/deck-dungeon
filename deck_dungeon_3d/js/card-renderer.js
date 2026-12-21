@@ -140,7 +140,7 @@ export function updatePickupBeacons(entityT) {
   for (const { entity, label } of entityLabels) {
     entity.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(entity);
-    if (!bounds.isEmpty()) label.position.y = bounds.max.y + 0.16;
+    if (!bounds.isEmpty()) label.position.y = bounds.max.y + 0.25;
   }
 
   for (const beacon of pickupBeacons) {
@@ -188,7 +188,7 @@ function makeRankSuitLabel(entry) {
     transparent: true,
     depthWrite: false
   }));
-  sprite.scale.set(1.15, 0.36, 1);
+  sprite.scale.set(1.04, 0.325, 1);
   return sprite;
 }
 
