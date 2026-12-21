@@ -87,6 +87,39 @@ const PORTRAIT_OPTIONS = {
         headwear: ['None','Full Helmet','Half Helmet','Open Helm','Horned Helm','Hood','Mage Hat','Ranger Cap','Feathered Cap','Circlet','Barbarian Helm','Skull Cap','Bandana','Crown','Witch Hat','Turban','Pelt Hood'].map(name => ({ name }))
     }
 
+const APPEARANCE_PARTS = ['gender','skinColor','hairStyle','hairColor','faceAccessory','clothing','clothingColor','headwear'];
+const CHARACTER_ID_RADIX = 36;
+const CHARACTER_ID_LENGTH = 5;
+const CHARACTER_APPEARANCE_COUNT = APPEARANCE_PARTS.reduce(
+  (total, part) => total * PORTRAIT_OPTIONS[part].length, 1
+);
+
+// Pack the eight option indexes into one mixed-radix integer, then encode it
+// as five base-36 characters. This is lossless and requires no lookup table.
+function encodeCharacterId(appearance) {
+  let value = 0;
+  for (const part of APPEARANCE_PARTS) {
+    value = value * PORTRAIT_OPTIONS[part].length + appearance[part];
+  }
+  return value.toString(CHARACTER_ID_RADIX).toUpperCase().padStart(CHARACTER_ID_LENGTH, '0');
+}
+
+function decodeCharacterId(rawId) {
+  const id = String(rawId || '').trim().toUpperCase();
+  if (!/^[0-9A-Z]{5}$/.test(id)) return null;
+  let value = parseInt(id, CHARACTER_ID_RADIX);
+  if (!Number.isSafeInteger(value) || value >= CHARACTER_APPEARANCE_COUNT) return null;
+
+  const appearance = {};
+  for (let i = APPEARANCE_PARTS.length - 1; i >= 0; i--) {
+    const part = APPEARANCE_PARTS[i];
+    const count = PORTRAIT_OPTIONS[part].length;
+    appearance[part] = value % count;
+    value = Math.floor(value / count);
+  }
+  return appearance;
+}
+
 const state = {
   hp: 20,
   portraitMood: 'normal',
@@ -976,7 +1009,14 @@ function fitPortraitName() {
 }
 
 function syncSplashUI() {
-  ['gender','skinColor','hairStyle','hairColor','faceAccessory','clothing','clothingColor','headwear'].forEach(part => {
+  const characterIdInput = document.getElementById('character-id-input');
+  if (characterIdInput) characterIdInput.value = encodeCharacterId(state.appearance);
+  const characterIdStatus = document.getElementById('character-id-status');
+  if (characterIdStatus) {
+    characterIdStatus.textContent = 'EDIT TO LOAD A PORTRAIT';
+    characterIdStatus.className = 'text-[9px] text-stone-500 text-center min-h-[1em]';
+  }
+  APPEARANCE_PARTS.forEach(part => {
     const label = document.getElementById('opt-' + part);
     if (label) label.textContent = PORTRAIT_OPTIONS[part][state.appearance[part]].name;
   });
@@ -1008,6 +1048,33 @@ export function initCharacterCreator({ onEnter } = {}) {
     state.portraitMood = 'grin';
     state.portraitMoodTimer = 0.8;
     syncSplashUI();
+  });
+
+  const characterIdInput = document.getElementById('character-id-input');
+  characterIdInput.addEventListener('input', () => {
+    const id = characterIdInput.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, CHARACTER_ID_LENGTH);
+    characterIdInput.value = id;
+    const status = document.getElementById('character-id-status');
+
+    if (id.length < CHARACTER_ID_LENGTH) {
+      status.textContent = id.length ? `${CHARACTER_ID_LENGTH - id.length} MORE CHARACTERS` : 'ENTER A 5-CHARACTER ID';
+      status.className = 'text-[9px] text-stone-500 text-center min-h-[1em]';
+      return;
+    }
+
+    const decoded = decodeCharacterId(id);
+    if (!decoded) {
+      status.textContent = 'INVALID CHARACTER ID';
+      status.className = 'text-[9px] text-red-400 text-center min-h-[1em]';
+      return;
+    }
+
+    Object.assign(state.appearance, decoded);
+    state.portraitMood = 'normal';
+    state.portraitMoodTimer = 0;
+    syncSplashUI();
+    status.textContent = 'PORTRAIT RESTORED';
+    status.className = 'text-[9px] text-emerald-400 text-center min-h-[1em]';
   });
 
   document.getElementById('random-name-btn').addEventListener('click', () => {
