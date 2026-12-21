@@ -65,6 +65,7 @@ function createBeamGradientTexture() {
 const beamGradientTex = createBeamGradientTexture();
 const pickupBeacons = [];
 const animatedEntities = [];
+const entityLabels = [];
 
 /**
  * Creates a glowing halo ring on the floor with a soft vertical light column.
@@ -133,6 +134,15 @@ export function updatePickupBeacons(entityT) {
     }
   }
 
+  // Keep each nameplate just above the actual voxel silhouette. Measuring
+  // the entity each frame also handles asynchronously loaded image sprites,
+  // idle bobbing, and selection scaling without fixed per-card offsets.
+  for (const { entity, label } of entityLabels) {
+    entity.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(entity);
+    if (!bounds.isEmpty()) label.position.y = bounds.max.y + 0.16;
+  }
+
   for (const beacon of pickupBeacons) {
     const pulse = 0.85 + Math.sin(entityT * 2.6 + beacon.phase) * 0.15;
     beacon.ring.material.opacity = 0.72 * pulse;
@@ -166,8 +176,8 @@ function makeRankSuitLabel(entry) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = colours.text;
   const labelText = entry.value >= 11
-    ? `${entry.rank} ${entry.value}`
-    : entry.rank;
+    ? `${entry.rank}${entry.suitSymbol} ${entry.value}`
+    : `${entry.rank}${entry.suitSymbol}`;
   ctx.fillText(labelText, canvas.width / 2, canvas.height / 2 + 1);
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -232,10 +242,11 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     group.add(entity);
 
     const label = makeRankSuitLabel(entry);
-    label.position.set(SLOT_X[index], 2.05, cardZ);
+    label.position.set(SLOT_X[index], baseY + 0.5, cardZ);
     label.userData.cardId = card.id;
     label.userData.slotIndex = index;
     group.add(label);
+    entityLabels.push({ entity, label, parent: group });
   });
 
   scene.add(group);
@@ -245,6 +256,9 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
 export function removeRoomCards(scene, group) {
   if (!group) return;
   scene.remove(group);
+  for (let i = entityLabels.length - 1; i >= 0; i--) {
+    if (entityLabels[i].parent === group) entityLabels.splice(i, 1);
+  }
   for (let i = animatedEntities.length - 1; i >= 0; i--) {
     if (animatedEntities[i].parent === group) animatedEntities.splice(i, 1);
   }
