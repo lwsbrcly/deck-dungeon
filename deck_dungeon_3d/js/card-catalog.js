@@ -29,15 +29,15 @@ const MONSTERS = Object.freeze({
   clubsA:  { tier: 'dragon',      description: 'An ancient scaled terror with vast wings, burning eyes and a furnace breath.' },
   spades2:  { tier: 'fog',          description: 'A cold, drifting apparition that swallows the light around it.' },
   spades3:  { tier: 'slime',        description: 'A quivering mass of ooze that creeps forward and engulfs whatever it touches.' },
-  spades4:  { tier: 'snakes',       description: 'A writhing knot of serpents, hissing and striking from every direction.' },
+  spades4:  { tier: 'ghost',        description: 'A pale, floating spirit that flickers in and out of view.' },
   spades5:  { tier: 'skeleton',     description: 'A clattering pile of animated bones, still clutching its weapon.' },
   spades6:  { tier: 'zombie',       description: 'A shambling corpse with rotting flesh and dead, hungry eyes.' },
-  spades7:  { tier: 'ghost',        description: 'A pale, floating spirit that flickers in and out of view.' },
-  spades8:  { tier: 'ghoul',        description: 'A gaunt grave-feeder with hooked claws and a ravenous stare.' },
-  spades9:  { tier: 'wraith',       description: 'The skeletal remains of a lord from a bygone age, now ruling over the legions of the dead.' },
-  spades10: { tier: 'necromancer',  description: 'A death-mage surrounded by whispering spirits and dark flames.' },
+  spades7:  { tier: 'ghoul',        description: 'A gaunt grave-feeder with hooked claws and a ravenous stare.' },
+  spades8:  { tier: 'wraith',       description: 'An undead lord in bronze armour and tattered maroon robes.' },
+  spades9:  { tier: 'mummy',        description: 'An ancient corpse wrapped in dirty bandages and crowned in bronze.' },
+  spades10: { tier: 'flesh_golem',  description: 'A hulking grey-skinned construct wearing ragged maroon shorts.' },
   spadesJ:  { tier: 'vampire',      description: 'An elegant predator with pallid skin, crimson eyes and a cruel smile.' },
-  spadesQ:  { tier: 'mummy',        description: 'An ancient wrapped corpse, risen from its tomb after centuries.' },
+  spadesQ:  { tier: 'necromancer',  description: 'A death-mage surrounded by whispering spirits and dark flames.' },
   spadesK:  { tier: 'lich_king',    description: 'A skeletal monarch crowned in darkness, radiating unholy power.' },
   spadesA:  { tier: 'bone_dragon',  description: 'A colossal dragon skeleton, its empty eye sockets burning with eerie fire.' }
 });
@@ -71,9 +71,9 @@ const MONSTER_ART = Object.freeze({
   clubs6: 'something', clubs7: 'shaman', clubs8: 'bandit', clubs9: 'gladiator',
   clubs10: 'dark_wizard', clubsJ: 'minotaur', clubsQ: 'ogre', clubsK: 'giant',
   clubsA: 'dragon',
-  spades2: 'fog', spades3: 'slime', spades4: 'snakes', spades5: 'skeleton',
-  spades6: 'zombie', spades7: 'ghost', spades8: 'ghoul', spades9: 'wraith',
-  spades10: 'necromancer', spadesJ: 'vampire', spadesQ: 'mummy',
+  spades2: 'fog', spades3: 'slime', spades4: 'ghost', spades5: 'skeleton',
+  spades6: 'zombie', spades7: 'ghoul', spades8: 'wraith', spades9: 'mummy',
+  spades10: 'flesh_golem', spadesJ: 'vampire', spadesQ: 'necromancer',
   spadesK: 'lich_king', spadesA: 'bone_dragon'
 });
 
