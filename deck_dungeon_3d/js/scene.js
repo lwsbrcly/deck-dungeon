@@ -275,7 +275,7 @@ export function createDungeonScene(canvas) {
     function randomizeTorches(torchList) {
         let count = 0;
         for (let i = 0; i < torchList.length; i++) {
-            const isLit = Math.random() < 0.33;
+            const isLit = Math.random() < 0.40;
             setTorchLit(torchList[i], isLit);
             if (isLit) count++;
         }
