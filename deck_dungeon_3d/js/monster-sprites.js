@@ -790,16 +790,16 @@ export const MONSTER_SPRITES = {
     spadesQ: { // Necromancer (Ommadon)
         pixelSize: 0.069,
         pattern: [
-        '.......R.....', //  0 tip of pointed red hood
-        '......RR.....', //  1 pointed hood
+        '.......RC....', //  0 tip of pointed red hood
+        '......RRC....', //  1 pointed hood
         '...B.RRR.B...', //  2 upper spikes + hood
         '..B.BRRRB.B..', //  3 black spiky collar + hood
         '.B.BBRWRBB.B.', //  4 spiky collar + stud highlight
         '..BBBRRRBBB..', //  5 wide jagged collar
-        '.BBBRESERBBB.', //  6 pale face + single-pixel glowing eyes in hood
+        '.BBCRESERCBB.', //  6 pale face + single-pixel glowing eyes in hood
         '..CBRSSSRBC..', //  7 giant arching cloak shoulders + face
         '.CCCBSSSBCCC.', //  8 arched cloak + dark collar points + chin
-        '.CCCBRRRBCCC.', //  9 cloak folds + collar base
+        'CCCCBRRRBCCCC', //  9 cloak folds + collar base
         'CCCCBCRCBCCCC', // 10 massive sleeves sweeping down
         'CCCCCBSBCCCCC', // 11 upper creepy hand curled in front
         'CCCCBSSSBCCCC', // 12 dark cuffs + grasping fingers
@@ -810,7 +810,7 @@ export const MONSTER_SPRITES = {
         'CCCCCCBCCCCCC', // 17 inner darkness
         'CCCCCCBCCCCCC', // 18 lower hem
         'CCCCCBBBCCCCC', // 19 floor shadow
-        'CCCCCCCCCCCCC'  // 20 full-width cloak base on floor
+        'BCCCCBBBCCCCB'  // 20 full-width cloak base on floor
         ],
         palette: {
             C: 0x991b1b, // Crimson cloak
