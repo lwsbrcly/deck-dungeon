@@ -67,46 +67,108 @@ export function createVoxelFromImage(urls, pixelSize = 0.045, depth = 1) {
  */
 export function createVoxelSprite(pattern, palette, pixelSize = 0.08) {
     const group = new THREE.Group();
-    const geo = new THREE.BoxGeometry(pixelSize, pixelSize, pixelSize);
-    const matCache = {};
+    const materialByChar = new Map();
+    const materialList = [];
+    const occupied = new Map();
     const rows = pattern.length;
     const cols = pattern[0].length;
     const offsetX = -(cols - 1) / 2;
     const offsetY = (rows - 1) / 2;
 
-    for (let r = 0; r < rows; r++) {
-        const line = pattern[r];
-        for (let c = 0; c < line.length; c++) {
-            const ch = line[c];
-            if (ch === '.' || ch === ' ' || !palette[ch]) continue;
-            if (!matCache[ch]) {
-                const entry = palette[ch];
-                if (typeof entry === 'number') {
-                    matCache[ch] = new THREE.MeshStandardMaterial({
-                        color: entry,
-                        roughness: 0.55,
-                        metalness: 0.25
-                    });
-                } else if (entry && typeof entry.glow === 'number') {
-                    matCache[ch] = new THREE.MeshBasicMaterial({ color: entry.glow });
-                } else if (entry && typeof entry.color === 'number') {
-                    const opacity = typeof entry.opacity === 'number' ? entry.opacity : 1;
-                    matCache[ch] = new THREE.MeshStandardMaterial({
-                        color: entry.color,
-                        roughness: 0.55,
-                        metalness: 0.25,
-                        transparent: opacity < 1,
-                        opacity,
-                        depthWrite: opacity >= 1
-                    });
-                } else {
-                    matCache[ch] = entry;
-                }
-            }
-            const cube = new THREE.Mesh(geo, matCache[ch]);
-            cube.position.set((c + offsetX) * pixelSize, (offsetY - r) * pixelSize, 0);
-            group.add(cube);
+    const getMaterialIndex = (ch) => {
+        if (materialByChar.has(ch)) return materialByChar.get(ch);
+        const entry = palette[ch];
+        let material;
+        if (typeof entry === 'number') {
+            material = new THREE.MeshStandardMaterial({
+                color: entry,
+                roughness: 0.55,
+                metalness: 0.25
+            });
+        } else if (entry && typeof entry.glow === 'number') {
+            material = new THREE.MeshBasicMaterial({ color: entry.glow });
+        } else if (entry && typeof entry.color === 'number') {
+            const opacity = typeof entry.opacity === 'number' ? entry.opacity : 1;
+            material = new THREE.MeshStandardMaterial({
+                color: entry.color,
+                roughness: 0.55,
+                metalness: 0.25,
+                transparent: opacity < 1,
+                opacity,
+                depthWrite: opacity >= 1
+            });
+        } else {
+            material = entry;
         }
+        const index = materialList.length;
+        materialList.push(material);
+        materialByChar.set(ch, index);
+        return index;
+    };
+
+    // Record occupied cells first so adjoining pixels can share one continuous surface.
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < pattern[r].length; c++) {
+            const ch = pattern[r][c];
+            if (ch === '.' || ch === ' ' || !palette[ch]) continue;
+            occupied.set(`${c},${r}`, { ch, materialIndex: getMaterialIndex(ch) });
+        }
+    }
+
+    const positions = [];
+    const normals = [];
+    const indices = [];
+    const faceDefs = [
+        { neighbor: [0, 0, 1], normal: [0, 0, 1], corners: [[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] },
+        { neighbor: [0, 0, -1], normal: [0, 0, -1], corners: [[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]] },
+        { neighbor: [1, 0, 0], normal: [1, 0, 0], corners: [[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]] },
+        { neighbor: [-1, 0, 0], normal: [-1, 0, 0], corners: [[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]] },
+        { neighbor: [0, 1, 0], normal: [0, 1, 0], corners: [[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]] },
+        { neighbor: [0, -1, 0], normal: [0, -1, 0], corners: [[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]] }
+    ];
+
+    for (const [cell, data] of occupied) {
+        const [c, r] = cell.split(',').map(Number);
+        const center = [(c + offsetX) * pixelSize, (offsetY - r) * pixelSize, 0];
+        for (const face of faceDefs) {
+            const [dx, dy, dz] = face.neighbor;
+            const neighborKey = `${c + dx},${r - dy}`;
+            if (dz === 0 && occupied.has(neighborKey)) continue;
+
+            const vertexStart = positions.length / 3;
+            for (const corner of face.corners) {
+                positions.push(
+                    center[0] + corner[0] * pixelSize / 2,
+                    center[1] + corner[1] * pixelSize / 2,
+                    center[2] + corner[2] * pixelSize / 2
+                );
+                normals.push(...face.normal);
+            }
+            indices.push(vertexStart, vertexStart + 1, vertexStart + 2,
+                vertexStart, vertexStart + 2, vertexStart + 3);
+            const materialIndex = data.materialIndex;
+            const indexStart = indices.length - 6;
+            const previousGroup = geometryGroups[geometryGroups.length - 1];
+            if (previousGroup && previousGroup.materialIndex === materialIndex
+                && previousGroup.start + previousGroup.count === indexStart) {
+                previousGroup.count += 6;
+            } else {
+                geometryGroups.push({ start: indexStart, count: 6, materialIndex });
+            }
+        }
+    }
+
+    const geometryGroups = [];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geometry.setIndex(indices);
+    for (const item of geometryGroups) {
+        geometry.addGroup(item.start, item.count, item.materialIndex);
+    }
+    if (materialList.length) {
+        const mesh = new THREE.Mesh(geometry, materialList);
+        group.add(mesh);
     }
     return group;
 }
