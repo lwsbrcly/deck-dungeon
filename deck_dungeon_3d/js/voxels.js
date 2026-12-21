@@ -89,6 +89,16 @@ export function createVoxelSprite(pattern, palette, pixelSize = 0.08) {
                     });
                 } else if (entry && typeof entry.glow === 'number') {
                     matCache[ch] = new THREE.MeshBasicMaterial({ color: entry.glow });
+                } else if (entry && typeof entry.color === 'number') {
+                    const opacity = typeof entry.opacity === 'number' ? entry.opacity : 1;
+                    matCache[ch] = new THREE.MeshStandardMaterial({
+                        color: entry.color,
+                        roughness: 0.55,
+                        metalness: 0.25,
+                        transparent: opacity < 1,
+                        opacity,
+                        depthWrite: opacity >= 1
+                    });
                 } else {
                     matCache[ch] = entry;
                 }
