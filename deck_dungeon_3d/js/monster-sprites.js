@@ -755,6 +755,7 @@ export const MONSTER_SPRITES = {
     spadesJ: { // Vampire — faithful 13x21 pixel translation of the original Jack of Spades sprite
         pixelSize: 0.069,
         pattern: [
+            '.............',
             '....BBBBB....',
             '.RRRBBBBBRRR.',
             'RRRRSSBSSRRRR',
@@ -774,8 +775,7 @@ export const MONSTER_SPRITES = {
             'CCCBBBBBBBCCC',
             'CCCBBBBBBBCCC',
             'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC',
-            '.............'
+            'CCCBBBBBBBCCC'
         ],
         palette: {
             C: 0x991b1b, // Crimson cape
@@ -787,35 +787,38 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spadesQ: { // Mummy
+    spadesQ: { // Necromancer (Ommadon)
         pixelSize: 0.069,
         pattern: [
-            '....wwwww....',
-            '...wggwggw...',
-            '..wwtwwwtww..',
-            '...wwwwwww...',
-            '..wgwgwgwgw..',
-            '..gwggggwgg..',
-            '.wwgwgwgwgww.',
-            '.g.wgwgwgw.g.',
-            '.w.ggwgggg.w.',
-            '.g.wgwgwgw.g.',
-            '...ggggggg...',
-            '...wwgwgww...',
-            '...gg...gg...',
-            '...ww...ww...',
-            '...gg...gg...',
-            '...ww...ww...',
-            '..www...www..',
-            '..ggg...ggg..',
-            '.............',
-            '.............',
-            '.............'
+        '.......R.....', //  0 tip of pointed red hood
+        '......RR.....', //  1 pointed hood
+        '...B.RRR.B...', //  2 upper spikes + hood
+        '..B.BRRRB.B..', //  3 black spiky collar + hood
+        '.B.BBRWRBB.B.', //  4 spiky collar + stud highlight
+        '..BBBRRRBBB..', //  5 wide jagged collar
+        '.BBBRESERBBB.', //  6 pale face + single-pixel glowing eyes in hood
+        '..CBRSSSRBC..', //  7 giant arching cloak shoulders + face
+        '.CCCBSSSBCCC.', //  8 arched cloak + dark collar points + chin
+        '.CCCBRRRBCCC.', //  9 cloak folds + collar base
+        'CCCCBCRCBCCCC', // 10 massive sleeves sweeping down
+        'CCCCCBSBCCCCC', // 11 upper creepy hand curled in front
+        'CCCCBSSSBCCCC', // 12 dark cuffs + grasping fingers
+        'CCCCBCSCBCCCC', // 13 lower curled hand
+        'CCCCCCCCCCCCC', // 14 deep cloak folds
+        'CCCCCCBCCCCCC', // 15 shadow gap inside cloak
+        'CCCCCCBCCCCCC', // 16 cloak sweeping to the floor
+        'CCCCCCBCCCCCC', // 17 inner darkness
+        'CCCCCCBCCCCCC', // 18 lower hem
+        'CCCCCBBBCCCCC', // 19 floor shadow
+        'CCCCCCCCCCCCC'  // 20 full-width cloak base on floor
         ],
         palette: {
-            w: 0xd1d5db,           // Aged white wrappings
-            g: 0x6b7280,           // Shaded bandage gaps
-            t: { glow: 0x2dd4bf }  // Teal eyes
+            C: 0x991b1b, // Crimson cloak
+            R: 0xdc2626, // Pointed red hood & inner highlights
+            B: 0x09090b, // Black spiky collar, cuffs & deep shadow
+            S: 0xc2fdfb, // Pale blue-tinted face & creepy hands
+            W: 0xf8fafc, // Hood stud / fang highlight
+            E: { glow: 0xefef44 } // Individual yellow glowing eyes
         }
     },
 
