@@ -391,7 +391,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubsK: { // Giant
-        pixelSize: 0.068,
+        pixelSize: 0.11,
         pattern: [
             '....ggggg....',
             '...ggggggg...',
@@ -752,10 +752,10 @@ export const MONSTER_SPRITES = {
         pattern: [
             '....BBBBB....',
             '.RRRBBBBBRRR.',
-            'RRRRWWWWWRRRR',
-            '.RRRWEWEWRRR.',
-            'CCRRWWWWWRRCC',
-            'CCCRWWWWWRCCC',
+            'RRRRSSBSSRRRR',
+            '.RRRSESESRRR.',
+            'CCRRSSSSSRRCC',
+            'CCCRSWSWSRCCC',
             'CCCBBBBBBBCCC',
             'CCCBBBWBBBCCC',
             'CCCBBBRBBBCCC',
@@ -776,7 +776,8 @@ export const MONSTER_SPRITES = {
             C: 0x991b1b, // Crimson cape
             R: 0xdc2626, // Raised collar and cravat
             B: 0x09090b, // Black hair and formal suit
-            W: 0xf8fafc, // Pale skin, shirt and fangs
+            S: 0xc2fdfb, // Pale skin
+            W: 0xf8fafc, // Shirt and fangs
             E: 0xef4444  // Individual crimson eyes
         }
     },
