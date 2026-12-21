@@ -110,34 +110,42 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    clubs5: { // Goblin — compact hooded greenskin with spear
-        pixelSize: 0.075,
+    clubs5: { // Goblin Warrior — hooded greenskin with spear
+        pixelSize: 0.062,
         pattern: [
-            '.m...........',
-            '.mmm.........',
-            '..s...hhh....',
-            '..s..hhhhh...',
-            '..s.gghhhhgg.',
-            '..s.gghhhgggg',
-            '..s..ggyygg..',
-            '..s..gggg....',
-            '..sggrrrrr...',
-            '..s.lrrrrrl..',
-            '..s.bbobbb...',
-            '..s.bb..bb...',
-            '...dd..dd....'
+            's............',
+            'ss...........',
+            'Ss...........',
+            '.t...bbb.....',
+            '.t..bbbbb....',
+            '.t.gbGggbg...',
+            'gg.gogogog.gg',
+            '..d.gGggG.d..',
+            '..w.dgggd.b..',
+            '..w..rrr.rbr.',
+            '..g.brrrbrbg.',
+            '..w.brrrbr.g.',
+            '..w.bbSbb..G.',
+            '...w.rrr.....',
+            '...w.r.r.....',
+            '.....g.g.....',
+            '.....g.g.....',
+            '....bb.bb....',
+            '....dd.dd....',
+            '...ddd.ddd...',
+            '.............'
         ],
         palette: {
-            g: 0x65a82e,           // Bright greenskin
-            h: 0x503729,           // Dark leather hood
-            l: 0x895735,           // Lighter leather straps
-            r: 0xa84925,           // Rust-red tunic
-            s: 0x795033,           // Wooden spear shaft
-            m: 0xb9b3a4,           // Worn spearhead
-            y: { glow: 0xf5c542 }, // Amber eyes
-            b: 0x38291f,           // Dark belt
-            o: 0xc08a3e,           // Belt buckle
-            d: 0x493326            // Leather boots
+            g: 0x4d7c0f,           // Goblin green skin
+            G: 0x84cc16,           // Bright green highlight
+            b: 0x78492a,           // Warm brown hood and leather
+            d: 0x3b2618,           // Dark brown shadows and boots
+            r: 0x9a3412,           // Rusty red tunic
+            w: 0x92400e,           // Wooden spear shaft and wraps
+            t: 0xd6d3d1,           // Spear binding
+            s: 0x64748b,           // Spear blade iron
+            S: 0xcbd5e1,           // Spear edge and buckle highlight
+            o: { glow: 0xf97316 }  // Single-pixel glowing orange eyes
         }
     },
 
