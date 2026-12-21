@@ -200,7 +200,7 @@ export const MONSTER_SPRITES = {
             '.g.bbbbbbb.w.',
             '...bbbbbbb.w.',
             '...bbbbbbb.w.',
-            '...bb.b.bb.w.',
+            '...bbbbbbb.w.',
             '...gg...gg.w.',
             '...gg...gg.w.',
             '...bb...bb.w.',
@@ -394,7 +394,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubsK: { // Giant
-        pixelSize: 0.11,
+        pixelSize: 0.1,
         pattern: [
             '....ggggg....',
             '...ggggggg...',
@@ -514,7 +514,7 @@ export const MONSTER_SPRITES = {
             '...ggwwwwwg..',
             '..gwwwwwwwwg.',
             '.gwwwwwwwwwgg',
-            'gwwtwwtwwwwwg',
+            'gwwtwwwwtwwwg',
             'gwwwwwwwwwwwg',
             '.gwwwwwwwwwg.',
             '..ggggggggg..',
@@ -535,10 +535,10 @@ export const MONSTER_SPRITES = {
             '...ggwwggg...',
             '..gwwwwwwwg..',
             '.gwwwwwwwwwg.',
-            '.gwwtwwtwwwg.',
-            '.gwwtwwtwwwg.',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
+            '.gwwtwwwtwwg.',
+            '.gwwwwwwwwwg.',
+            'gwwwwtttwwwwg',
+            'gwwwwtttwwwwg',
             'gwwwwwwwwwwwg',
             'gwwwwwwwwwwwg',
             'gwwwwwwwwwwwg',
@@ -655,7 +655,7 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spades8: { // Ghoul
+    spades8: { // Wraith (skeletal lord)
         pixelSize: 0.062,
         pattern: [
             '.............',
@@ -688,7 +688,7 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spades9: { // Wraith (skeletal lord)
+    spades9: { // Mummy
         pixelSize: 0.064,
         pattern: [
             '..w.w.w.w.w..',
@@ -721,7 +721,7 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spades10: { // Necromancer
+    spades10: { // Flesh Golem
         pixelSize: 0.064,
         pattern: [
             '.....ddd.....',
