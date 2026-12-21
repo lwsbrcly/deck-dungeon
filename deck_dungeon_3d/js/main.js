@@ -523,7 +523,7 @@ function easeInOutCubic(t) {
 // Initial light roll (north lit, south off)
 randomizeTorches(northTorches);
 turnOffTorches(southTorches);
-setLanternPresent(northLantern, Math.random() < 0.33);
+setLanternPresent(northLantern, Math.random() < 0.40);
 setLanternPresent(southLantern, false);
 
 fleeBtn.addEventListener('click', async function () {
@@ -563,7 +563,7 @@ fleeBtn.addEventListener('click', async function () {
     turnStartTime = performance.now();
     const targetTorches = facingNorth ? northTorches : southTorches;
     randomizeTorches(targetTorches);
-    setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
+    setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.40);
 });
 
 function performUndo() {
@@ -581,7 +581,7 @@ function performUndo() {
         facingNorth = !facingNorth;
         const targetTorches = facingNorth ? northTorches : southTorches;
         randomizeTorches(targetTorches);
-        setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.33);
+        setLanternPresent(facingNorth ? northLantern : southLantern, Math.random() < 0.40);
     }
     if (result.undoneActionType === 'flee') previousYaw = null;
     if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
@@ -1215,7 +1215,7 @@ function animate(now) {
                 const activeTorches = facingNorth ? northTorches : southTorches;
                 randomizeTorches(activeTorches);
                 const activeLantern = facingNorth ? northLantern : southLantern;
-                setLanternPresent(activeLantern, Math.random() < 0.33);
+                setLanternPresent(activeLantern, Math.random() < 0.40);
                 syncGameUI();
             }
         }
