@@ -581,11 +581,31 @@ fleeBtn.addEventListener('click', async function () {
 
 function performUndo() {
     if (!playerGame || isTurning || isProgressing || roomAdvanceTransition) return;
+    const wasTerminalDeath = playerGame.gameOver && playerGame.outcome !== 'victory';
+    const wasPyrrhic = playerGame.outcome === 'pyrrhic';
     const result = undoGameAction(playerGame);
     if (!result.ok) return;
     playerGame = result.state;
     window.__deckDungeonGame = playerGame;
     selectedSlot = -1;
+
+    // Rewind the death presentation as well as the game action: the camera
+    // carries the first-person arms, and the red overlay sits above the canvas.
+    if (wasTerminalDeath) {
+        camera.position.y = 1.7;
+        damageFlash.style.opacity = '0';
+        damageFlash.style.backgroundColor = 'rgba(220, 24, 24, 0)';
+        damageFeedback = null;
+        canvas.style.opacity = '1';
+        if (wasPyrrhic) {
+            const portcullis = facingNorth ? northPortcullis : southPortcullis;
+            portcullis.position.y = 0;
+            const doorwayPanel = portcullis.userData.doorwayVoid;
+            const closedMaterial = portcullis.userData.closedDoorwayMaterial;
+            if (doorwayPanel && closedMaterial) doorwayPanel.material = closedMaterial;
+            setEscapeDoorwayGlow(facingNorth ? -1 : 1, 0);
+        }
+    }
     if (result.undoneActionType === 'flee' && previousYaw !== null) {
         isTurning = true;
         startYaw = camera.rotation.y;
