@@ -978,7 +978,7 @@ function showGameOver() {
     const victory = state.outcome === 'victory';
     const pyrrhic = state.outcome === 'pyrrhic';
     const score = victory ? state.hp + foodValue : pyrrhic ? -state.lastOverkillDamage : -(monsterPower + state.lastOverkillDamage);
-    document.getElementById('go-banner').textContent = victory ? 'DUNGEON CONQUERED!' : pyrrhic ? 'MONSTERS DEFEATED' : 'YOU PERISHED';
+    document.getElementById('go-banner').textContent = victory ? 'DUNGEON CONQUERED!' : pyrrhic ? 'PYRRHIC VICTORY' : 'YOU PERISHED';
     document.getElementById('go-subtitle').textContent = victory
         ? (playerCharacter?.name || 'Your hero') + ' defeated every monster on ' + state.difficulty.toUpperCase() + ' mode!'
         : pyrrhic ? (playerCharacter?.name || 'Your hero') + ' defeated every monster, but fell in the final fight.'
