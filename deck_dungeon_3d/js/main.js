@@ -592,10 +592,22 @@ function performUndo() {
     // Rewind the death presentation as well as the game action: the camera
     // carries the first-person arms, and the red overlay sits above the canvas.
     if (wasTerminalDeath) {
+        // Remove any last hit-shake offset before restoring the standing view.
+        camera.position.x -= previousDamageShakeX;
+        camera.position.y -= previousDamageShakeY;
+        previousDamageShakeX = 0;
+        previousDamageShakeY = 0;
+        camera.position.x = 0;
         camera.position.y = 1.7;
         damageFlash.style.opacity = '0';
-        damageFlash.style.backgroundColor = 'rgba(220, 24, 24, 0)';
+        damageFlash.style.backgroundColor = 'rgb(220, 24, 24)';
         damageFeedback = null;
+        fistPunchStartedAt = null;
+        weaponSlashStartedAt = null;
+        leftArm.position.set(LEFT_ARM_REST.positionX, LEFT_ARM_REST.positionY, LEFT_ARM_REST.positionZ);
+        leftArm.rotation.set(LEFT_ARM_REST.x, LEFT_ARM_REST.y, LEFT_ARM_REST.z);
+        rightArm.position.set(RIGHT_ARM_REST.positionX, RIGHT_ARM_REST.positionY, -0.62);
+        rightArm.rotation.set(RIGHT_ARM_REST.x, RIGHT_ARM_REST.y, RIGHT_ARM_REST.z);
         canvas.style.opacity = '1';
         if (wasPyrrhic) {
             const portcullis = facingNorth ? northPortcullis : southPortcullis;
@@ -867,13 +879,13 @@ function performCardAction(action) {
     }
     playerGame = result.state;
     if (playerGame.gameOver) {
-        // Let the final monster's death animation finish before presenting
-        // any ending. Only a living victory gets to walk through the doorway.
-        const endingStartsAt = actionStartedAt + 135 + 145 + 560 + 680 + 80;
+        // A living victory still waits for the final monster's death
+        // animation. Lethal outcomes begin collapsing on the hit itself.
+        const victoryStartsAt = actionStartedAt + 135 + 145 + 560 + 680 + 80;
         if (playerGame.outcome === 'victory') {
-            beginTerminalExit(endingStartsAt);
+            beginTerminalExit(victoryStartsAt);
         } else {
-            beginTerminalCollapse(endingStartsAt, playerGame.outcome === 'pyrrhic');
+            beginTerminalCollapse(actionStartedAt, playerGame.outcome === 'pyrrhic');
         }
     }
     selectedSlot = -1;
@@ -901,6 +913,13 @@ function beginTerminalExit(startedAt) {
 }
 
 function beginTerminalCollapse(startedAt, pyrrhic) {
+    // A lethal hit transitions straight into the collapse; don't wait for
+    // the defeated monster's longer fall-and-fade animation to finish.
+    camera.position.x -= previousDamageShakeX;
+    camera.position.y -= previousDamageShakeY;
+    previousDamageShakeX = 0;
+    previousDamageShakeY = 0;
+    damageFeedback = null;
     gameOverPresentationPending = true;
     selectedSlot = -1;
     updateInspector();
