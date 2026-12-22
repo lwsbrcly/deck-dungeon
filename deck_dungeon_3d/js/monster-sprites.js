@@ -11,7 +11,7 @@ export const MONSTER_SPRITES = {
     // =========================================================
 
     clubs2: { // Rat
-        pixelSize: 0.06,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '.............',
@@ -45,7 +45,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs3: { // Spider
-        pixelSize: 0.06,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '.............',
@@ -78,7 +78,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs4: { // Wolf
-        pixelSize: 0.062,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '.............',
@@ -111,7 +111,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs5: { // Goblin Warrior — hooded greenskin with spear
-        pixelSize: 0.062,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '.............',
@@ -150,7 +150,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs6: { // Orc
-        pixelSize: 0.064,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '....ggggg....',
@@ -185,7 +185,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs7: { // Shaman (warpaint, feathers, glowing rune staff)
-        pixelSize: 0.062,
+        pixelSize: 0.059,
         pattern: [
             '..o.r.r.r.o..',
             '..o..rrr..o..',
@@ -222,7 +222,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs8: { // Bandit
-        pixelSize: 0.062,
+        pixelSize: 0.064,
         pattern: [
             '.............',
             '....ddddd....',
@@ -325,7 +325,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubsJ: { // Minotaur
-        pixelSize: 0.066,
+        pixelSize: 0.069,
         pattern: [
             'w...........w',
             'ww.........ww',
@@ -360,7 +360,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubsQ: { // Ogre
-        pixelSize: 0.068,
+        pixelSize: 0.074,
         pattern: [
             '.............',
             '...ggggggg...',
@@ -428,7 +428,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubsA: { // Dragon
-        pixelSize: 0.066,
+        pixelSize: 0.084,
         pattern: [
             'o...g...g...o',
             'oo..gg.gg..oo',
@@ -464,7 +464,7 @@ export const MONSTER_SPRITES = {
     // =========================================================
 
     spades2: { // Spooky Fog — high, scattered wisps
-        pixelSize: 0.06,
+        pixelSize: 0.059,
         pattern: [
             '....g...g....',
             '...g.g.g.g...',
@@ -496,7 +496,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades3: { // Slime — low, spreading floor blob
-        pixelSize: 0.06,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '.............',
@@ -528,7 +528,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades4: { // Ghost — classic arcade ghost silhouette
-        pixelSize: 0.06,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '.....ggg.....',
@@ -560,7 +560,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades5: { // Skeleton
-        pixelSize: 0.062,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '....wwwww....',
@@ -591,7 +591,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades6: { // Zombie
-        pixelSize: 0.062,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '....ggggg....',
@@ -623,7 +623,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades7: { // Ghoul
-        pixelSize: 0.062,
+        pixelSize: 0.059,
         pattern: [
             '.............',
             '....ggggg....',
@@ -656,7 +656,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades8: { // Wraith (skeletal lord)
-        pixelSize: 0.062,
+        pixelSize: 0.064,
         pattern: [
             '.............',
             '....ggggg....',
@@ -788,7 +788,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesQ: { // Necromancer (Ommadon)
-        pixelSize: 0.069,
+        pixelSize: 0.074,
         pattern: [
         '.......RC....', //  0 tip of pointed red hood
         '......RRC....', //  1 pointed hood
@@ -823,7 +823,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesK: { // Lich King — floating undead monarch
-        pixelSize: 0.066,
+        pixelSize: 0.079,
         pattern: [
             '..R...R...R..',
             '..RR.RRR.RR..',
@@ -858,7 +858,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesA: { // Bone Dragon
-        pixelSize: 0.076,
+        pixelSize: 0.084,
         pattern: [
             'w...g...g...w',
             'ww..ww.ww..ww',
