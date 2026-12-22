@@ -446,6 +446,7 @@ export function createDungeonScene(canvas) {
 
         group.add(portcullisGroup);
         portcullisGroup.userData.doorwayVoid = doorwayVoid;
+        portcullisGroup.userData.closedDoorwayMaterial = doorwayBlackMat;
 
         createTorch(group, -1.95, 2.05, 0.02, 0, torchBucket);
         createTorch(group, 1.95, 2.05, 0.02, 0, torchBucket);
