@@ -206,6 +206,8 @@ initCharacterCreator({ onEnter: (character) => {
     roomAdvanceTransition = null;
     gameOverSfxPlayed = false;
     gameOverPresentationPending = false;
+    damageFlash.style.opacity = '0';
+    damageFeedback = null;
     camera.rotation.y = 0;
     camera.position.set(0, 1.7, 0);
     facingNorth = true;
