@@ -19,6 +19,7 @@ export const MONSTER_SPRITES = {
             '.............',
             '.............',
             '.............',
+            '.............',
             '...pp...pp...',
             '..pbbp.pbbp..',
             '...bbbbbbb...',
@@ -32,8 +33,7 @@ export const MONSTER_SPRITES = {
             '.bbbbbbbbbb.t',
             '.b.bbbbbbb.t.',
             '.b..b...b..t.',
-            '.p..p...p.t..',
-            '.............'
+            '.p..p...p.t..'
         ],
         palette: {
             b: 0x78553b,           // Brown fur
@@ -47,11 +47,11 @@ export const MONSTER_SPRITES = {
     clubs3: { // Spider
         pixelSize: 0.059,
         pattern: [
-            '.............',
-            '.............',
-            '.............',
-            '.b.........b.',
-            'b.b.......b.b',
+            '......w......',
+            '......w......',
+            '......w......',
+            '.b....w....b.',
+            'b.b...d...b.b',
             '.b.b.ddd.b.b.',
             '..b.ddddd.b..',
             'b..ddddddd..b',
@@ -82,6 +82,7 @@ export const MONSTER_SPRITES = {
         pattern: [
             '.............',
             '.............',
+            '.............',
             '..b.....b....',
             '.bbb...bbb...',
             '.bbbbb.bbb...',
@@ -99,8 +100,7 @@ export const MONSTER_SPRITES = {
             '..bb.bbb.bb..',
             '..bb..b..bb..',
             '..bb..b..bb..',
-            '.ddd.dd..ddd.',
-            '.............'
+            '.ddd.dd..ddd.'
         ],
         palette: {
             b: 0x85583a,           // Warm brown coat
@@ -299,8 +299,8 @@ export const MONSTER_SPRITES = {
             '....ddddd....',
             '...ddddddd...',
             '..dbdddddbd..',
-            '..dbo...obd..',
-            '..db.ooo.bd..',
+            '..dbodddobd..',
+            '..dbdooodbd..',
             '...ddddddd...',
             '..ddbbbbbdd..',
             '.ddbbbbbbbdd.',
@@ -795,10 +795,10 @@ export const MONSTER_SPRITES = {
         '...B.RRR.B...', //  2 upper spikes + hood
         '..B.BRRRB.B..', //  3 black spiky collar + hood
         '.B.BBRWRBB.B.', //  4 spiky collar + stud highlight
-        '..BBBRRRBBB..', //  5 wide jagged collar
-        '.BBCRESERCBB.', //  6 pale face + single-pixel glowing eyes in hood
+        'B.BBBRRRBBB.B', //  5 wide jagged collar
+        '.BBBRESERBBB.', //  6 pale face + single-pixel glowing eyes in hood
         '..CBRSSSRBC..', //  7 giant arching cloak shoulders + face
-        '.CCCBSSSBCCC.', //  8 arched cloak + dark collar points + chin
+        '.CCBBSSSBBCC.', //  8 arched cloak + dark collar points + chin
         'CCCCBRRRBCCCC', //  9 cloak folds + collar base
         'CCCCBCRCBCCCC', // 10 massive sleeves sweeping down
         'CCCCCBSBCCCCC', // 11 upper creepy hand curled in front
@@ -810,7 +810,7 @@ export const MONSTER_SPRITES = {
         'CCCCCCBCCCCCC', // 17 inner darkness
         'CCCCCCBCCCCCC', // 18 lower hem
         'CCCCCBBBCCCCC', // 19 floor shadow
-        'BCCCCBBBCCCCB'  // 20 full-width cloak base on floor
+        'CCCCCBBBCCCCC'  // 20 full-width cloak base on floor
         ],
         palette: {
             C: 0x991b1b, // Crimson cloak
