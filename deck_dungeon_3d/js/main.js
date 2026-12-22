@@ -1173,8 +1173,15 @@ function animate(now) {
         const elapsed = now - roomAdvanceTransition.started;
         const COLLAPSE_DURATION = 2200;
         const GATE_DURATION = 1050;
+        // Let the monster's red flash and full backward fall read clearly
+        // before the screen wash begins. The player's camera still sinks
+        // immediately; only the red overlay is held back.
+        const RED_FADE_DELAY = 705;
+        const RED_FADE_DURATION = COLLAPSE_DURATION - RED_FADE_DELAY;
         const progress = Math.min(1, Math.max(0, elapsed / COLLAPSE_DURATION));
         const eased = easeInOutCubic(progress);
+        const redProgress = Math.min(1, Math.max(0, (elapsed - RED_FADE_DELAY) / RED_FADE_DURATION));
+        const redEased = easeInOutCubic(redProgress);
         if (roomAdvanceTransition.pyrrhic) {
             const gateProgress = Math.min(1, Math.max(0, elapsed / GATE_DURATION));
             roomAdvanceTransition.portcullis.position.y = easeInOutCubic(gateProgress) * 2.7;
@@ -1190,7 +1197,7 @@ function animate(now) {
         // The overlay is independent of the WebGL canvas, so the red fade
         // remains visible even as the camera and attached arms reach the floor.
         damageFlash.style.backgroundColor = 'rgb(150, 0, 0)';
-        damageFlash.style.opacity = String(0.88 * eased);
+        damageFlash.style.opacity = String(0.88 * redEased);
         canvas.style.opacity = '1';
 
         if (progress >= 1) {
