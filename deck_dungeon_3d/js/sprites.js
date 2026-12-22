@@ -30,7 +30,7 @@ export const SPRITES = {
 
     dagger: { cardId: 'diamonds2', image: ['./assets/dagger_outer.png',
                                           './assets/dagger.png',
-                                          './assets/dagger_outer.png'], pixelSize: 0.03, depth: 1 },
+                                          './assets/dagger_outer.png'], pixelSize: 0.06, depth: 1 },
     club: { cardId: 'diamonds3', image: ['./assets/club_outer.png',
                                         './assets/club_inner.png',
                                         './assets/club.png',
