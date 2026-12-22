@@ -188,43 +188,48 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    clubs7: { // Shaman (warpaint, feathers, glowing rune staff)
-        pixelSize: 0.059,
+    clubs7: { // Orc Shaman — feathered headdress and glowing rune staff
+        pixelSize: 0.064,
         pattern: [
-            '..o.r.r.r.o..',
-            '..o..rrr..o..',
-            '...ggggggg..c',
-            '..goygggoyg.c',
-            '..gwgwgwgwg.w',
-            '...ggggggg..w',
-            '..ggoogooog.w',
-            '..gbbbbbbbg.w',
-            '.ggbbbbbbbggw',
-            '.g.bbobobb.gw',
-            '.g.bbbbbbb.w.',
-            '...bbbbbbb.w.',
-            '...bbbbbbb.w.',
-            '...bbbbbbb.w.',
-            '...gg...gg.w.',
-            '...gg...gg.w.',
-            '...bb...bb.w.',
-            '...bb...bb.w.',
-            '..bbb...bbb..',
-            '..ddd...ddd..',
-            '.............'
+            '.....p.y.....',
+            '.c..FpFyF....',
+            'cSc.FFyFyF...',
+            '.w..pFbFbF...',
+            '.w..gGGgGg...',
+            '.t..gogogG...',
+            '.w..gGGggg...',
+            '.w..tggtgt...',
+            '.w..dgggd....',
+            '.w..tbtbtb...',
+            '.gG.brrrbr.b.',
+            '.g..brrrbr.g.',
+            '.w..brrrrb.G.',
+            '.w..bbSbbb...',
+            '.w..rbrbrr...',
+            '.w..rrbrrr...',
+            '.w..r.rr.r...',
+            '....gg..gg...',
+            '...bbb..bbb..',
+            '...ddd..ddd..',
+            '..dddd..dddd.'
         ],
         palette: {
-            o: 0xf97316,           // Orange warpaint / feathers
-            r: 0xea580c,           // Red-orange plume
             g: 0x4d7c0f,           // Orc green skin
-            y: { glow: 0xfde047 }, // Glowing eyes
-            w: 0x92400e,           // Rune-carved wooden staff
-            b: 0x5c3a21,           // Shaman robes
-            c: { glow: 0xfbbf24 }, // Glowing rune crystal
-            d: 0x451a03            // Boots
+            G: 0x84cc16,           // Bright green highlight
+            b: 0x78492a,           // Warm brown leather and straps
+            d: 0x3b2618,           // Dark brown shadows and boots
+            r: 0x9a3412,           // Rusty red robes
+            w: 0x92400e,           // Wooden rune staff
+            t: 0xd6d391,           // Twine, tusks and bone talismans
+            s: 0x64748b,           // Iron trim
+            S: 0xcbd5e1,           // Silver buckle and staff highlight
+            o: { glow: 0xf97316 }, // Single-pixel glowing orange eyes and rune heat
+            F: 0x06b6d4,           // Bright teal feathers
+            y: 0xfacc15,           // Golden yellow feathers
+            p: 0xa855f7,           // Vibrant purple feathers
+            c: { glow: 0x38bdf8 }  // Glowing sky-blue staff crystal
         }
     },
-
     clubs8: { // Bandit
         pixelSize: 0.064,
         pattern: [
