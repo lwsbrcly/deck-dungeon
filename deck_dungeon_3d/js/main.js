@@ -1194,6 +1194,9 @@ function animate(now) {
             }
         }
         camera.position.y = 1.7 - eased * 1.12;
+        // A pyrrhic death pitches the viewpoint down toward the revealed
+        // doorway, as though the player is falling forward toward the light.
+        camera.rotation.x = roomAdvanceTransition.pyrrhic ? -0.28 * eased : 0;
         // The overlay is independent of the WebGL canvas, so the red fade
         // remains visible even as the camera and attached arms reach the floor.
         damageFlash.style.backgroundColor = 'rgb(150, 0, 0)';
@@ -1509,6 +1512,27 @@ function animate(now) {
         LEFT_ARM_REST.y + punchRotY,
         LEFT_ARM_REST.z + punchRotZ
     );
+
+    // In a pyrrhic ending, reach the empty left hand toward the doorway
+    // as the player pitches forward. The right arm hangs back and down.
+    if (roomAdvanceTransition?.terminalCollapse && roomAdvanceTransition.pyrrhic) {
+        const fall = Math.max(0, Math.min(1,
+            (now - roomAdvanceTransition.started) / 1250
+        ));
+        const reach = fall * fall * (3 - 2 * fall);
+        leftArm.position.set(
+            LEFT_ARM_REST.positionX - 0.06 * reach,
+            LEFT_ARM_REST.positionY + 0.34 * reach,
+            LEFT_ARM_REST.positionZ - 0.48 * reach
+        );
+        leftArm.rotation.set(
+            LEFT_ARM_REST.x - 0.72 * reach,
+            LEFT_ARM_REST.y + 0.08 * reach,
+            LEFT_ARM_REST.z - 0.12 * reach
+        );
+        rightArm.position.y = RIGHT_ARM_REST.positionY - 0.24 * reach;
+        rightArm.rotation.x = RIGHT_ARM_REST.x + 0.28 * reach;
+    }
 
     // Weapon equip flourish: old weapon drops away, the empty right hand
     // punches forward, and the replacement appears as the arm recovers.
