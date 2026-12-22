@@ -22,7 +22,7 @@ export const SPRITES = {
         ],
         palette: {
             y: 0xfacc15,
-            g: 0x94a3b8,
+            g: { color: 0x94a3b8, opactiy: 0.33 },
             p: 0x9333ea,
             w: { glow: 0xd8b4fe }
         }
