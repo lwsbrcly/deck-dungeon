@@ -145,8 +145,8 @@ export const FOOD_SPRITES = {
             '....yyy....',
             '.....g.....',
             '....ggg....',
-            '...grwrg...',
-            '..grrwrrg..',
+            '...gwrrg...',
+            '..gwrrrrg..',
             '..grrrrrg..',
             '...ggggg...'
         ],
@@ -156,5 +156,27 @@ export const FOOD_SPRITES = {
             r: 0xef4444,
             w: { glow: 0xfca5a5 }
         }
-    }
+    },
+
+    hearts10: {
+        pixelSize: 0.09,
+        pattern: [
+            '..yyy..',
+            '...g...',
+            '..ggg..',
+            '.gwppg.',
+            'gwwpppg',
+            'gpppppg',
+            'gpppppg',
+            '.gpppg.',
+            '..ggg..'
+        ],
+        palette: {
+            y: 0xfacc15,
+            g: { color: 0x94a3b8, opactiy: 0.33 },
+            p: 0x9333ea,
+            w: { glow: 0xd8b4fe }
+        }
+    },
+
 };
