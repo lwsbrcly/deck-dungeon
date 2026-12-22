@@ -6,28 +6,7 @@ import { FOOD_SPRITES } from './food-sprites.js';
  * the remaining entities retain their authored voxel patterns for now.
  */
 export const SPRITES = {
-    potion: {
-        cardId: 'hearts10',
-        pixelSize: 0.09,
-        pattern: [
-            '..yyy..',
-            '...g...',
-            '..ggg..',
-            '.gpppg.',
-            'gppwppg',
-            'gpwwppg',
-            'gpppppg',
-            '.gpppg.',
-            '..ggg..'
-        ],
-        palette: {
-            y: 0xfacc15,
-            g: { color: 0x94a3b8, opactiy: 0.33 },
-            p: 0x9333ea,
-            w: { glow: 0xd8b4fe }
-        }
-    },
-
+    
     dagger: { cardId: 'diamonds2', image: ['./assets/dagger_outer.png',
                                           './assets/dagger.png',
                                           './assets/dagger_outer.png'], pixelSize: 0.03, depth: 1 },
