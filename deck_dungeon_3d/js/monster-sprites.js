@@ -149,38 +149,42 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    clubs6: { // Orc
-        pixelSize: 0.059,
+    clubs6: { // Orc Warrior — broad greenskin with battleaxe
+        pixelSize: 0.064,
         pattern: [
             '.............',
-            '....ggggg....',
-            '...ggggggg...',
-            '..ggygggygg..',
-            '..ggggggggg..',
-            '..gwgggggwg..',
-            '...ggggggg...',
-            '.ggggggggggg.',
-            'ggbbbbbbbbbgg',
-            'ggbbbbbbbbbgg',
-            'ggbbbobobbbgg',
-            'gg.bbbbbbb.gg',
-            'gg.bbbbbbb.gg',
-            '...bbbbbbb...',
-            '...bbb.bbb...',
-            '...ggg.ggg...',
-            '...ggg.ggg...',
-            '...bbb.bbb...',
-            '..bbbb.bbbb..',
-            '..dddd.dddd..',
-            '.............'
+            '.Ss..........',
+            'Ssss.........',
+            'Sssw..ddd....',
+            '.ssw.gGGGg...',
+            '.t.w.gogog...',
+            '...w.gGGgg...',
+            '...w.tgggt...',
+            '..ww.dgggd...',
+            '.sbw.rrrrr.b.',
+            'sgGbbrrrbbGbs',
+            '.gG.brrrrr.Gg',
+            '.w..brrrrb.gg',
+            '.w..bbSbbb..G',
+            '.w..rrrrrr...',
+            '.w..r.rr.r...',
+            '.w..gg..gg...',
+            '....gg..gg...',
+            '...bbb..bbb..',
+            '...ddd..ddd..',
+            '..dddd..dddd.'
         ],
         palette: {
-            g: 0x3f6212,           // Olive orc skin
-            y: { glow: 0xf97316 }, // Fierce orange eyes
-            w: 0xfef3c7,           // Tusks
-            b: 0x78350f,           // Brown armor
-            o: 0xd97706,           // Brass studs
-            d: 0x451a03            // Boots
+            g: 0x4d7c0f,           // Orc green skin
+            G: 0x84cc16,           // Bright green highlight
+            b: 0x78492a,           // Warm brown leather and pauldrons
+            d: 0x3b2618,           // Dark brown shadows and boots
+            r: 0x9a3412,           // Rusty red tunic
+            w: 0x92400e,           // Wooden axe shaft and wraps
+            t: 0xd6d391,           // Axe binding and tusks
+            s: 0x64748b,           // Battleaxe iron and pauldron studs
+            S: 0xcbd5e1,           // Axe edge and belt buckle highlight
+            o: { glow: 0xf97316 }  // Single-pixel glowing orange eyes
         }
     },
 
