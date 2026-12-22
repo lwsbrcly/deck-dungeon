@@ -404,7 +404,7 @@ function updateHeldWeapon(weapon, force = false) {
     const sprite = getSpriteForCard('diamonds' + weapon.value);
     if (!sprite?.image) return;
 
-    const handPixelSize = sprite.pixelSize === 0.03 ? 0.02 : 0.065;
+    const handPixelSize = sprite.pixelSize ?? 0.045;
     heldWeaponModel = createVoxelFromImage(
         sprite.image,
         handPixelSize,
