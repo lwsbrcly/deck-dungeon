@@ -152,7 +152,7 @@ export const FOOD_SPRITES = {
         ],
         palette: {
             y: 0xfacc15,
-            g: { 0x94a3b8, opacity: 33% } ,
+            g: { color: 0x94a3b8, opacity: 33% } ,
             r: 0xef4444,
             w: { glow: 0xfca5a5 }
         }
