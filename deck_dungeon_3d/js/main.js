@@ -169,6 +169,17 @@ initCharacterCreator({ onEnter: (character) => {
     try {
         playerRun = createDeckFromId(deckId);
         playerGame = createGameState(playerRun, { difficulty });
+        // A completed run swaps its exit panel to the bright exterior. Restore
+        // both doorway panels and gates before starting the next run.
+        for (const gate of [northPortcullis, southPortcullis]) {
+            gate.position.y = 0;
+            const doorwayPanel = gate.userData.doorwayVoid;
+            if (doorwayPanel && gate.userData.closedDoorwayMaterial) {
+                doorwayPanel.material = gate.userData.closedDoorwayMaterial;
+            }
+        }
+        setEscapeDoorwayGlow(-1, 0);
+        setEscapeDoorwayGlow(1, 0);
         if (roomCardGroup) removeRoomCards(scene, roomCardGroup);
         if (fleeingOldRoomCardGroup) {
             removeRoomCards(scene, fleeingOldRoomCardGroup);
