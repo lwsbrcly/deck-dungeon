@@ -294,3 +294,34 @@ z-index: 5;
 #game-hud .hud-action-row button {
     font-size: 7px !important;
 }
+
+
+/* Full-screen illustrated title splash */
+#splash-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: #050608;
+    cursor: pointer;
+}
+#splash-intro.hidden {
+    display: none;
+}
+.splash-intro-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.splash-intro-picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
