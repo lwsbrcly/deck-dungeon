@@ -125,8 +125,16 @@
     </div>
 
 
+    <!-- Illustrated title screen; selecting the image opens the character creator. -->
+    <button id="splash-intro" type="button" aria-label="Start Deck Dungeon">
+        <picture class="splash-intro-picture">
+            <source media="(max-width: 700px)" srcset="assets/splash-mobile.jpg">
+            <img src="assets/splash-desktop.jpg" alt="Deck Dungeon 3D — a card-driven dungeon crawler. Tap or click to start.">
+        </picture>
+    </button>
+
     <!-- TITLE / CHARACTER CREATOR SPLASH SCREEN -->
-    <div id="splash-modal" class="fixed inset-0 bg-black/90 flex items-center justify-center p-2 sm:p-4 z-40">
+    <div id="splash-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center p-2 sm:p-4 z-40">
         <div class="doom-panel max-w-2xl w-full max-h-[94dvh] flex flex-col rounded-md shadow-2xl overflow-hidden">
             <!-- Splash Header -->
             <div class="p-3 sm:p-4 bg-[#1c1c22] border-b-2 border-stone-700 text-center">
