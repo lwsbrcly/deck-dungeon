@@ -665,6 +665,12 @@ function toggleSfx() {
 syncSplashModeButton();
 syncSplashSfxButton();
 
+document.getElementById('splash-intro').addEventListener('click', () => {
+    document.getElementById('splash-intro').classList.add('hidden');
+    document.getElementById('splash-modal').classList.remove('hidden');
+});
+
+
 document.getElementById('splash-mode-btn').addEventListener('click', () => {
     sfx.init();
     difficulty = difficulty === 'normal' ? 'hard' : 'normal';
