@@ -652,16 +652,29 @@ function syncSplashModeButton() {
         : 'doom-btn py-1.5 px-2 text-xs sm:text-sm font-bold text-emerald-300 rounded';
 }
 
+// The shared audio button cycles through all four SFX/music combinations.
+const AUDIO_MODES = [
+    { label: 'SFX + MUSIC', sfx: true, music: true },
+    { label: 'BOTH OFF', sfx: false, music: false },
+    { label: 'SFX ONLY', sfx: true, music: false },
+    { label: 'MUSIC ONLY', sfx: false, music: true }
+];
+let audioModeIndex = 0;
+
 function syncSplashSfxButton() {
-    const label = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+    const label = AUDIO_MODES[audioModeIndex].label;
     const splashButton = document.getElementById('splash-sfx-btn');
     const hudButton = document.getElementById('hud-sfx-btn');
     if (splashButton) splashButton.textContent = label;
     if (hudButton) hudButton.textContent = label;
 }
+
 function toggleSfx() {
-    sfx.enabled = !sfx.enabled;
-    if (sfx.enabled) {
+    audioModeIndex = (audioModeIndex + 1) % AUDIO_MODES.length;
+    const mode = AUDIO_MODES[audioModeIndex];
+    sfx.enabled = mode.sfx;
+    music.setEnabled(mode.music);
+    if (mode.sfx) {
         sfx.init();
         sfx.sfxEquip();
     }
