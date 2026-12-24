@@ -13,34 +13,34 @@ export const MONSTER_SPRITES = {
     clubs2: { // Rat
         pixelSize: 0.059,
         pattern: [
-            '.............',
-            '.............',
-            '.............',
-            '.............',
-            '.............',
-            '.............',
-            '.............',
-            '...pp...pp...',
-            '..pbbp.pbbp..',
-            '...bbbbbbb...',
-            '..bbrbbrbbb..',
-            '..bbbbbbbbb..',
-            '..bbpbbbpbb..',
-            '...bwwwwwb...',
-            '...bbbbbbb...',
-            '..bbbbbbbbb..',
-            '..bbbbbbbbbt.',
-            '.bbbbbbbbbb.t',
-            '.b.bbbbbbb.t.',
-            '.b..b...b..t.',
-            '.p..p...p.t..'
+            '.............', //  0 (empty headroom — lowest-level vermin)
+            '.............', //  1
+            '.............', //  2
+            '.............', //  3
+            '.............', //  4
+            '.............', //  5
+            '.............', //  6
+            '.............', //  7
+            '.............', //  8
+            '.............', //  9
+            '.............', // 10
+            '..g...g.....g', // 11 rounded rat ears
+            '.gbg.gbg...g.', // 12 ears & skull
+            '.brbbrgb....g', // 13 head + single-pixel glowing orange eyes
+            'ggbbbbbbb...g', // 14 pointed snout + hunched back + tail tip
+            'bwwbbbbbb..g.', // 15 sharp white incisors + plump body + tail curve
+            '.wwbbbbbdb.g.', // 16 lower jaw + flank + tail
+            '...bb.bbbbg..', // 17 scurrying belly + tail base
+            '...db..dbb...', // 18 short legs
+            '..dgd..ddd...', // 19 tiny claws / paws
+            '.............'  // 20 padding
         ],
         palette: {
-            b: 0x78553b,           // Brown fur
-            p: 0xd69f9a,           // Pink ears/nose/paws
-            w: 0xfef3c7,           // Sharp teeth
-            r: { glow: 0xf97316 }, // Orange eye
-            t: 0xa17c6b            // Tail
+            b: 0x5c3a21,           // Dark brown fur
+            d: 0x3b2618,           // Deep brown shadows & paws
+            g: 0x6b7280,           // Grey fur highlight, ears & long tail
+            r: { glow: 0xf97316 }, // Glowing orange eyes
+            w: 0xe7e5e4            // Sharp white incisors
         }
     },
 
