@@ -199,7 +199,7 @@ let themeLoopToken = 0;
     if (punchSampleBuffer) return Promise.resolve(punchSampleBuffer);
     if (punchSampleLoading) return punchSampleLoading;
 
-    punchSampleLoading = fetch("assets/audio/punch-6.mp3")
+    punchSampleLoading = fetch("2d/assets/audio/punch-6.mp3")
       .then(response => {
         if (!response.ok) throw new Error("Failed to load punch sample");
         return response.arrayBuffer();
