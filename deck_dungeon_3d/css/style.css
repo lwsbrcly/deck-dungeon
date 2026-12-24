@@ -278,6 +278,7 @@ z-index: 5;
 }
 #game-hud .hud-action-row .hud-counters div {
     gap: 0;
+    font-size: 9px !important;
 }
 #game-hud .hud-action-row .hud-counters i {
     height: 12px;
