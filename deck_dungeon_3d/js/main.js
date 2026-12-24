@@ -327,8 +327,17 @@ function beginCardDelay(slotIndex, startedAt, duration = WEAPON_EQUIP_DURATION_M
     );
     if (!targets.length) return;
     const entity = targets.find(object => object.userData.entityVoxel) || null;
+    const animation = entity?.userData.idleAnimation ?? null;
+    const startRotationY = entity?.rotation.y ?? 0;
+    const startPositionY = entity?.position.y ?? 0;
+    // The room's shared idle updater drives entities in room-local space.
+    // Once detached, give this pickup its own continuous timeline instead.
+    if (entity) entity.userData.idleAnimation = null;
     for (const object of targets) scene.attach(object);
-    cardDelayAnimations.push({ targets, entity, startedAt, duration });
+    cardDelayAnimations.push({
+        targets, entity, animation, startRotationY, startPositionY,
+        startedAt, duration
+    });
 }
 
 function beginCardFade(slotIndex, startedAt, duration = 360) {
@@ -1413,18 +1422,18 @@ function animate(now) {
         const delay = cardDelayAnimations[i];
         const elapsed = now - delay.startedAt;
         if (delay.entity) {
-            const animation = delay.entity.userData.idleAnimation;
-            if (animation === 'weapon') {
-                // Keep the current angle when the card is detached for pickup.
-                // Advancing it by delta time preserves the existing spin direction
-                // without resetting its rotation in the new parent space.
-                delay.entity.rotation.y += dt * 1.45;
-                delay.entity.position.y = delay.entity.userData.baseY
-                    + Math.sin(entityT * 2.8 + 1.0) * 0.07;
-            } else if (animation === 'food') {
-                delay.entity.rotation.y += dt * 0.9;
-                delay.entity.position.y = delay.entity.userData.baseY
-                    + Math.sin(entityT * 2.4) * 0.06;
+            const elapsedSeconds = Math.max(0, elapsed) * 0.001;
+            if (delay.animation === 'weapon') {
+                // Continue forward from the exact angle at detachment.
+                delay.entity.rotation.y = delay.startRotationY + elapsedSeconds * 1.45;
+                delay.entity.position.y = delay.startPositionY
+                    + Math.sin(entityT * 2.8 + 1.0) * 0.07
+                    - Math.sin(delay.startedAt * 0.001 * 2.8 + 1.0) * 0.07;
+            } else if (delay.animation === 'food') {
+                delay.entity.rotation.y = delay.startRotationY + elapsedSeconds * 0.9;
+                delay.entity.position.y = delay.startPositionY
+                    + Math.sin(entityT * 2.4) * 0.06
+                    - Math.sin(delay.startedAt * 0.001 * 2.4) * 0.06;
             }
         }
         if (elapsed >= delay.duration) {
