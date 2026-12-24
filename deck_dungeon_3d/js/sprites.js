@@ -29,7 +29,9 @@ export const SPRITES = {
     great_axe: { cardId: 'diamonds9', image: ['./assets/great_axe_outer.png',
                                              './assets/great_axe.png',
                                              './assets/great_axe_outer.png',], pixelSize: 0.018, depth: 1 },
-    greatsword: { cardId: 'diamonds10', image: './assets/greatsword.png', pixelSize: 0.065, depth: 1 }
+    greatsword: { cardId: 'diamonds10', image: './assets/greatsword.png', pixelSize: 0.065, depth: 1 } ,
+    dragon: { cardId: 'clubsA', image: './assets/dragon.png', pixelSize: 0.05, depth: 1 },
+    bone_dragon: { cardId: 'spadesA', image: './assets/bone_dragon.png', pixelSize: 0.025, depth: 1 }
 };
 
 // Adding an entity's cardId here automatically connects it to the renderer.
