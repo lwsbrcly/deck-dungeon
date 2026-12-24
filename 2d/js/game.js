@@ -52,7 +52,7 @@ function applySelectedTheme() {
 
     var canvas = document.querySelector('.game-canvas');
     if (canvas) {
-        canvas.style.backgroundImage = 'url("' + (theme.artwork.background || 'assets/dungeon/background.png') + '")';
+        canvas.style.backgroundImage = 'url("' + (theme.artwork.background || '2d/assets/dungeon/background.png') + '")';
     }
 }
 
@@ -825,7 +825,7 @@ function cardHTML(c, customCornerText) {
     }
     var cardArtwork = (THEMES[selectedTheme || 'dungeon'] && THEMES[selectedTheme || 'dungeon'].artwork)
       ? THEMES[selectedTheme || 'dungeon'].artwork.card
-      : 'assets/dungeon/card.png';
+      : '2d/assets/dungeon/card.png';
     
     return '<div class="card ' + (red ? 'red' : 'black') + ' ' + suitClass + '" style="background-image: url(' + cardArtwork + ');">' +
       '<div class="card-rank"><span class="card-rank-value">' + rankText + '</span><span class="card-rank-suit">' + suitText + '</span></div>' +
@@ -1775,8 +1775,8 @@ function setHealthTileImage(tile, alive) {
   // by the renderer after state has been created.
   var themeKey = (state && state.theme) || selectedTheme || 'dungeon';
   var fileName = alive ? 'hp.png' : 'hp_gone.png';
-  var fallback = 'assets/dungeon/hp/' + fileName;
-  var themed = 'assets/' + themeKey + '/hp/' + fileName;
+  var fallback = '2d/assets/dungeon/hp/' + fileName;
+  var themed = '2d/assets/' + themeKey + '/hp/' + fileName;
 
   // Dungeon is the guaranteed fallback. Other themes can override either
   // HP image independently; a missing themed image falls back to Dungeon.
@@ -2077,16 +2077,16 @@ if (deckEl) {
 var playerTheme = THEMES[selectedTheme || 'dungeon'];
 var playerPanel = document.getElementById('p1Panel');
 if (playerPanel) {
-  playerPanel.style.backgroundImage = 'url("' + (playerTheme && playerTheme.artwork ? playerTheme.artwork.card : 'assets/dungeon/card.png') + '")';
+  playerPanel.style.backgroundImage = 'url("' + (playerTheme && playerTheme.artwork ? playerTheme.artwork.card : '2d/assets/dungeon/card.png') + '")';
 }
 
 if (state.mode === 'coop') {
   ['coopP1Panel', 'coopP2Panel'].forEach(function(id) {
     var panel = document.getElementById(id);
-    if (panel) panel.style.backgroundImage = 'url("' + (playerTheme && playerTheme.artwork ? playerTheme.artwork.card : 'assets/dungeon/card.png') + '")';
+    if (panel) panel.style.backgroundImage = 'url("' + (playerTheme && playerTheme.artwork ? playerTheme.artwork.card : '2d/assets/dungeon/card.png') + '")';
   });
   var duelCard = document.getElementById('duelCard');
-  if (duelCard) duelCard.style.backgroundImage = 'url("' + (playerTheme && playerTheme.artwork ? playerTheme.artwork.card : 'assets/dungeon/card.png') + '")';
+  if (duelCard) duelCard.style.backgroundImage = 'url("' + (playerTheme && playerTheme.artwork ? playerTheme.artwork.card : '2d/assets/dungeon/card.png') + '")';
 }
 
 
@@ -2143,8 +2143,8 @@ var totalRooms = 14;
 // fallback. The connector artwork is intentionally no longer used.
 function getRoomAsset(fileName) {
   var themeKey = (state && state.theme) || selectedTheme || 'dungeon';
-  var fallback = 'assets/dungeon/rooms/' + fileName;
-  var themed = 'assets/' + themeKey + '/rooms/' + fileName;
+  var fallback = '2d/assets/dungeon/rooms/' + fileName;
+  var themed = '2d/assets/' + themeKey + '/rooms/' + fileName;
 
   return themeKey === 'dungeon' ? fallback : themed;
 }
@@ -2181,7 +2181,7 @@ for (var rt = 0; rt < roomTiles.length; rt++) {
 
     tile.onerror = function() {
       this.onerror = null;
-      this.src = 'assets/dungeon/rooms/' + this.dataset.roomFile;
+      this.src = '2d/assets/dungeon/rooms/' + this.dataset.roomFile;
     };
   })(roomTiles[rt]);
 }
