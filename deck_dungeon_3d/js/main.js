@@ -759,6 +759,9 @@ document.getElementById('go-replay-deck-id-btn').addEventListener('click', () =>
 });
 
 function openNewRun(deckId = '') {
+    // Return to the character-creation screen with the opening march.
+    // DungeonMusic preserves the user's current music on/off preference.
+    music.setScene('march');
     // Only an actual string is a Deck ID; ignore accidental DOM event arguments.
     if (typeof deckId !== 'string') deckId = '';
     document.getElementById('gameover-modal').classList.add('hidden');
