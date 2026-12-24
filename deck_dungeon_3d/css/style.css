@@ -247,7 +247,7 @@ z-index: 5;
     padding: 2px 3px;
 }
 #game-hud .hud-action-row .hud-counters small {
-    font-size: 7px !important;
+    font-size: 9px !important;
 }
 #game-hud .hud-action-row .hud-counters strong {
     font-size: 9px !important;
