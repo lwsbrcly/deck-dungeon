@@ -80,33 +80,34 @@ export const MONSTER_SPRITES = {
     clubs4: { // Wolf
         pixelSize: 0.059,
         pattern: [
-            '.............',
-            '.............',
-            '.............',
-            '..b.....b....',
-            '.bbb...bbb...',
-            '.bbbbb.bbb...',
-            '.bbbbbbbbb...',
-            'bbbybbbybb...',
-            'bbbbbbbbbb...',
-            'b..bbbbbbb...',
-            '.w.wbbbbbb...',
-            '...bbbbbbb...',
-            '...bbbbbbb..b',
-            '..bbbbbbbb.b.',
-            '..bbbbbbbbb..',
-            '..bbbbbbbbb..',
-            '..bb.bbb.bb..',
-            '..bb.bbb.bb..',
-            '..bb..b..bb..',
-            '..bb..b..bb..',
-            '.ddd.dd..ddd.'
+            '.............', //  0 (empty headroom — low-level beast)
+            '.............', //  1
+            '.............', //  2
+            '.............', //  3
+            '.............', //  4
+            '.............', //  5
+            '.............', //  6
+            '.d...d.......', //  7 pinned-back wolf ears
+            '.db.bd.......', //  8 ears & brow
+            'gbbgbbg......', //  9 bristling mane & forehead
+            'brbbbrgb.....', // 10 snarling face + single-pixel glowing orange eyes
+            'ggbbgbbb....d', // 11 muzzle bridge & hunched shoulders
+            'bwggwbbbbb.dd', // 12 upper jaw with bared white fangs
+            '.wdbwbbbbdbd.', // 13 lower snarling jaw & dark flank
+            '..dbbbbbbbdd.', // 14 lean chest & ribs
+            '..bb.bbb.bbdd', // 15 muscular haunches
+            '..gb..b..gb.b', // 16 forelegs & hindlegs
+            '..db..d..db.d', // 17 lower legs
+            '..dd..d..dd.d', // 18 claws / paws
+            '.ddd..d.ddd.d', // 19 grounded stance
+            '.............'  // 20 padding
         ],
-        palette: {
-            b: 0x85583a,           // Warm brown coat
-            d: 0x451a03,           // Dark paws
-            w: 0xfef3c7,           // Bared teeth
-            y: { glow: 0xf59e0b }  // Amber glowing eyes
+    palette: {
+            b: 0x5c3a21,           // Dark brown coat
+            d: 0x3b2618,           // Deep brown shadows, ears & paws
+            g: 0x6b7280,           // Grey fur highlight & muzzle shading
+            r: { glow: 0xf97316 }, // Glowing orange eyes
+            w: 0xe7e5e4            // Bared white fangs
         }
     },
 
