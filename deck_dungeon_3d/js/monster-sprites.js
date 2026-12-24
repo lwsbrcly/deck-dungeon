@@ -1,5 +1,5 @@
 /**
- * All 26 unique Scoundrel monster sprites — taller 13x21 base pass.
+ * All 24 unique Scoundrel monster sprites — taller 13x21 base pass.
  * - Clubs (2–A): Living beasts & raiders — greens, browns, oranges, warm tones.
  * - Spades (2–A): Undead & apparitions — blacks, greys, bone-whites, glowing teal eyes.
  *
@@ -437,38 +437,6 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    clubsA: { // Dragon
-        pixelSize: 0.084,
-        pattern: [
-            'o...g...g...o',
-            'oo..gg.gg..oo',
-            'ooo.ggggg.ooo',
-            'ooggrrgrrggoo',
-            'o.ggooooogg.o',
-            '..ggggggggg..',
-            '.oo.gogog.oo.',
-            '.o.ggooogg.o.',
-            '...ggooogg...',
-            '..gggoooogg..',
-            '..gg.ggg.gg..',
-            '.gg..ggg..gg.',
-            '.g..gg.gg..g.',
-            'oo..gg.gg..oo',
-            '....gg.gg....',
-            '....gg.gg....',
-            '...ggg.ggg...',
-            '...oo...oo...',
-            '...oo...oo...',
-            '.............',
-            '.............'
-        ],
-        palette: {
-            g: 0x15803d,           // Deep dragon green scales
-            o: 0xf97316,           // Wings / belly / flame trim
-            r: { glow: 0xfbbf24 }  // Furnace eyes
-        }
-    },
-
     // =========================================================
     // SPADES — UNDEAD (blacks, greys, bone-whites, glowing teal)
     // =========================================================
@@ -867,35 +835,5 @@ export const MONSTER_SPRITES = {
         }
     },
 
-    spadesA: { // Bone Dragon
-        pixelSize: 0.084,
-        pattern: [
-            'w...g...g...w',
-            'ww..ww.ww..ww',
-            'www.wwwww.www',
-            'wwwttwwwttwww',
-            'w.wwgggggww.w',
-            '..w.wwwww.w..',
-            '.w..w.w.w..w.',
-            '.w..wwwww..w.',
-            '...w.w.w.w...',
-            '..www.w.www..',
-            '..w..www..w..',
-            '.w...w.w...w.',
-            '.w..w...w..w.',
-            'w...w...w...w',
-            '....w...w....',
-            '....w...w....',
-            '...ww...ww...',
-            '...w.....w...',
-            '.............',
-            '.............',
-            '.............'
-        ],
-        palette: {
-            w: 0xe5e7eb,           // Bone white
-            g: 0x4b5563,           // Grey wing/rib shadow
-            t: { glow: 0x2dd4bf }  // Eerie teal socket fire
-        }
-    }
+
 };
