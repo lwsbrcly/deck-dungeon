@@ -596,6 +596,8 @@ function performUndo() {
     // Rewind the death presentation as well as the game action: the camera
     // carries the first-person arms, and the red overlay sits above the canvas.
     if (wasTerminalDeath) {
+        music.setScene('ingame');
+        gameOverSfxPlayed = false;
         // Remove any last hit-shake offset before restoring the standing view.
         camera.position.x -= previousDamageShakeX;
         camera.position.y -= previousDamageShakeY;
