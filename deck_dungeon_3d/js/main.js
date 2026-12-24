@@ -1415,11 +1415,14 @@ function animate(now) {
         if (delay.entity) {
             const animation = delay.entity.userData.idleAnimation;
             if (animation === 'weapon') {
-                delay.entity.rotation.y = entityT * 1.45;
+                // Keep the current angle when the card is detached for pickup.
+                // Advancing it by delta time preserves the existing spin direction
+                // without resetting its rotation in the new parent space.
+                delay.entity.rotation.y += dt * 1.45;
                 delay.entity.position.y = delay.entity.userData.baseY
                     + Math.sin(entityT * 2.8 + 1.0) * 0.07;
             } else if (animation === 'food') {
-                delay.entity.rotation.y = entityT * 0.9;
+                delay.entity.rotation.y += dt * 0.9;
                 delay.entity.position.y = delay.entity.userData.baseY
                     + Math.sin(entityT * 2.4) * 0.06;
             }
