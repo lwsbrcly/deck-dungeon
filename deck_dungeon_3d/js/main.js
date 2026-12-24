@@ -1,4 +1,7 @@
 import { initCharacterCreator } from './character-creator.js';
+import { DungeonMusic } from './audio.js';
+
+const music = new DungeonMusic();
 import { ROOM_L, createDungeonScene } from './scene.js';
 import { createDeckFromId, generateDeckId, DECK_SIZE, ROOM_COUNT } from './deck.js';
 import { createGameState, getGameSummary, canFleeRoom, fleeRoom, equipWeapon, discardCard, usePotion, fightMonster, advanceRoom, undoGameAction, getRunLogText, getHpHistory, canWeaponSlay } from './game.js';
@@ -192,6 +195,7 @@ initCharacterCreator({ onEnter: (character) => {
         return false;
     }
 
+    music.setScene('ingame');
     deckIdInput.value = deckId;
     deckIdError.textContent = '';
     deckIdError.classList.add('hidden');
@@ -666,6 +670,7 @@ syncSplashModeButton();
 syncSplashSfxButton();
 
 document.getElementById('splash-intro').addEventListener('click', () => {
+    music.setScene('march');
     document.getElementById('splash-intro').classList.add('hidden');
     document.getElementById('splash-modal').classList.remove('hidden');
 });
@@ -973,6 +978,7 @@ function beginRoomAdvance() {
 
 function showGameOver() {
     const state = playerGame;
+    music.setScene(state.outcome === 'victory' ? 'victory' : 'lament');
     if (!gameOverSfxPlayed) {
         if (state.outcome === 'victory') sfx.sfxVictory();
         else sfx.sfxGameOver();
