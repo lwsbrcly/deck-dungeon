@@ -60,35 +60,52 @@ export const MONSTER_SPRITES = {
     },
 
     clubs3: { // Spider
-        pixelSize: 0.059,
+        pixelSize: 0.04,
         pattern: [
-            '......w......',
-            '......w......',
-            '......w......',
-            '.b....w....b.',
-            'b.b...d...b.b',
-            '.b.b.ddd.b.b.',
-            '..b.ddddd.b..',
-            'b..ddddddd..b',
-            '.b.ddrdrdd.b.',
-            '..bdrdrdrdb..',
-            '...ddddddd...',
-            '..b.dbdbd.b..',
-            '.b..dwdwd..b.',
-            'b...w...w...b',
-            '.b..w...w..b.',
-            '..b..b.b..b..',
-            '..b..b.b..b..',
-            '....b...b....',
-            '.............',
-            '.............',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '.......BBAD.....................',
+            '.....BBCAADB....................',
+            '....BAA...ABB.......D..D........',
+            '...A.......ABA.....BDBDBB.D.....',
+            '............ADA..DBDBBBBDBA.....',
+            '............ABC..BDBBBDDBBBAD...',
+            '.......DB...ACC.CBDBBDBBBCCC....',
+            '.....BBBAC...CA.CBBBBBBBCBCCA...',
+            '...DBBAACC...AA.ACCBCBBCCCCAA...',
+            '..BAA...ACA..AAAAAACCCCCCAACA...',
+            '..BA.....AAABBCBBBAACCAAAACCA...',
+            '.BA......ABDBDBCBBCAAAABDACA....',
+            '.BA......FBBBBFCCCCAACBABBA.....',
+            '.B....CCABGBGJCCACAAAAAAABB.....',
+            '.A...DBAABBBBCCCAAACBDA..ABB....',
+            '.....BA.CHAABBCAADACABB...ABA...',
+            '....BA..EHAAEBAABBAA.ABB...AC...',
+            '...ADA..ECCEEA..CBA...AB...AC...',
+            '...BA...EC.EA...BA....ADA..AC...',
+            '...BA...CC.I....BA.....AC...C...',
+            '...A....C......ADA.....CB...AA..',
+            '..BA...C...I...BA......CB....AA.',
+            '..A............BA......CB.......',
+            '..............BA........AB......',
+            '..............BA.........A......',
+            '.............BA.................',
+            '................................',
+            '................................'
         ],
         palette: {
-            b: 0x5c3a21,           // Dark brown legs
-            d: 0x3b2618,           // Body
-            r: { glow: 0xf97316 }, // Glowing orange eyes
-            w: 0xe7e5e4            // Venomous fangs
+            A: 0x382425, // Dark mauve/rose
+            B: 0x693F33, // mauve/rose
+            C: 0x3C3A3F, // grey
+            D: 0xA9602C, // brown
+            E: 0xF1DEA0, // Pale ivory/sand
+            F: 0xE01E25, // red
+            G: 0xFB4541, // Light red
+            H: 0xCAB178, // Light orange/tan
+            I: 0xD1DA72, // Light gold/yellow
+            J: 0x9F2226 // red
         }
     },
 
