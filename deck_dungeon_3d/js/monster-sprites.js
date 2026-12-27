@@ -834,6 +834,60 @@ export const MONSTER_SPRITES = {
             E: { glow: 0xef4444 }  // Individual crimson glowing eyes
         }
     },
+    spadesA: {//Bone Dragon
+        pixelSize: 0.06,
+        pattern: [
+            '................................',
+            '................................',
+            '...........I.....I..............',
+            '..........IA.....I........QQAAA.',
+            '.........IB.....IA......PQNNNN..',
+            '.........IT...IIAA....PQNNNSS...',
+            '.........PIIAIIBB...IIANNSSS....',
+            '........IIIIIQBD.....ITAPSS.....',
+            '.......AIIDDITBBtt...QANNAAS....',
+            '......IIIDEDIIABD....PNANNNA....',
+            '.....IDIIIIIIDBDttt..PNBNSSNA...',
+            '.....IIIAINNTADtTD...PNNASSSS...',
+            '.....I.I.NNNQADuutt..ANSBSS.....',
+            '..C......NNIPB.TTD..ANNSBS......',
+            '..CC.C..NNIQ..DttDTANNSSSB......',
+            '.CcccC.INIP..QDDIITvNSS.SA......',
+            '.CccC..PQP..TDIADDIINS...A.......',
+            '..CC........TIIIIADIA...........',
+            '...........ttDIADDBDI.......QB...',
+            '..........PtTIAIIBDIAP.....Qt.....',
+            '......PQQttt.ADDDDIDIB.....BT.....',
+            '.....QtTP.....D.AIAID......QB.....',
+            '.....BT.B....AIDIDIDBT......tT.....',
+            '......B.....PTAIDIDtBB.B....IB.....',
+            '...........QPTTPDPTTIBTB.P.QTt.....',
+            '..........QQT..B.BTIIDTBuPtQT......',
+            '...........tt......IID.TttTt........',
+            '............BT......tB.............',
+            '.........QBPPTB......BT.............',
+            '........QBItB.......BITt............',
+            '...................Q.Q.P...........',
+            '................................'
+    ],
+    palette: {
+        S: 0x464C5D, // Slate blue-grey
+        N: 0x2D3441, // Dark navy
+        D: 0x3F4347, // Dark grey
+        C: 0x3DC9E6, // Cyan
+        c: 0x69FCFC, // Light cyan
+        E: 0x01FEFD, // Bright cyan eye
+        I: 0xEDE7D5, // Pale ivory
+        P: 0xDED2BB, // Light sand
+        Q: 0xDFD3C0, // Warm sand
+        T: 0x928269, // Dark tan
+        A: 0xC7B79C, // Medium bone
+        B: 0xC2B297, // Bone shadow
+        t: 0xBBAB90, // Darker bone
+        u: 0xB0A086, // Deep bone shadow
+        v: 0xAEA99D  // Muted bone detail
+    }
+}
 
 
 };
