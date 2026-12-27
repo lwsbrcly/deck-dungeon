@@ -11,36 +11,51 @@ export const MONSTER_SPRITES = {
     // =========================================================
 
     clubs2: { // Rat
-        pixelSize: 0.059,
+        pixelSize: 0.05,
         pattern: [
-            '.............', //  0 (empty headroom — lowest-level vermin)
-            '.............', //  1
-            '.............', //  2
-            '.............', //  3
-            '.............', //  4
-            '.............', //  5
-            '.............', //  6
-            '.............', //  7
-            '.............', //  8
-            '.............', //  9
-            '.............', // 10
-            '..g...g.....g', // 11 rounded rat ears
-            '.gbg.gbg...g.', // 12 ears & skull
-            '.brbbrgb....g', // 13 head + single-pixel glowing orange eyes
-            'ggbbbbbbb...g', // 14 pointed snout + hunched back + tail tip
-            'bwwbbbbbb..g.', // 15 sharp white incisors + plump body + tail curve
-            '.wwbbbbbdb.g.', // 16 lower jaw + flank + tail
-            '...bb.bbbbg..', // 17 scurrying belly + tail base
-            '...db..dbb...', // 18 short legs
-            '..dgd..ddd...', // 19 tiny claws / paws
-            '.............'  // 20 padding
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '..................E........FF...',
+            '...............E.EA.......FD....',
+            '..............ECAECAAC...FD.....',
+            '.......C..AEBAECEAAEC....FD.....',
+            '......AAACEBDBCCEAECCCC..DFD....',
+            '.....AEEAEBDFBCAAAAACCB...DFD...',
+            '....AEEBBABDFBCAAAAAACCB...DF...',
+            '...AEABHBAABBCAAAAAAAACB....FD..',
+            '..BBEEAAEAACCCAAAAACAACCB...DD..',
+            '..BEEBBAAAABCAAAAAABEAACB...FD..',
+            '...IG.BBAACBCEAACABEAAACCB.DFD..',
+            '......BBABBCCAAABCBAAACCBDDFD...',
+            '.....GGABBBCBAAABCBAAACCBDDD....',
+            '.....AAB.BBBBBAACBBBACCC........',
+            '........BBB..AAC.BBBBCCCD.......',
+            '......DDDB..AAAB..BB...DD.......',
+            '.....GGDD..DFFB.DDD...DFD.......',
+            '..........GGDG.......GGDG.......',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................'
         ],
         palette: {
-            b: 0x5c3a21,           // Dark brown fur
-            d: 0x3b2618,           // Deep brown shadows & paws
-            g: 0x6b7280,           // Grey fur highlight, ears & long tail
-            r: { glow: 0xf97316 }, // Glowing orange eyes
-            w: 0xe7e5e4            // Sharp white incisors
+            A: 0x725640, // brown
+            B: 0x3B2721, // Dark mauve/rose
+            C: 0x5A3D2F, // brown
+            D: 0xA6675E, // red
+            E: 0x986C49, // brown
+            F: 0xCF9188, // Light red
+            G: 0xE9DBAC, // Pale ivory/sand
+            H: 0xFA1D24, // red
+            I: 0xF5ECC8 // Pale ivory/sand
         }
     },
 
