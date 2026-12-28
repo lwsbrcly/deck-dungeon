@@ -423,7 +423,6 @@ export const MONSTER_SPRITES = {
 
     clubs10: { // Dark Wizard
         pixelSize: 0.044,
-        {
         pattern: [
             '................................',
             '................................',
