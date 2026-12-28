@@ -422,34 +422,54 @@ export const MONSTER_SPRITES = {
     },
 
     clubs10: { // Dark Wizard
-        pixelSize: 0.064,
+        pixelSize: 0.044,
+        {
         pattern: [
-            '.....ddd.....',
-            '....ddddd....',
-            '...ddddddd...',
-            '..dbdddddbd..',
-            '..dbodddobd..',
-            '..dbdooodbd..',
-            '...ddddddd...',
-            '..ddbbbbbdd..',
-            '.ddbbbbbbbdd.',
-            '.ddbbbbbbbdd.',
-            'dd.bbbbbbb.oo',
-            'dd.bbbbbbb.oo',
-            '...bbbbbbb.o.',
-            '...bbbbbbb...',
-            '...ddddddd...',
-            '...dd...dd...',
-            '...dd...dd...',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '..............AAAA..............',
+            '............AAAAAAAA............',
+            '...........AAAAAAACAA....CC.....',
+            '......H....ADDDAAACB....CDDC....',
+            '..........ABDDDDAACC....CDCB....',
+            '....H.....ABGDDGDACCC....CB.....',
+            '.....GG...ABJFFJCDACC....B......',
+            '....GKHG..ABEEEIDDACC.....B.....',
+            '....GHHG...AEDDEDDABC.....B.....',
+            '.....GG....BDEEDDABAAA...C......',
+            '..........AAEEEEDCAABBB..B......',
+            '....F.F...BBDEEDDABBAACAAB......',
+            '.....FFFAACCDEEDCBCCCAAAFFF.....',
+            '.......BAAACCEDDCAACBCAABFF.....',
+            '.......BAACCBDDCAAACBCCABB......',
+            '.......BAC.BBACAAACBBBCABI......',
+            '........C..BBBBBBBBCBB.CBI......',
+            '..........ABBABCBACCCB...I......',
+            '.........ABBAABABAACCB...B......',
+            '........ABBBAABACBAACC..C.......',
+            '.......ABBBAAAAAABAACC..C.......',
+            '......ABBBBAACACAAAACCC.B.......',
+            '......A..BBAACACCACAACC.B.......',
+            '...........AACAACAACACC.B.......',
+            '..........CCAACAACCAAACCB.......',
+            '..........BBBBAAAAABBBB.B.......',
+            '................................'
         ],
         palette: {
-            d: 0x3b2618,           // Dark cloak
-            b: 0x5c3a21,           // Inner robe
-            o: { glow: 0xf97316 }  // Glowing orange eyes & magic orb
+            A: 0x613D22, // brown
+            B: 0x3F2715, // Dark brown
+            C: 0x50301B, // brown
+            D: 0x1C1C1A, // Black
+            E: 0x2E2E2E, // Dark grey
+            F: 0xF3B481, // Light orange/tan
+            G: 0xCB3032, // red
+            H: 0xFE5253, // Light red
+            I: 0x523627, // brown
+            J: 0xFBEEBA, // Pale ivory/sand
+            K: 0xFD906A // Light red
         }
     },
 
