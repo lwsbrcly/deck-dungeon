@@ -473,37 +473,58 @@ export const MONSTER_SPRITES = {
     },
 
     clubsJ: { // Minotaur
-        pixelSize: 0.069,
+        pixelSize: 0.05,
         pattern: [
-            'w...........w',
-            'ww.........ww',
-            'www..bbb..www',
-            '.wwbbbbbbbww.',
-            '..bbybbbybb..',
-            '..bbbbbbbbb..',
-            '...bwwwwwb...',
-            '.gbbbbbbbbbg.',
-            'ggbbbbbbbbbgg',
-            'ggbbobbbobbgg',
-            'gg.bbbbbbb.gg',
-            'gg.bbbbbbb.gg',
-            '...bbbbbbb...',
-            '...bb...bb...',
-            '...bb...bb...',
-            '...bb...bb...',
-            '...bb...bb...',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '..........D.......D.............',
+            '.........DH........D............',
+            '.........DD........DH...........',
+            '.........HDDDABBDDDDH...........',
+            '..........HHAAAADDHH............',
+            '...........AAAAABHC.............',
+            '.I..K.G...BABAACBBAAC...........',
+            '.IG.GGGG...CACNBABCCB...........',
+            '.IGGLGGG..JJJAAAABBBBBB.........',
+            '.IGGGGL...CJCJAAACBBBAAB........',
+            '.IGG.EE...OPBCACCBBBAAAAB.......',
+            '..IG..E....AAACCBBAABAAABB......',
+            '...I..KE....CCBBBAAAAAABBA......',
+            '......KE....ABAAAAAAACAAAAB.....',
+            '......AAA..AACAABAAACBCAAAAB....',
+            '......ABABABABCBABBBBBC.BAAB....',
+            '......AACBAABB.ABAABBB..AABB....',
+            '.......BEBBBB..BABBBBF..BAB.....',
+            '........E.....FFEEEFFF.AAAB.....',
+            '........KE...AAEFFFEFFFBAAB.....',
+            '............AAAFEFEFBBF.BB......',
+            '...........AAABCEEEFAAB.........',
+            '...........AABBBFEFBAAAB........',
+            '............BBC..E..AABBB.......',
+            '.............BBB.....BBBB.......',
+            '............AAB........BB.......',
+            '...........DAAB.......AAAB......',
+            '..........DHDH........DMDM......',
+            '................................'
         ],
         palette: {
-            w: 0xfef3c7,           // Curling horns & muzzle
-            b: 0x78350f,           // Bull fur
-            g: 0x5c3a21,           // Shaded muscle
-            y: { glow: 0xf97316 }, // Burning eyes
-            o: 0xf59e0b,           // Brass nose/belt ring
-            d: 0x292524            // Hooves
+            A: 0xA7482D, // red
+            B: 0x843320, // red
+            C: 0x5D2518, // mauve/rose
+            D: 0xE8CB94, // Light orange/tan
+            E: 0x7B4D2D, // brown
+            F: 0x4D2C1D, // brown
+            G: 0x8E97A0, // Light blue
+            H: 0xC2A16C, // Light orange/tan
+            I: 0xB6BDC3, // Light grey
+            J: 0xCA6848, // red
+            K: 0x9E6939, // brown
+            L: 0x6C737E, // blue
+            M: 0xB58750, // orange/tan
+            N: 0xF2552A, // red
+            O: 0xE19A47, // Light orange/tan
+            P: 0xEAB730 // gold/yellow
         }
     },
 
