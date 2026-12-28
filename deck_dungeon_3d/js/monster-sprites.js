@@ -529,70 +529,153 @@ export const MONSTER_SPRITES = {
     },
 
     clubsQ: { // Ogre
-        pixelSize: 0.074,
+        pixelSize: 0.05,
         pattern: [
-            '.............',
-            '...ggggggg...',
-            '..ggggggggg..',
-            '..ggygggygg..',
-            '..ggggggggg..',
-            '.gwgwggwgwgg.',
-            '.ggggggggggg.',
-            'ggggggggggggg',
-            'ggbbbbbbbbbgg',
-            'ggbbbbbbbbbgg',
-            'ggbbbbbbbbbgg',
-            'ggbbbbbbbbbgg',
-            'gg.bbbbbbb.gg',
-            '...bbbbbbb...',
-            '...ggg.ggg...',
-            '...ggg.ggg...',
-            '...ggg.ggg...',
-            '...bbb.bbb...',
-            '..bbbb.bbbb..',
-            '..dddd.dddd..',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '.............AAAB...............',
+            '............AAAABB..............',
+            '...EE......AAAAAABAA............',
+            '..EEEC....AABADDAABA............',
+            '..EECC.....DADHAABADB...........',
+            '..CEECC....ABAAABADBBBBB........',
+            '..CEECC...GAAAGAADBBAAABB.......',
+            '...CEEC...GGDDGDADBAAAAAB.......',
+            '...CEEC...AAAAAADBAAAAAABB......',
+            '....CEE....DDDDDBAAABAABBAB.....',
+            '....CCE....BDBBBAAAAADAAAAB.....',
+            '.....CEC..BBDAABAAAADDAAABAB....',
+            '......CAA.BBDBBABBBBBBDBBAAB....',
+            '.....ABABAABDAAAAAABBBD.AAAB....',
+            '.....BBDBBBBBAAAAAAABBD.AABB....',
+            '.....AADBBB.BAAAAAAABBDAAAB.....',
+            '......BCC...BAABAAABBFABAAB.....',
+            '.......EC...CFBBBBBFFFBAAAB.....',
+            '...........CCCFFFFFCCFFBBB......',
+            '..........AAAFCFCFCCFBBF........',
+            '..........AAABCCFCCFBAAB........',
+            '..........BABB.CCCF.BAABB.......',
+            '...........BBB..C....BBBB.......',
+            '...........BBB.......BBBB.......',
+            '..........AAAB........BAAB......',
+            '.........ABABB........ABAB......',
+            '................................'
         ],
         palette: {
-            g: 0x4d7c0f,           // Thick green hide
-            y: { glow: 0xfacc15 }, // Beady eyes
-            w: 0xfef3c7,           // Tusks
-            b: 0x78350f,           // Hide belt / tunic
-            d: 0x451a03            // Heavy feet
+            A: 0x5D7430, // green
+            B: 0x3A4D20, // green
+            C: 0x532F15, // brown
+            D: 0x2A3A16, // Dark green
+            E: 0x7A4920, // brown
+            F: 0x392615, // Dark brown
+            G: 0xEEE3A6, // Pale ivory/sand
+            H: 0xFAB225 // orange/tan
         }
     },
 
     clubsK: { // Giant
-        pixelSize: 0.1,
+        pixelSize: 0.07,
         pattern: [
-            '....ggggg....',
-            '...ggggggg...',
-            '...gygggyg...',
-            '...ggggggg...',
-            '....ggggg....',
-            '.gbbbbbbbbbg.',
-            'ggbbbbbbbbbgg',
-            'ggbbbbbbbbbgg',
-            'ggbbbbbbbbbgg',
-            'gg.bbooobb.gg',
-            'gg.ooobooo.gg',
-            '...bbooobb...',
-            '...bbbbbbb...',
-            '...bb...bb...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '.dddd...dddd.',
-            '.............'
+            '................................',
+            '................................',
+            '.......................HAA......',
+            '.....................IHFAAA.....',
+            '............AAAA....HFFFFAA.....',
+            '...........AAAEAE...FHFHEEE.....',
+            '...........CACCEEE..HHAEI.......',
+            '...........CCCACEE...AEIMI......',
+            '...........EDECCEC......MM......',
+            '...........CDCCDECAJJJ...MI.....',
+            '...........AAACAEDHJNNL..ICC....',
+            '..........HACCAAEDJJNJJL.CDCC...',
+            '.........HHAAAAEDDJJJJLL.DDCC...',
+            '.........HBBAEEDDABLLLCCBBDII...',
+            '.........DABBADDABBAADCCBBAIMI..',
+            '........CCDBBBAABBBBADDCBBA.II..',
+            '.......BCCCABBBABBBAAEDDDAA.....',
+            '.....CCBBDDDABBBBAABAA..DD......',
+            '....CDCDBAD.BBBBBBBAAA..........',
+            '....CCDDAA...EAAABAAEE..........',
+            '....CCDD....BAEFFEEEAA..........',
+            '.....DD....BBBAAAAABAAA.........',
+            '...........GGBBABBBBEAA.........',
+            '..........KKKEBBBBBEGGG.........',
+            '..........KKGGGBBBEGKKG.........',
+            '..........GKGG.....GKKGG........',
+            '..........FAFF......GGGF........',
+            '..........AFA........FFA........',
+            '.........FFAA.........AAA.......',
+            '........FFFFA.........FFFA......',
+            '................................',
+            '................................'
         ],
         palette: {
-            g: 0x65a30d,           // Mossy giant skin
-            y: { glow: 0xf97316 }, // Glowing eyes
-            b: 0x5c3a21,           // Tunic
-            o: 0xd97706,           // Belt plates
-            d: 0x292524            // Boots
+            A: 0x61351C, // brown
+            B: 0x834C26, // brown
+            C: 0xE99B6B, // Light orange/tan
+            D: 0xD17949, // orange/tan
+            E: 0x4A2814, // Dark brown
+            F: 0x975A2E, // brown
+            G: 0x573820, // brown
+            H: 0x784322, // brown
+            I: 0x572E10, // brown
+            J: 0x89929B, // blue
+            K: 0x785132, // brown
+            L: 0x6D757F, // blue
+            M: 0x7E4419, // brown
+            N: 0xB7C0C7 // Light grey
+        }
+    },
+    clubsA: { // Dragon
+        pixelSize: 0.06,
+        pattern: [
+            '................................',
+            '................................',
+            '...........D.....D..............',
+            '..........DE.....D........AAAAB.',
+            '.........DE.....DE......AABBBB..',
+            '.........DB...DDEE....AABBCCC...',
+            '.........BAABDDEE....DABCCAA....',
+            '........AAAAABEB.....ACCCAAA....',
+            '.......AAAFFCABBBB....AFFAAA....',
+            '.......BAFJFAAAAB.....AFAHHA....',
+            '.....ACAAAAAAABBCBB...AHAAAHA...',
+            '.....ACAAAFFAAACBB....AFAAAAC...',
+            '.....A.DFFFAACBBCCB..ACCHAA.....',
+            '..G.....FCFAABECACC.ACCAHA......',
+            '..GG.G..FCAABEEEAACCCCAAAC......',
+            '.GIIIG.DFDA..EEDAAABCCAAAC......',
+            '.GIIG...AA...DDEAAAABC...B......',
+            '..GG........DEEDAAAAB...........',
+            '...........BDDDDABAAA.......AB..',
+            '..........CBEDDECCBAAA.....AB...',
+            '......AAAACBDDDBBBAAAB.....AB...',
+            '.....ABCA...DDBABAAABCC....AAB..',
+            '.....E..E...EDBBDBABCCC.....AB..',
+            '...........ABDDDBDBBAACCB..AAB..',
+            '..........AABEDDEBBAAACBCCAACB..',
+            '..........AACBEEEEBAAACBCCCCE...',
+            '..........ACCBBBEEBAACCBEEEE....',
+            '...........BCC.....CCCC.........',
+            '.........BBCCC......BCC.........',
+            '........DBAAC......BCACC........',
+            '...................DBDBE........',
+            '................................'
+        ],
+        palette: {
+            A: 0xD02A24, // red
+            B: 0x841A20, // red
+            C: 0x901920, // red
+            D: 0xEDCD80, // Light gold/yellow
+            E: 0xCA9A59, // orange/tan
+            F: 0x5B191F, // mauve/rose
+            G: 0xEB5620, // red
+            H: 0x63161F, // red
+            I: 0xFCB01F, // orange/tan
+            J: 0xF4811A // orange/tan
         }
     },
 
