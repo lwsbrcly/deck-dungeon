@@ -1,5 +1,5 @@
 /**
- * All 24 unique Scoundrel monster sprites — taller 13x21 base pass.
+ * All 26 unique Scoundrel monster sprites — 32x32
  * - Clubs (2–A): Living beasts & raiders — greens, browns, oranges, warm tones.
  * - Spades (2–A): Undead & apparitions — blacks, greys, bone-whites, glowing teal eyes.
  *
@@ -310,73 +310,114 @@ export const MONSTER_SPRITES = {
         }
     },
     clubs8: { // Bandit
-        pixelSize: 0.064,
+        pixelSize: 0.044,
         pattern: [
-            '.............',
-            '....ddddd....',
-            '...ddddddd...',
-            '..dbybbbybd..',
-            '..dbdddddbd..',
-            '...bbbbbbb...',
-            '..bbbbbbbbb..',
-            '.dbbbbbbbbbd.',
-            '.d.bbobobb.s.',
-            '.d.bbbbbbb.s.',
-            '.d.bbbbbbb.s.',
-            '...bbbbbbb.s.',
-            '...bbbbbbb.w.',
-            '...bb...bb...',
-            '...bb...bb...',
-            '...dd...dd...',
-            '...dd...dd...',
-            '...dd...dd...',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '.........F......AAAB............',
+            '.........F....AAAAABB...........',
+            '........FAC..AAAAAAABB..........',
+            '.......FA..CAABBAAAAB...........',
+            '......FA....CBGGGAAAB...J.......',
+            '......FA....ACHHBBAAAB..JMJ.....',
+            '.....FA.....ABCHKHGAAB..MJJ.....',
+            '.....FA.....AKICIIKABB.BCM......',
+            '.....FA.....AIIICKKABBDBBB......',
+            '...N.FA......BKIICBBBAADD.......',
+            '..NNCCCCCCCCCCCCCCHHHBBBH.......',
+            '...P.HHGBBHGBABIJJGHHBBBHG......',
+            '.....HGGBBGGBBABBCBGGBBBG.......',
+            '.....AA.....BEAACEABBBDD........',
+            '.....FA.......BCAEEABBD.........',
+            '.....FA.......CAAAEEEED.........',
+            '......FA.....C.LOOOLLL..........',
+            '......FA....C.AABBBBBB..........',
+            '.......FA..C.AAAADAAABB.........',
+            '........FAC..EDADDDADD..........',
+            '.........F..EEEDD..DEED.........',
+            '.........F..EEDD...DDEDD........',
+            '............DDD.....DDDB........',
+            '............AAB......AAE........',
+            '............EEE.......EEE.......',
+            '...........AAAE.......AAE.......',
+            '................................',
+            '................................'
         ],
         palette: {
-            d: 0x451a03,           // Hood / mask / boots
-            b: 0x78350f,           // Battered leathers
-            y: { glow: 0xf59e0b }, // Sharp eyes
-            o: 0xd97706,           // Belt buckle
-            s: 0x9ca3af,           // Blade
-            w: 0xfef3c7            // Hilt
+            A: 0x815028, // brown
+            B: 0x683F25, // brown
+            C: 0xC6A477, // Light orange/tan
+            D: 0x4A2E26, // mauve/rose
+            E: 0x4F3019, // brown
+            F: 0xAB6D3C, // orange/tan
+            G: 0xD0895F, // Light orange/tan
+            H: 0xF8BB88, // Light orange/tan
+            I: 0x373737, // grey
+            J: 0xE9DEC2, // Pale ivory/sand
+            K: 0x1A1A19, // Black
+            L: 0x6D311A, // red
+            M: 0xA58762, // orange/tan
+            N: 0xD7D8D2, // Pale grey
+            O: 0x874022, // red
+            P: 0xAEB1B1 // Light grey
         }
     },
 
     clubs9: { // Gladiator
-        pixelSize: 0.064,
+        pixelSize: 0.044,
         pattern: [
-            '.....ooo.....',
-            '....ooooo....',
-            '...bbbbbbb...',
-            '..bbybbbybb..',
-            '..bbbbbbbbb..',
-            '...bobobob...',
-            '..obbbbbbbo..',
-            '.gboooooobgs.',
-            '.gbbbbbbbbgs.',
-            '.gb.bbbbb.gs.',
-            '..g.bbbbb..s.',
-            '...bbbbbbb.s.',
-            '...bbbbbbb.w.',
-            '...bb...bb...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '...bb...bb...',
-            '...bb...bb...',
-            '..ooo...ooo..',
-            '..ddd...ddd..',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '...........IIHI.....KK..........',
+            '...........IIHIHI...JKK.........',
+            '............IIHHIH..JJK.........',
+            '.............ABBHH...JJK........',
+            '............AGAABHH...JJK.......',
+            '...........AGAGAABH....JJK......',
+            '..........AGGGAAABH.....JKM.....',
+            '.........ABBBBGGAB.......MM.....',
+            '..........BLALLBBB......MDDD....',
+            '..........ALALGABAB......DFD....',
+            '..........AGLGAABCAGA...CEFCM...',
+            '......GGB..GLGABFCAAABDCECC.M...',
+            '.....GBBAB.DDBBFDECBBDDECC......',
+            '....GBAABABDFDDDEEDFFFFFC.......',
+            '...GBGAAABABFDDEEDDFF...........',
+            '...GBAOBABAB.FEEFFFF............',
+            '...ABAABABAB..CDDDFF............',
+            '...ABAAAABAB..CEEECC............',
+            '....ABAABAB..ECCCCCNC...........',
+            '.....ABBAB..ENECECENCC..........',
+            '......AAB..DDNECEPENFC..........',
+            '..........DDDFCEENEFDF..........',
+            '..........EDF..EE..FDFC.........',
+            '..........EEC.......CCE.........',
+            '..........CCF........CCC........',
+            '.........DEDC........FDF........',
+            '........CCCCC........CCC........',
+            '................................'
         ],
         palette: {
-            o: 0xd97706,           // Bronze crest & trim
-            b: 0x78350f,           // Battered armor
-            g: 0x4d7c0f,           // Skin
-            y: { glow: 0xfde047 }, // Eyes behind visor
-            s: 0xa8a29e,           // Gladius blade
-            w: 0xfef3c7,           // Hilt
-            d: 0x451a03            // Sandals
+            A: 0xCF8F42, // orange/tan
+            B: 0x98642B, // brown
+            C: 0x6E4124, // brown
+            D: 0xFABC89, // Light orange/tan
+            E: 0x985731, // brown
+            F: 0xDA8B64, // Light orange/tan
+            G: 0xEDB56A, // Light orange/tan
+            H: 0x99262C, // red
+            I: 0xC83838, // red
+            J: 0x95999D, // Light grey
+            K: 0xD1D1D1, // Pale grey
+            L: 0x583A22, // brown
+            M: 0xA06B43, // brown
+            N: 0x852A2A, // red
+            O: 0xF7D192, // Light orange/tan
+            P: 0x7B3926 // red
         }
     },
 
