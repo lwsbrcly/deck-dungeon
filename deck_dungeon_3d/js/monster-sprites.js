@@ -21,6 +21,11 @@ export const MONSTER_SPRITES = {
             '................................',
             '................................',
             '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
             '..................E........FF...',
             '...............E.EA.......FD....',
             '..............ECAECAAC...FD.....',
@@ -39,11 +44,6 @@ export const MONSTER_SPRITES = {
             '......DDDB..AAAB..BB...DD.......',
             '.....GGDD..DFFB.DDD...DFD.......',
             '..........GGDG.......GGDG.......',
-            '................................',
-            '................................',
-            '................................',
-            '................................',
-            '................................',
             '................................'
         ],
         palette: {
@@ -62,6 +62,7 @@ export const MONSTER_SPRITES = {
     clubs3: { // Spider
         pixelSize: 0.04,
         pattern: [
+            '................................',
             '................................',
             '................................',
             '................................',
@@ -92,7 +93,6 @@ export const MONSTER_SPRITES = {
             '..............BA........AB......',
             '..............BA.........A......',
             '.............BA.................',
-            '................................',
             '................................'
         ],
         palette: {
@@ -111,35 +111,48 @@ export const MONSTER_SPRITES = {
 
     clubs4: { // Wolf
         pixelSize: 0.059,
+        {
         pattern: [
-            '.............', //  0 (empty headroom — low-level beast)
-            '.............', //  1
-            '.............', //  2
-            '.............', //  3
-            '.............', //  4
-            '.............', //  5
-            '.............', //  6
-            '.d...d.......', //  7 pinned-back wolf ears
-            '.db.bd.......', //  8 ears & brow
-            'gbbgbbg......', //  9 bristling mane & forehead
-            'brbbbrgb.....', // 10 snarling face + single-pixel glowing orange eyes
-            'ggbbgbbb....d', // 11 muzzle bridge & hunched shoulders
-            'bwggwbbbbb.dd', // 12 upper jaw with bared white fangs
-            '.wdbwbbbbdbd.', // 13 lower snarling jaw & dark flank
-            '..dbbbbbbbdd.', // 14 lean chest & ribs
-            '..bb.bbb.bbdd', // 15 muscular haunches
-            '..gb..b..gb.b', // 16 forelegs & hindlegs
-            '..db..d..db.d', // 17 lower legs
-            '..dd..d..dd.d', // 18 claws / paws
-            '.ddd..d.ddd.d', // 19 grounded stance
-            '.............'  // 20 padding
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '......B...B..BB.................',
+            '......BBBAABBAABB...............',
+            '.....BAAABABAACABBB.............',
+            '....BAACAABCAAACAAABBBB.........',
+            '....BCBFAAABCAAAACAAAAAB......A.',
+            '..BBAAAAADAABCAAAAAAAAAACC...AB.',
+            '..BAABBDDDDBCAAAAAAACAAABCCCAAB.',
+            '...EE.BBDDBCCAAAABACBAAABBCAAB..',
+            '.....BBABBDDCCAAABCCBAAAB.BBB...',
+            '....EEAB.BBDDBAAABCBBAAAB.......',
+            '....BBB..BBBBBBAABBBBBAAAB......',
+            '.........CCB..BAB.CCC.BBAAB.....',
+            '........CCB..BAAB..CC...BAB.....',
+            '......CCCC...BAB.CCC....BAB.....',
+            '.....ECEC...AAAB.......EAEB.....',
+            '...........EAEC.................',
+            '................................'
         ],
-    palette: {
-            b: 0x5c3a21,           // Dark brown coat
-            d: 0x3b2618,           // Deep brown shadows, ears & paws
-            g: 0x6b7280,           // Grey fur highlight & muzzle shading
-            r: { glow: 0xf97316 }, // Glowing orange eyes
-            w: 0xe7e5e4            // Bared white fangs
+        palette: {
+            A: 0x887B6B, // orange/tan
+            B: 0x524942, // grey
+            C: 0x6B6358, // brown
+            D: 0xB4ACA1, // Light orange/tan
+            E: 0xF1E7C3, // Pale ivory/sand
+            F: 0xFB252C // red
         }
     },
 
