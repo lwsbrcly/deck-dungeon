@@ -231,15 +231,18 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     entity.userData.facingRotationY = flipForView ? Math.PI : 0;
     entity.rotation.y = entity.userData.facingRotationY;
 
-    // Only monsters use measured floor alignment. Pickups retain their
-    // authored vertical offsets so weapons don't sink into the floor.
+    // Keep monster positioning tied to the full authored sprite canvas,
+    // not its lowest visible voxel. Transparent rows at the bottom are
+    // intentional artwork spacing (for example, the ghost's float gap).
+    // Pickups retain their authored vertical offsets.
     let baseY = 1.05;
     if (entry.type === 'monster') {
-      entity.position.set(SLOT_X[index], 0, cardZ);
-      entity.updateMatrixWorld(true);
-      const floorBounds = new THREE.Box3().setFromObject(entity);
-      // Leave a small clearance so the downward bob never clips the floor.
-      baseY = floorBounds.isEmpty() ? 0.05 : -floorBounds.min.y + 0.05;
+      const sprite = getSpriteForCard(entry.id);
+      const canvasRows = sprite?.pattern?.length || 32;
+      const pixelSize = sprite?.pixelSize || 0.04;
+      // Sprite rows are centered around the entity origin; half the canvas
+      // height places the canvas bottom at floor level. Keep bob clearance.
+      baseY = (canvasRows * pixelSize) / 2 + 0.05;
     }
     entity.position.set(SLOT_X[index], baseY, cardZ);
     entity.userData.cardId = card.id;
