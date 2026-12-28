@@ -842,34 +842,56 @@ export const MONSTER_SPRITES = {
     },
 
     spades6: { // Zombie
-        pixelSize: 0.059,
+        pixelSize: 0.04,
         pattern: [
-            '.............',
-            '....ggggg....',
-            '...ggggggg...',
-            '..ggtgggtgg..',
-            '...ggdgdgg...',
-            '...ggggggg...',
-            '....ggggg....',
-            '..ddddddddd..',
-            '.ggdddddddgg.',
-            '.g.ddddddd.g.',
-            '.g.ddddddd.g.',
-            '...ddddddd...',
-            '...dd...dd...',
-            '...dd...dd...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '...dd...dd...',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '.............',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '.............HHC................',
+            '............HHHAACC.............',
+            '...........HAHAAHHC.............',
+            '...........AAAAAACCC............',
+            '...........AAAFFACAA............',
+            '...........GCAFLFAGA............',
+            '...........AAHAGAGG.............',
+            '............AAAAFGCCH...........',
+            '....AA......ACCAGFCHBB..........',
+            '...FFFA.....BAAAFFCBBBB.........',
+            '.....FAAAAABBBBCFCBBBBBB........',
+            '....G.KKGGAGCCBBCBBBCBGA........',
+            '..........BCC.BBBBBBCCGAA.......',
+            '...........C...CCBFFCC.AG.......',
+            '...............BBCBFCC.AA.......',
+            '...............BDBBBCC.AA.......',
+            '...............DEDBCDC.AAA......',
+            '..............EEEDDEED.AAA......',
+            '.............EEED..EED..A.......',
+            '.............AED...EMD..........',
+            '.............EED...EADD.........',
+            '.............EID....DDID........',
+            '.............II.....D.IDD.......',
+            '............NDD.......DDD.......',
+            '...........JJJD......JJD........',
+            '................................'
         ],
         palette: {
-            g: 0x6b7280,           // Dead grey flesh
-            d: 0x1f2937,           // Torn burial rags
-            t: { glow: 0x2dd4bf }  // Teal eyes
+            A: 0xA7C3D4, // Light cyan
+            B: 0x333C45, // blue
+            C: 0x242B33, // Dark grey
+            D: 0x332E2A, // Dark grey
+            E: 0x3E352C, // brown
+            F: 0x6B8FA2, // cyan
+            G: 0x87A7BB, // Light cyan
+            H: 0x2E353D, // grey
+            I: 0x81796E, // orange/tan
+            J: 0x575048, // grey
+            K: 0x8FAFC4, // Light cyan
+            L: 0xEEECC2, // Pale ivory/sand
+            M: 0x7599AC, // cyan
+            N: 0x787066 // brown
         }
     },
 
