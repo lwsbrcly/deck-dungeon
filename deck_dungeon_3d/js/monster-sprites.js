@@ -197,7 +197,7 @@ export const MONSTER_SPRITES = {
             C: 0x58361B, // brown
             D: 0x996C45, // brown
             E: 0xADB6BD, // Light grey
-            F: 0xFCAA22, // orange/tan
+            F: { glow: 0xFCAA22 }, // orange
             G: 0xF6E8BB // Pale ivory/sand
         }
     },
@@ -250,7 +250,7 @@ export const MONSTER_SPRITES = {
             I: 0x33241D, // Dark brown
             J: 0xD4D1BE, // Pale ivory/sand
             K: 0xEFE2A9, // Pale ivory/sand
-            L: 0xF1A928 // orange/tan
+            L: { glow: 0xF1A928 } // orange
         }
     },
 
@@ -272,11 +272,11 @@ export const MONSTER_SPRITES = {
             '.........AAAAAACAALG...AAA......',
             '.........BABPBAABA.....ABA......',
             '.........ABAAAAAAFFCC..BAA......',
-            '........KAAAKAABFFCCFF.CCD......',
+            '....I...KAAAKAABFFCCFF.CCD......',
             '........KKBBKBABFCCFAABACD......',
             '.....I..AAAAAAABECFAAAAABD......',
-            '....I....AAAABBAECABBAAB.DD.....',
-            '..........BFEBACKAABBFF...D.....',
+            '....IM...AAAABBAECABBAAB.DD.....',
+            '.....M....BFEBACKAABBFF...D.....',
             '....A.A..BBBNCNABBBBFFF...D.....',
             '....ABBACABB.AAAAAABFF....D.....',
             '.....AAAEBB..CABAABEF.....DD....',
