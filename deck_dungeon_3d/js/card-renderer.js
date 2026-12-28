@@ -235,7 +235,6 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     // Only monsters use measured floor alignment. Pickups retain their
     // authored vertical offsets so weapons don't sink into the floor.
     let baseY = 1.05;
-    if (card.id === 'clubs4') baseY = 0.9;
     if (entry.type === 'monster') {
       entity.position.set(SLOT_X[index], 0, cardZ);
       entity.updateMatrixWorld(true);
