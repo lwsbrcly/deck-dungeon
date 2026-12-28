@@ -54,7 +54,7 @@ export const MONSTER_SPRITES = {
             E: 0x986C49, // brown
             F: 0xCF9188, // Light red
             G: 0xE9DBAC, // Pale ivory/sand
-            H: 0xFA1D24, // red
+            H: { glow: 0xFA1D24 }, // red
             I: 0xF5ECC8 // Pale ivory/sand
         }
     },
@@ -151,7 +151,7 @@ export const MONSTER_SPRITES = {
             C: 0x6B6358, // brown
             D: 0xB4ACA1, // Light orange/tan
             E: 0xF1E7C3, // Pale ivory/sand
-            F: 0xFB252C // red
+            F: { glow: 0xFB252C } // red
         }
     },
 
