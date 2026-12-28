@@ -896,68 +896,106 @@ export const MONSTER_SPRITES = {
     },
 
     spades7: { // Ghoul
-        pixelSize: 0.059,
+        pixelSize: 0.044,
         pattern: [
-            '.............',
-            '....ggggg....',
-            '...ggggggg...',
-            '..ggtgggtgg..',
-            '...ggwwwgg...',
-            '....ggggg....',
-            '.w..ggggg..w.',
-            'ww.gdddddg.ww',
-            '.g.ddddddd.g.',
-            '...ddddddd...',
-            '...dd...dd...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '...dd...dd...',
-            '..w.w...w.w..',
-            '.w.w.....w.w.',
-            '.............',
-            '.............',
-            '.............',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '........AAAA....................',
+            '......AAAAAAB..A................',
+            '......AAAAABBAA.................',
+            '.....AAAAABBAAB.B.B.............',
+            '.....BFABFBAABABAAABA...........',
+            '.....AABAAAAAABAAAAAA...........',
+            '......AAAABABBBBAAAAAB..........',
+            '......CBCBBABABAAAAABAB.........',
+            '........BBAABBAAAABAAAA.........',
+            '.......CBCABBAABAABBBAAD........',
+            '.......AAA.BBBBBAABBBBDDE.......',
+            '...........BB...AAADDDEEE.......',
+            '..........AGB...DAADDEEBE.......',
+            '........AABB...BAAADDEBAB.......',
+            '.....AAAAB....BAAABDEEAAB.......',
+            '....CABBA.....AAAB..E.AAAA......',
+            '....C.B.C..AAAAABBB....AAAAA....',
+            '....C.C...ABAAA..HBB......BA....',
+            '.........C.ABA...BBB......AA....',
+            '.........C.C.C.BBBB.....ABAA....',
+            '...........C.C..................',
+            '................................'
         ],
         palette: {
-            g: 0x4b5563,
-            d: 0x111827,
-            w: 0xf3f4f6,
-            t: { glow: 0x2dd4bf }
+            A: 0x919F8D, // Light green
+            B: 0x677265, // grey
+            C: 0xF3E8C5, // Pale ivory/sand
+            D: 0x4A3422, // brown
+            E: 0x593E28, // brown
+            F: 0xF43E3F, // Light red
+            G: 0x7E8A7B, // grey
+            H: 0x717D6D // grey
         }
     },
 
     spades8: { // Wraith (skeletal lord)
-        pixelSize: 0.064,
+        pixelSize: 0.044,
         pattern: [
-            '.............',
-            '....ggggg....',
-            '...ggggggg...',
-            '..ggtgggtgg..',
-            '...ggwwwgg...',
-            '....ggggg....',
-            '.w..ggggg..w.',
-            'ww.gdddddg.ww',
-            '.g.ddddddd.g.',
-            '...ddddddd...',
-            '...dd...dd...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '...gg...gg...',
-            '...dd...dd...',
-            '..w.w...w.w..',
-            '.w.w.....w.w.',
-            '.............',
-            '.............',
-            '.............',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '...........B.......A............',
+            '..........BA..IA...BA...........',
+            '..........BA.IAAAA.BA...........',
+            '..........AABIABBABAA...........',
+            '...........BIBBIBAAA............',
+            '...........ADBADDBAA............',
+            '...........ANBGNDBAA............',
+            '...........BHDHHBAAA............',
+            '...........BDHHGBAADIA..........',
+            '...DD......BDDGDBAJIOIA.........',
+            '...DKD.......HHGDJFBBBAA........',
+            '....DKD.....BAFJJEFJBBBJ........',
+            '.....DKD....AAFFEEGGDCGG........',
+            '......DKD....GCEEHJJGCLHL.......',
+            '.......DDDK.BHCHCGHGCCLIB.......',
+            '........DKDBAA.CCCGCCCCBA.......',
+            '........KDBAA..CEEEFFCCAAP......',
+            '.........BAD...EFFFFFCBBBCE.....',
+            '...........D..EEFEFEFFCBACFL....',
+            '.............CHCEFECEFCCCC.L....',
+            '............IBGCEEECHCFCCC......',
+            '............BBC.EEECIBCCM.L.....',
+            '.............AA.M.E.BBA.M.......',
+            '.............BA...M..AA.........',
+            '............BAA.......AA........',
+            '...........BBAA......BBA........',
+            '................................'
         ],
         palette: {
-            g: 0x4b5563,           // Gaunt grey skin
-            d: 0x111827,           // Shadowed loincloth
-            w: 0xf3f4f6,           // Hooked claws & teeth
-            t: { glow: 0x2dd4bf }  // Teal eyes
+            A: 0x3C434E, // blue
+            B: 0x697586, // blue
+            C: 0x202430, // Black
+            D: 0x1D1E23, // Black
+            E: 0x404C5F, // blue
+            F: 0x2C3343, // blue
+            G: 0xBDAD93, // Light orange/tan
+            H: 0xDDD1C1, // Pale orange/tan
+            I: 0x8E9CAB, // Light blue
+            J: 0x1C1F28, // Black
+            K: 0x78442C, // brown
+            L: 0x333B4D, // blue
+            M: 0x4E7C93, // cyan
+            N: 0x00FAFC, // cyan
+            O: 0x57616D, // blue
+            P: 0x394558 // blue
         }
     },
 
