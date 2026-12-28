@@ -11,7 +11,7 @@ export const MONSTER_SPRITES = {
     // =========================================================
 
     clubs2: { // Rat
-        pixelSize: 0.04,
+        pixelSize: 0.038,
         pattern: [
             '................................',
             '................................',
@@ -158,7 +158,6 @@ export const MONSTER_SPRITES = {
 
     clubs5: { // Goblin Warrior — hooded greenskin with spear
         pixelSize: 0.04,
-        {
         pattern: [
             '................................',
             '................................',
@@ -205,41 +204,54 @@ export const MONSTER_SPRITES = {
     },
 
     clubs6: { // Orc Warrior — broad greenskin with battleaxe
-        pixelSize: 0.064,
+        pixelSize: 0.044,
         pattern: [
-            '.............',
-            '.Ss..........',
-            'Ssss.........',
-            'Sssw..ddd....',
-            '.ssw.gGGGg...',
-            '.t.w.gogog...',
-            '...w.gGGgg...',
-            '...w.tgggt...',
-            '..ww.dgggd...',
-            '.sbw.rrrrr.b.',
-            'sgGbbrrrbbGbs',
-            '.gG.brrrrr.Gg',
-            '.w..brrrrb.gg',
-            '.w..bbSbbb..G',
-            '.w..rrrrrr...',
-            '.w..r.rr.r...',
-            '.w..gg..gg...',
-            '....gg..gg...',
-            '...bbb..bbb..',
-            '...ddd..ddd..',
-            '..dddd..dddd.'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................CCC.............',
+            '...............CCICC............',
+            '...............CIIICC...........',
+            '.............AAAB..I............',
+            '............AAAAAB..............',
+            '...........AAAEEAAA.............',
+            '...........EAELAABA..J..........',
+            '...........ABAAAAAEEHJ.J........',
+            '.....DH...KAAAKAAEEGHFHJ........',
+            '..G.FFF...KKEEKEAEGFJFFH........',
+            '..GFFFFH..AAAAAAEBGFFFGFF.......',
+            '..GFFFC....EEEEEBABGGGBBB.......',
+            '..GGF.DD...AEAABAAAEEBAAB.......',
+            '...GG..D..BAEAABAAABEBBAAB......',
+            '....G..DAAABBEBABBBBEEAAAB......',
+            '.......ABABBB.AAAAABE.AAAB......',
+            '.......AAEBB..CAAABCAAAAB.......',
+            '........BC...CDCDDCCAAAA........',
+            '.........D..AACDCCDCEAAA........',
+            '...........AAABDDDCBBEE.........',
+            '...........AABBCDDCBAAB.........',
+            '...........BAAE.DC.BAABC........',
+            '...........DDDC.....DDDC........',
+            '............CCC.....CCCC........',
+            '...........DDDC......CDDC.......',
+            '..........DDDCC......DDDC.......',
+            '................................'
         ],
         palette: {
-            g: 0x4d7c0f,           // Orc green skin
-            G: 0x84cc16,           // Bright green highlight
-            b: 0x78492a,           // Warm brown leather and pauldrons
-            d: 0x3b2618,           // Dark brown shadows and boots
-            r: 0x9a3412,           // Rusty red tunic
-            w: 0x92400e,           // Wooden axe shaft and wraps
-            t: 0xd6d391,           // Axe binding and tusks
-            s: 0x64748b,           // Battleaxe iron and pauldron studs
-            S: 0xcbd5e1,           // Axe edge and belt buckle highlight
-            o: { glow: 0xf97316 }  // Single-pixel glowing orange eyes
+            A: 0x849142, // green
+            B: 0x5C6634, // green
+            C: 0x4F382B, // brown
+            D: 0x845333, // brown
+            E: 0x474D27, // green
+            F: 0x7A8187, // grey
+            G: 0xA6AEB1, // Light grey
+            H: 0x61656D, // grey
+            I: 0x33241D, // Dark brown
+            J: 0xD4D1BE, // Pale ivory/sand
+            K: 0xEFE2A9, // Pale ivory/sand
+            L: 0xF1A928 // orange/tan
         }
     },
 
