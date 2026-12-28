@@ -228,12 +228,7 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     // apply a second view-dependent flip here.
     const facesRight = index < 2;
     const flipForView = facesRight;
-    const baseFacingRotationY = flipForView ? Math.PI : 0;
-    // Turn monsters slightly toward the room's centre. With the existing
-    // left/right facing convention, subtracting the same small yaw angles
-    // their outward-facing normals inward on both sides.
-    const inwardMonsterYaw = entry.type === 'monster' ? -Math.PI / 18 : 0;
-    entity.userData.facingRotationY = baseFacingRotationY + inwardMonsterYaw;
+    entity.userData.facingRotationY = flipForView ? Math.PI : 0;
     entity.rotation.y = entity.userData.facingRotationY;
 
     // Keep monster positioning tied to the full authored sprite canvas,
