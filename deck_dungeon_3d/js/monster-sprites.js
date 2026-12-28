@@ -944,7 +944,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades8: { // Wraith (skeletal lord)
-        pixelSize: 0.044,
+        pixelSize: 0.048,
         pattern: [
             '................................',
             '................................',
@@ -1000,7 +1000,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades9: { // Mummy
-        pixelSize: 0.044,
+        pixelSize: 0.054,
         pattern: [
             '................................',
             '................................',
@@ -1052,7 +1052,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades10: { // Flesh Golem
-        pixelSize: 0.048,
+        pixelSize: 0.054,
         pattern: [
             '................................',
             '................................',
@@ -1104,7 +1104,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesJ: { // Vampire
-        pixelSize: 0.048,
+        pixelSize: 0.05,
     pattern: [
             '................................',
             '................................',
@@ -1160,7 +1160,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesQ: { // Necromancer
-        pixelSize: 0.048,
+        pixelSize: 0.05,
         pattern: [
             '................................',
             '................................',
@@ -1214,7 +1214,7 @@ export const MONSTER_SPRITES = {
     },
 
     spadesK: { // Lich King — floating undead monarch
-        pixelSize: 0.052,
+        pixelSize: 0.054,
         pattern: [
             '................................',
             '................................',
