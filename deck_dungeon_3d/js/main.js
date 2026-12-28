@@ -1089,7 +1089,7 @@ document.getElementById('go-copy-log-btn')?.addEventListener('click', async () =
 // ---------------------------------------------------------
 
 const BASE_FOV = 68;
-const MOBILE_FOV_BONUS = 14;
+const MOBILE_FOV_BONUS = 11;
 const MOBILE_FOV_START_WIDTH = 900;
 const MOBILE_FOV_FULL_WIDTH = 600;
 
