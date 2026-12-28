@@ -384,8 +384,13 @@ function beginMonsterDeath(slotIndex, startedAt) {
     const pivot = new THREE.Group();
     pivot.position.set(entity.position.x, 0, entity.position.z);
     const footHeight = entity.position.y - bounds.min.y;
+    // Preserve the monster's live left/right facing when moving it into the
+    // death pivot. Reset only the tilt axes; a zeroed Y rotation made every
+    // corpse fall using the sprite's default orientation.
+    const currentFacingY = entity.rotation.y;
+    entity.userData.idleAnimation = null;
     entity.position.set(0, footHeight, 0);
-    entity.rotation.set(0, 0, 0);
+    entity.rotation.set(0, currentFacingY, 0);
     roomCardGroup.remove(entity);
     pivot.add(entity);
     scene.add(pivot);
