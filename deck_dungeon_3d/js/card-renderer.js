@@ -223,15 +223,20 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
       : entry.type === 'weapon'
         ? 'weapon'
         : entry.type === 'potion' ? 'food' : null;
-    const baseY = card.id === 'clubs4' ? 0.9
-      : card.id === 'diamonds5' ? 1.28 : 1.05;
-    entity.position.set(SLOT_X[index], baseY, cardZ);
     // Keep sprite direction tied to its slot, not the end of the room:
     // slots 1–2 face right and slots 3–4 face left from either viewpoint.
     const facesRight = index < 2;
     const flipForView = facingNorth ? facesRight : !facesRight;
     entity.userData.facingRotationY = flipForView ? Math.PI : 0;
     entity.rotation.y = entity.userData.facingRotationY;
+
+    // Align each sprite's actual lower edge with the floor. Using its
+    // measured bounds keeps short sprites grounded instead of centre-floating.
+    entity.position.set(SLOT_X[index], 0, cardZ);
+    entity.updateMatrixWorld(true);
+    const floorBounds = new THREE.Box3().setFromObject(entity);
+    const baseY = floorBounds.isEmpty() ? 0 : -floorBounds.min.y;
+    entity.position.y = baseY;
     entity.userData.cardId = card.id;
     entity.userData.slotIndex = index;
     entity.userData.entityVoxel = true;
