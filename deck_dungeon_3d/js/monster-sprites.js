@@ -1309,7 +1309,7 @@ export const MONSTER_SPRITES = {
         D: 0x3F4347, // Dark grey
         C: 0x3DC9E6, // Cyan
         c: 0x69FCFC, // Light cyan
-        E: 0x01FEFD, // Bright cyan eye
+        E: { glow: 0x01FEFD }, // Bright cyan eye
         I: 0xEDE7D5, // Pale ivory
         P: 0xDED2BB, // Light sand
         Q: 0xDFD3C0, // Warm sand
