@@ -1000,171 +1000,271 @@ export const MONSTER_SPRITES = {
     },
 
     spades9: { // Mummy
-        pixelSize: 0.064,
+        pixelSize: 0.044,
         pattern: [
-            '..w.w.w.w.w..',
-            '...wdwdwdw...',
-            '...wwwwwww...',
-            '..wwtwwwtww..',
-            '...wwwwwww...',
-            '....ddddd....',
-            '..ddddddddd..',
-            '.ddwwwwwwwdd.',
-            '.d.dwwwwwd.d.',
-            '.d.dbdbdbd.d.',
-            '.d..ddddd..d.',
-            '...ddddddd...',
-            '...dddbbdd...',
-            '...dbdbbbd...',
-            '..dbbbdbbbd..',
-            '..dbbbdbbbd..',
-            '.dbbbd.dbbbd.',
-            '.............',
-            '.............',
-            '.............',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '..............J.................',
+            '............J.H.F.G.............',
+            '............H.H.F.G.............',
+            '............HGHGF.G.............',
+            '............HJHFFKG.............',
+            '............FJFFFGG.............',
+            '............AABBBAA.............',
+            '............BBAAAAA.............',
+            '............IAILIBC.............',
+            '............BBBCCBA.............',
+            '............ABBBBCC.............',
+            '....BB.......IICBACABA..........',
+            '...BCCB.....ABBBACABABA.........',
+            '.....CABABABAACCCABABBBB........',
+            '....C.BCCBCACCAABBABCCBAA.......',
+            '.........A....ABBAAAC.CBB.......',
+            '.........A.....AABBBA..AC.......',
+            '................CAACC..BA.......',
+            '...............DEEEEDD.AC.......',
+            '...............EDDDDDDBBBA......',
+            '..............ABEDEDCD.BAA......',
+            '.............ABAEEEDCC..A.......',
+            '.............BAC.EE.AA..........',
+            '.............AC..E..BBC.........',
+            '.............BA.....ACAC........',
+            '.............AC.....A.CAA.......',
+            '............BBA.......AAC.......',
+            '...........BBAC......BBA........',
+            '................................'
         ],
         palette: {
-            w: 0xe5e7eb,           // Bone white & crown
-            d: 0x1f2937,           // Dark tattered mantle
-            b: 0x161212,           // Black cloak
-            t: { glow: 0x2dd4bf }  // Teal eyes
+            A: 0xC4B397, // Light orange/tan
+            B: 0xE5D8C5, // Pale orange/tan
+            C: 0x91755A, // orange/tan
+            D: 0x5B4125, // brown
+            E: 0x916734, // brown
+            F: 0xE8B31F, // gold/yellow
+            G: 0xAB7F16, // gold/yellow
+            H: 0xF4C638, // Light gold/yellow
+            I: 0x30281D, // Dark brown
+            J: 0xFED34E, // Light gold/yellow
+            K: 0xC49218, // gold/yellow
+            L: 0x01FCFA // cyan
         }
     },
 
     spades10: { // Flesh Golem
-        pixelSize: 0.064,
+        pixelSize: 0.048,
         pattern: [
-            '.....ddd.....',
-            '....ddddd....',
-            '...ddddddd...',
-            '..d.ddddd.d..',
-            '..d.t...t.d..',
-            '..d..ttt..d..',
-            '...ddddddd...',
-            '..ddddddddd..',
-            '.dddddddddd..',
-            '.ddddddddddt.',
-            'dd.ddddddd.tt',
-            'dd.ddddddd.t.',
-            '...ddddddd...',
-            '...ddddddd...',
-            '...dd...dd...',
-            '...dd...dd...',
-            '...dd...dd...',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '..ddd...ddd..',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '...........EEEEEE...............',
+            '..........EAEAEAEE..............',
+            '...........HAAAABE..............',
+            '..........AAHAAABEEDD...........',
+            '...........GAGKBBABEDDD.........',
+            '...........AGAAABABEDDAAA.......',
+            '..........AAAAABBBBDDAAAHB......',
+            '.........AAGGGAABLBDDAAHAB......',
+            '.........AAAAAAGBBDDDAAAABB.....',
+            '.........BADEGGBBADDDBBBAAAB....',
+            '........AAADDABBADDDDEBAAAAB....',
+            '...AAA.ABAADDAABAADDDEEAABAAB...',
+            '..AABABAABBBDAABAADEBEEEBAAAB...',
+            '..ABGAGBAABBDEBBBBDDEEE.AAAHB...',
+            '..AAAGBBBBB.DEBABAADDEE.AAHAB...',
+            '..ABBGBBBB..E.EAAAADECEBAAABB...',
+            '...BBB........CCCCCDCCAAAAAB....',
+            '.............FFFCFFFCCABAAAB....',
+            '............FFFFCCCFFFCAAAAB....',
+            '...........FAFFCC..FFFCBBBB.....',
+            '...........FBFCC...FFFFC........',
+            '...........FFFC.....FBCCC.......',
+            '...........FJCC.....CCCCC.......',
+            '............JJC......CCJCC......',
+            '...........CCCC.......CCCC......',
+            '..........IIICC.......IIIC......',
+            '................................'
         ],
         palette: {
-            d: 0x1f2937,           // Shadow robe
-            t: { glow: 0x2dd4bf }  // Glowing teal eyes & spirit flame
+            A: 0x9EBDD1, // Light cyan
+            B: 0x7196AB, // cyan
+            C: 0x362E27, // Dark grey
+            D: 0x313843, // blue
+            E: 0x28303A, // Dark blue
+            F: 0x443B31, // brown
+            G: 0x54798C, // cyan
+            H: 0x45515F, // blue
+            I: 0x584F48, // grey
+            J: 0x81786E, // orange/tan
+            K: 0xF3EECF, // Pale ivory/sand
+            L: 0x5C6670 // blue
         }
     },
 
-    spadesJ: { // Vampire — faithful 13x21 pixel translation of the original Jack of Spades sprite
-        pixelSize: 0.069,
-        pattern: [
-            '.............',
-            '....BBBBB....',
-            '.RRRBBBBBRRR.',
-            'RRRRSSBSSRRRR',
-            '.RRRSESESRRR.',
-            'CCRRSSSSSRRCC',
-            'CCCRSWSWSRCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBWBBBCCC',
-            'CCCBBBRBBBCCC',
-            'CCCBBBWBBBCCC',
-            'CCCBBBWBBBCCC',
-            'CCCBBBWBBBCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC',
-            'CCCBBBBBBBCCC'
+    spadesJ: { // Vampire
+        pixelSize: 0.048,
+    pattern: [
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '.............GGGFF..............',
+            '............GGGFFFF.............',
+            '...........GCGCCCGFF............',
+            '...........CCCCCCFFF............',
+            '...........GCCCFCFFC............',
+            '...........CNCFNCFCC............',
+            '...........CCICCCCCOHH..........',
+            '..........HHCCCCICHHH...........',
+            '....CC.....HCFFCCIHHK...........',
+            '....CIC.....MCCCIHHKEEE.........',
+            '...C.IICA..HHMMPLHKEEEEE........',
+            '....I.CCAAAAFABLLABAAAAA........',
+            '.......BBAABBBABLBGGBBAAA.......',
+            '.........BBBDDAABGGGBDBAAE......',
+            '............EDDABGGBBDDAAEEE....',
+            '.............DDABGAABDDCCKEEE...',
+            '.............EAABBAABDCCCDDEEE..',
+            '.............AFBAABBBBDCCDDDEE..',
+            '............AAAABBAAABDDDDDJJE..',
+            '............AAABDDBAABDJDJ..JE..',
+            '............AAB.DDDAABBDJ....E..',
+            '............AAB.JJ.DBBB.........',
+            '............AAB......BBB........',
+            '............BBB.......BB........',
+            '..........AAABB......AAB........',
+            '................................'
         ],
         palette: {
-            C: 0x991b1b, // Crimson cape
-            R: 0xdc2626, // Raised collar and cravat
-            B: 0x09090b, // Black hair and formal suit
-            S: 0xc2fdfb, // Pale skin
-            W: 0xf8fafc, // Shirt and fangs
-            E: { glow: 0xef4444 }  // Individual crimson eyes
+            A: 0x242731, // Dark grey
+            B: 0x181A20, // Black
+            C: 0xA5C1D4, // Light cyan
+            D: 0x651E3D, // mauve/pink
+            E: 0x93325B, // mauve/pink
+            F: 0x1C1F26, // Black
+            G: 0x23282E, // Black
+            H: 0xA23B66, // mauve/pink
+            I: 0x7397AC, // cyan
+            J: 0x671C40, // mauve/pink
+            K: 0x6E2246, // mauve/pink
+            L: 0xE9ECF1, // Off-white
+            M: 0x822C51, // mauve/pink
+            N: 0xFD1316, // red
+            O: 0x77274C, // mauve/pink
+            P: 0xCCD6DD // Pale grey
         }
     },
 
-    spadesQ: { // Necromancer (Ommadon)
-        pixelSize: 0.074,
+    spadesQ: { // Necromancer
+        pixelSize: 0.048,
         pattern: [
-        '.......RC....', //  0 tip of pointed red hood
-        '......RRC....', //  1 pointed hood
-        '...B.RRR.B...', //  2 upper spikes + hood
-        '..B.BRRRB.B..', //  3 black spiky collar + hood
-        '.B.BBRWRBB.B.', //  4 spiky collar + stud highlight
-        'B.BBBRRRBBB.B', //  5 wide jagged collar
-        '.BBBRESERBBB.', //  6 pale face + single-pixel glowing eyes in hood
-        '..CBRSSSRBC..', //  7 giant arching cloak shoulders + face
-        '.CCBBSSSBBCC.', //  8 arched cloak + dark collar points + chin
-        'CCCCBRRRBCCCC', //  9 cloak folds + collar base
-        'CCCCBCRCBCCCC', // 10 massive sleeves sweeping down
-        'CCCCCBSBCCCCC', // 11 upper creepy hand curled in front
-        'CCCCBSSSBCCCC', // 12 dark cuffs + grasping fingers
-        'CCCCBCSCBCCCC', // 13 lower curled hand
-        'CCCCCCCCCCCCC', // 14 deep cloak folds
-        'CCCCCCBCCCCCC', // 15 shadow gap inside cloak
-        'CCCCCCBCCCCCC', // 16 cloak sweeping to the floor
-        'CCCCCCBCCCCCC', // 17 inner darkness
-        'CCCCCCBCCCCCC', // 18 lower hem
-        'CCCCCBBBCCCCC', // 19 floor shadow
-        'CCCCCBBBCCCCC'  // 20 full-width cloak base on floor
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '..............AAAA..............',
+            '............AAAAAAAA............',
+            '...........AAAAAAACAA....FF.....',
+            '......H....AKKKAAACB....FDBF....',
+            '..........ABDDDKAACC....FBKG....',
+            '....H.....ABBDDHBACLC....FG.....',
+            '.....HH...ABDBDDDAACC....N......',
+            '....HMMH..ABBDDKBBACC.....N.....',
+            '....HMMH...ABBKBKBABC.....G.....',
+            '.....HH....BADDKBABEEE...F......',
+            '..........EECBBBBLEEBBB..G......',
+            '....I.I...BBEEBBEEBBAACAAG......',
+            '.....IIIAACCBBEEBBCCCAAAIII.....',
+            '.......BAAACCABBCAACBCAABII.....',
+            '.......BAALCBAAAAAACBCCABG......',
+            '.......BAC.BBACAAACBBBCABF......',
+            '........C..BBBBBBBBCBB.LBF......',
+            '..........ABBABCBACCCB...F......',
+            '.........ABBAABABAACCB...G......',
+            '........ABBBAABALBAACC..F.......',
+            '.......ABBBAAAAAABAACC..F.......',
+            '......ABBBBAACACAAAACCC.G.......',
+            '......A..BBAACACCACAJCC.G.......',
+            '...........JJCAJCAACACC.G.......',
+            '..........CCAALJJCCAAALLG.......',
+            '..........BBBBAJJJJBBBB.G.......',
+            '................................'
         ],
         palette: {
-            C: 0x991b1b, // Crimson cloak
-            R: 0xdc2626, // Pointed red hood & inner highlights
-            B: 0x09090b, // Black spiky collar, cuffs & deep shadow
-            S: 0xc2fdfb, // Pale blue-tinted face & creepy hands
-            W: 0xf8fafc, // Hood stud / fang highlight
-            E: { glow: 0xefef44 } // Individual yellow glowing eyes
+            A: 0x363C48, // blue
+            B: 0x1C1F26, // Black
+            C: 0x272A33, // Dark grey
+            D: 0xDFD2C2, // Pale orange/tan
+            E: 0x404652, // blue
+            F: 0x443123, // brown
+            G: 0x332115, // Dark brown
+            H: 0x01FDFE, // cyan
+            I: 0xE5D8C7, // Pale orange/tan
+            J: 0x343C45, // grey
+            K: 0xC3B298, // Light orange/tan
+            L: 0x262B31, // Dark grey
+            M: 0x69FEFD, // Light cyan
+            N: 0x312017 // Dark brown
         }
     },
 
     spadesK: { // Lich King — floating undead monarch
-        pixelSize: 0.079,
+        pixelSize: 0.052,
         pattern: [
-            '..R...R...R..',
-            '..RR.RRR.RR..',
-            '..RRRRRRRRR..',
-            '..CRCRERCRC..',
-            '...WWWWWWW...',
-            '..WWWWWWWWW..',
-            '..WWEWWWEWW..',
-            '...WWBWBWW...',
-            '...WWWWWWW...',
-            '....W.W.W....',
-            'W...WWWWW...W',
-            'WW..BWWWB..WW',
-            '.W.BWWWWWB.W.',
-            '..BBBW.WBBB..',
-            '..BB.WWW.BB..',
-            '..CCBBWBBCC..',
-            '.CCCB.B.BCCC.',
-            '.C.CB.B.BC.C.',
-            '.B..C...C..B.',
-            '....B...B....',
-            '.............'
+            '................................',
+            '................................',
+            '..........I.....................',
+            '..........M..I..................',
+            '........I.ML.I.L................',
+            '........IBICBICL................',
+            '........IMIIIILL................',
+            '........BBIBBCCC................',
+            '........EBBBEBCC..J.............',
+            '........ENBNEBCC.JE.............',
+            '........BBEBBBCAEJEEE...........',
+            '........EBBBECAAJEEEJJ..........',
+            '......EEEBEBECADJEEJEE..........',
+            '.......EEEBEEBADJJJAAA...FFF....',
+            '..BB....EEBBBADDAAAADDAFFFFFF...',
+            '.B.CB....CDFACFACACAAADDFAA..O..',
+            '..CCBBBBCC.DBBBBACBAAAAAAAA.....',
+            '.C..BCCCC..FFBABBABCAAAAA.......',
+            '...B........DAAAABBC..AAAAA.....',
+            '.............DDBBCCAA...........',
+            '..........BBBBBCCAAAAA..........',
+            '.........B.BBBCAAAADAAA..AA.....',
+            '..........B.BCAAADADDDAAA.......',
+            '............C.DAADDADDDDH.......',
+            '..............DDADDDAHHHHHGGG...',
+            '..............FDDADKKKHHHGG..GG.',
+            '...............FKAHHFFKHGG......',
+            '................FDK..HHGGGG.....',
+            '...................O...GG..GG...',
+            '................................',
+            '................................',
+            '................................'
         ],
         palette: {
-            C: 0x991b1b,           // Dark crimson tattered robes
-            R: 0xdc2626,           // Big bright red crown
-            B: 0x09090b,           // Deep black robe shadows & voids
-            S: 0xc2fdfb,           // Unused; retained for palette consistency
-            W: 0xf8fafc,           // White bony skull, ribs & reaching arms
-            E: { glow: 0xef4444 }  // Individual crimson glowing eyes
+            A: 0x5D1E3D, // mauve/pink
+            B: 0xE1D6C4, // Pale orange/tan
+            C: 0xC5B699, // Light orange/tan
+            D: 0x842D53, // mauve/pink
+            E: 0x242B35, // Dark grey
+            F: 0x8A2E55, // mauve/pink
+            G: 0xBBC8D4, // Pale blue
+            H: 0x90A6B9, // Light blue
+            I: 0xC3D0D9, // Pale cyan
+            J: 0x404A56, // blue
+            K: 0x872F52, // mauve/pink
+            L: 0x97AAB9, // Light blue
+            M: 0xECEEF3, // Off-white
+            N: 0x00FCFC, // cyan
+            O: 0x8B3359 // mauve/pink
         }
     },
     spadesA: {//Bone Dragon
