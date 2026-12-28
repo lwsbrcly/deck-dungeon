@@ -748,34 +748,50 @@ export const MONSTER_SPRITES = {
     },
 
     spades4: { // Ghost — classic arcade ghost silhouette
-        pixelSize: 0.059,
+        pixelSize: 0.04,
         pattern: [
-            '.............',
-            '.....ggg.....',
-            '...ggwwggg...',
-            '..gwwwwwwwg..',
-            '.gwwwwwwwwwg.',
-            '.gwwtwwwtwwg.',
-            '.gwwwwwwwwwg.',
-            'gwwwwtttwwwwg',
-            'gwwwwtttwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gwwwwwwwwwwwg',
-            'gggwwgggwwggg',
-            '.............'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '............AAAC................',
+            '...........ADDAAC...............',
+            '..........ADDAACCB..............',
+            '..........AAAAABCB..............',
+            '..........FAAFBABB..............',
+            '..........ABAAABB...............',
+            '...........AABEHEBB.............',
+            '............EEABBCBB............',
+            '...........AAAEECBAAB...........',
+            '............BEECBAAACB..........',
+            '...........CABBBAABAAC..........',
+            '...........CBACAACEBCAC.........',
+            '......DDDCAABCACCBBAAAC.........',
+            '.....DBBDBECCECCDDDBACCB........',
+            '......B.D.ECB.CDBDBEECBCC.......',
+            '..........BC..GBCDBBECB..A......',
+            '...........C..GBBBBBBEDC........',
+            '.............CAABBABBB..........',
+            '.............ACAABAABCCC........',
+            '.............A.CAACAAB..DD......',
+            '..............D.AACCAAA.........',
+            '.................AA...AA........',
+            '...................DD...........',
+            '................................',
+            '................................',
+            '................................',
+            '................................'
         ],
         palette: {
-            g: { color: 0x55c8c4, opacity: 0.33 }, // Faint cyan outline
-            w: { color: 0xc8fffb, opacity: 0.66 }, // Translucent spectral body
-            t: { glow: 0x00ffff }                  // Fully opaque glowing cyan eyes
+            A: 0xCDD9E9, // Pale blue
+            B: 0x92A5BD, // Light blue
+            C: 0xB4C6D7, // Light blue
+            D: 0xDFE7F2, // Pale blue
+            E: 0x6A7D95, // blue
+            F: 0x03FCFD, // cyan
+            G: 0x9EAEC7, // Light blue
+            H: 0xA9B8CF // Light blue
         }
     },
 
