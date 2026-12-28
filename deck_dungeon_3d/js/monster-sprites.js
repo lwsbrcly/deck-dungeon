@@ -111,7 +111,6 @@ export const MONSTER_SPRITES = {
 
     clubs4: { // Wolf
         pixelSize: 0.04,
-        {
         pattern: [
             '................................',
             '................................',
