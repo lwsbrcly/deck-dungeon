@@ -110,7 +110,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs4: { // Wolf
-        pixelSize: 0.059,
+        pixelSize: 0.04,
         {
         pattern: [
             '................................',
@@ -157,41 +157,50 @@ export const MONSTER_SPRITES = {
     },
 
     clubs5: { // Goblin Warrior — hooded greenskin with spear
-        pixelSize: 0.059,
+        pixelSize: 0.04,
+        {
         pattern: [
-            '.............',
-            '.............',
-            '.............',
-            '.S...........',
-            'Sss..........',
-            '.t...bbb.....',
-            '.t..bbbbb....',
-            '.w.GbggGbg...',
-            'GgggogggogGgg',
-            '.d..ggGgg....',
-            '.w..dgggd....',
-            '.w..rbgbrr...',
-            'Gbgrrrbrrbr..',
-            '.w..rbrbr.bg.',
-            '.w..bbSbb..G.',
-            '.w...rrr.....',
-            '.w...r.r.....',
-            '.....g.g.....',
-            '....bb.bb....',
-            '....dd.dd....',
-            '...ddd.ddd...'
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '................................',
+            '.............AAAA...............',
+            '............AAAAAB...AA.........',
+            '...........AAAAAABBAAA..........',
+            '...........AAABBAAABB...........',
+            '...........BABFBAABAA...........',
+            '..........AAAAAAAAAA............',
+            '..........AABAGAAAB.............',
+            '............AAAAABBAA...........',
+            '...EEEE.....AAAABBAAAA..........',
+            '.....EEDD.....BCAAAABAA.........',
+            '........DDAA..BBCAABBBAA........',
+            '..........AADDD.ACAAB.AA........',
+            '...........BBB.DDDCCCAA.........',
+            '...............CCCDDDAA.........',
+            '..............AACCCCBAADD.......',
+            '.............AABCCCBAB..........',
+            '.............AB..C..AA..........',
+            '..............AB.....BB.........',
+            '............AAAB....AAA.........',
+            '................................'
         ],
         palette: {
-            g: 0x4d7c0f,           // Goblin green skin
-            G: 0x84cc16,           // Bright green highlight
-            b: 0x78492a,           // Warm brown hood and leather
-            d: 0x3b2618,           // Dark brown shadows and boots
-            r: 0x9a3412,           // Rusty red tunic
-            w: 0x92400e,           // Wooden spear shaft and wraps
-            t: 0xd6d391,           // Spear binding
-            s: 0x64748b,           // Spear blade iron
-            S: 0xcbd5e1,           // Spear edge and buckle highlight
-            o: { glow: 0xf97316 }  // Single-pixel glowing orange eyes
+            A: 0x728D30, // green
+            B: 0x5A6C2C, // green
+            C: 0x58361B, // brown
+            D: 0x996C45, // brown
+            E: 0xADB6BD, // Light grey
+            F: 0xFCAA22, // orange/tan
+            G: 0xF6E8BB // Pale ivory/sand
         }
     },
 
