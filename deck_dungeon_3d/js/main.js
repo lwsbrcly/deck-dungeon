@@ -1089,8 +1089,9 @@ document.getElementById('go-copy-log-btn')?.addEventListener('click', async () =
 // ---------------------------------------------------------
 
 const BASE_FOV = 68;
-const MIN_ASPECT = 0.77;
-const MAX_ASPECT = 4 / 3;
+const MOBILE_FOV_BONUS = 3;
+const MOBILE_FOV_START_WIDTH = 900;
+const MOBILE_FOV_FULL_WIDTH = 600;
 
 const gameViewport = document.getElementById('game-viewport');
 
@@ -1099,18 +1100,15 @@ function updateCameraFraming() {
     const h = gameViewport.clientHeight;
     const aspect = w / h;
 
-    const baseTan = Math.tan(THREE.MathUtils.degToRad(BASE_FOV) / 2);
-    const clampedAspect = Math.min(Math.max(aspect, MIN_ASPECT), MAX_ASPECT);
-
-    if (aspect < MIN_ASPECT) {
-        const targetHFovTan = baseTan * MIN_ASPECT;
-        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(targetHFovTan / aspect));
-    } else {
-        const refTan = baseTan * (MAX_ASPECT / clampedAspect);
-        camera.fov = aspect > MAX_ASPECT
-            ? BASE_FOV
-            : THREE.MathUtils.radToDeg(2 * Math.atan(refTan * 0.75 + baseTan * 0.25));
-    }
+    // Gradually widen the view on smaller screens, without changing the
+    // viewport's actual aspect ratio or introducing a threshold jump.
+    const mobileBlend = THREE.MathUtils.clamp(
+        (MOBILE_FOV_START_WIDTH - w) / (MOBILE_FOV_START_WIDTH - MOBILE_FOV_FULL_WIDTH),
+        0,
+        1
+    );
+    const smoothMobileBlend = mobileBlend * mobileBlend * (3 - 2 * mobileBlend);
+    camera.fov = BASE_FOV + MOBILE_FOV_BONUS * smoothMobileBlend;
 
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
