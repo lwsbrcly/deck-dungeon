@@ -238,7 +238,8 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
       entity.position.set(SLOT_X[index], 0, cardZ);
       entity.updateMatrixWorld(true);
       const floorBounds = new THREE.Box3().setFromObject(entity);
-      baseY = floorBounds.isEmpty() ? 0 : -floorBounds.min.y;
+      // Leave a small clearance so the downward bob never clips the floor.
+      baseY = floorBounds.isEmpty() ? 0.05 : -floorBounds.min.y + 0.05;
     }
     entity.position.set(SLOT_X[index], baseY, cardZ);
     entity.userData.cardId = card.id;
