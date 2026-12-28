@@ -232,13 +232,18 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     entity.userData.facingRotationY = flipForView ? Math.PI : 0;
     entity.rotation.y = entity.userData.facingRotationY;
 
-    // Align each sprite's actual lower edge with the floor. Using its
-    // measured bounds keeps short sprites grounded instead of centre-floating.
-    entity.position.set(SLOT_X[index], 0, cardZ);
-    entity.updateMatrixWorld(true);
-    const floorBounds = new THREE.Box3().setFromObject(entity);
-    const baseY = floorBounds.isEmpty() ? 0 : -floorBounds.min.y;
-    entity.position.y = baseY;
+    // Only monsters use measured floor alignment. Pickups retain their
+    // authored vertical offsets so weapons don't sink into the floor.
+    let baseY = 1.05;
+    if (card.id === 'clubs4') baseY = 0.9;
+    if (card.id === 'diamonds5') baseY = 1.28;
+    if (entry.type === 'monster') {
+      entity.position.set(SLOT_X[index], 0, cardZ);
+      entity.updateMatrixWorld(true);
+      const floorBounds = new THREE.Box3().setFromObject(entity);
+      baseY = floorBounds.isEmpty() ? 0 : -floorBounds.min.y;
+    }
+    entity.position.set(SLOT_X[index], baseY, cardZ);
     entity.userData.cardId = card.id;
     entity.userData.slotIndex = index;
     entity.userData.entityVoxel = true;
