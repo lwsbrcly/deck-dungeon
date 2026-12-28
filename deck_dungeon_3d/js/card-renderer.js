@@ -117,11 +117,11 @@ export function updatePickupBeacons(entityT) {
 
     if (animation === 'food') {
       // All food and healing pickups use the original 10♥ potion motion.
-      entity.rotation.y = entityT * 0.9;
+      entity.rotation.y = entity.userData.facingRotationY + entityT * 0.9;
       entity.position.y = entity.userData.baseY + Math.sin(entityT * 2.4) * 0.06;
     } else if (animation === 'weapon') {
       // Every weapon uses the original mace's slow spin and gentle bob.
-      entity.rotation.y = entityT * 1.45;
+      entity.rotation.y = entity.userData.facingRotationY + entityT * 1.45;
       entity.position.y = entity.userData.baseY + Math.sin(entityT * 2.8 + 1.0) * 0.07;
     } else if (animation === 'monster') {
       // Give each monster a slightly different, fixed bob rhythm so the
@@ -226,6 +226,12 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     const baseY = card.id === 'clubs4' ? 0.9
       : card.id === 'diamonds5' ? 1.28 : 1.05;
     entity.position.set(SLOT_X[index], baseY, cardZ);
+    // Keep sprite direction tied to its slot, not the end of the room:
+    // slots 1–2 face right and slots 3–4 face left from either viewpoint.
+    const facesRight = index < 2;
+    const flipForView = facingNorth ? facesRight : !facesRight;
+    entity.userData.facingRotationY = flipForView ? Math.PI : 0;
+    entity.rotation.y = entity.userData.facingRotationY;
     entity.userData.cardId = card.id;
     entity.userData.slotIndex = index;
     entity.userData.entityVoxel = true;
