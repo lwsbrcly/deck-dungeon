@@ -226,7 +226,9 @@ export function renderRoomCards(scene, cards, { facingNorth = true } = {}) {
     // Keep sprite direction tied to its slot, not the end of the room:
     // slots 1–2 face right and slots 3–4 face left from either viewpoint.
     const facesRight = index < 2;
-    const flipForView = facingNorth ? facesRight : !facesRight;
+    // The south-end view reverses the apparent horizontal direction, so
+    // invert the north-end mapping to preserve the same left/right layout.
+    const flipForView = facingNorth ? !facesRight : facesRight;
     entity.userData.facingRotationY = flipForView ? Math.PI : 0;
     entity.rotation.y = entity.userData.facingRotationY;
 
