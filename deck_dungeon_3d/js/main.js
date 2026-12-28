@@ -1169,7 +1169,7 @@ const LEFT_ARM_REST = {
 };
 const WEAPON_SLASH_DURATION_MS = 460;
 const RIGHT_ARM_REST = {
-    x: -0.82, y: -0.18, z: 0.1,
+    x: -1.08, y: -0.18, z: 0.22,
     positionX: 0.34, positionY: -0.58
 };
 
