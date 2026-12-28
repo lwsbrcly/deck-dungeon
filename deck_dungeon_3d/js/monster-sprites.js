@@ -473,7 +473,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubsJ: { // Minotaur
-        pixelSize: 0.05,
+        pixelSize: 0.054,
         pattern: [
             '................................',
             '................................',
@@ -529,7 +529,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubsQ: { // Ogre
-        pixelSize: 0.05,
+        pixelSize: 0.058,
         pattern: [
             '................................',
             '................................',
@@ -630,7 +630,7 @@ export const MONSTER_SPRITES = {
         }
     },
     clubsA: { // Dragon
-        pixelSize: 0.06,
+        pixelSize: 0.062,
         pattern: [
             '................................',
             '................................',
