@@ -1089,7 +1089,7 @@ document.getElementById('go-copy-log-btn')?.addEventListener('click', async () =
 // ---------------------------------------------------------
 
 const BASE_FOV = 68;
-const MIN_ASPECT = 0.74;
+const MIN_ASPECT = 0.77;
 const MAX_ASPECT = 4 / 3;
 
 const gameViewport = document.getElementById('game-viewport');
