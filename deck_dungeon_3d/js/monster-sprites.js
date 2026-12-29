@@ -1272,55 +1272,53 @@ export const MONSTER_SPRITES = {
         pattern: [
             '................................',
             '................................',
-            '...........I.....I..............',
-            '..........IA.....I........QQAAA.',
-            '.........IB.....IA......PQNNNN..',
-            '.........IT...IIAA....PQNNNSS...',
-            '.........PIIAIIBB...IIANNSSS....',
-            '........IIIIIQBD.....ITAPSS.....',
-            '.......AIIDDITBBtt...QANNAAS....',
-            '......IIIDEDIIABD....PNANNNA....',
-            '.....IDIIIIIIDBDttt..PNBNSSNA...',
-            '.....IIIAINNTADtTD...PNNASSSS...',
-            '.....I.I.NNNQADuutt..ANSBSS.....',
-            '..C......NNIPB.TTD..ANNSBS......',
-            '..CC.C..NNIQ..DttDTANNSSSB......',
-            '.CcccC.INIP..QDDIITvNSS.SA......',
-            '.CccC..PQP..TDIADDIINS...A......',
-            '..CC........TIIIIADIA...........',
-            '...........ttDIADDBDI.......QB..',
-            '..........PtTIAIIBDIAP.....Qt...',
-            '......PQQttt.ADDDDIDIB.....BT...',
-            '.....QtTP.....D.AIAID......QB...',
-            '.....BT.B....AIDIDIDBT......tT...',
-            '......B.....PTAIDIDtBB.B....IB...',
-            '...........QPTTPDPTTIBTB.P.QTt...',
-            '..........QQT..B.BTIIDTBuPtQT....',
-            '...........tt......IID.TttTt.....',
-            '............BT......tB...........',
-            '.........QBPPTB......BT..........',
-            '........QBItB.......BITt.........',
-            '...................Q.Q.P.........',
-            '.................................'
-    ],
-    palette: {
-        S: 0x464C5D, // Slate blue-grey
-        N: 0x2D3441, // Dark navy
-        D: 0x3F4347, // Dark grey
-        C: 0x3DC9E6, // Cyan
-        c: 0x69FCFC, // Light cyan
-        E: { glow: 0x01FEFD }, // Bright cyan eye
-        I: 0xEDE7D5, // Pale ivory
-        P: 0xDED2BB, // Light sand
-        Q: 0xDFD3C0, // Warm sand
-        T: 0x928269, // Dark tan
-        A: 0xC7B79C, // Medium bone
-        B: 0xC2B297, // Bone shadow
-        t: 0xBBAB90, // Darker bone
-        u: 0xB0A086, // Deep bone shadow
-        v: 0xAEA99D  // Muted bone detail
+            '...........A.....A..............',
+            '..........AD.....A........CCDDD.',
+            '.........AD.....AD......CCMMMM..',
+            '.........AG...AADD....CCMMMOO...',
+            '.........CAADAADD...AADMMOOO....',
+            '........AAAAACDN.....AGDCOO.....',
+            '.......DAANNAGDDEE...CDMMDDO....',
+            '......AAANJNAADDN....CMDMMMD....',
+            '.....ANAAAAAANDNEEE..CMDMOOMD...',
+            '.....AAADAMMGDNEHN...CMMDOOOO...',
+            '.....A.A.MMMCDNHEEE..DMODOO.....',
+            '..L......MMACD.HHN..DMMODO......',
+            '..LL.L..MMAC..NEENGDMMOOOD......',
+            '.LKKKL.AMAC..CNNAAGIMOO.OD......',
+            '.LKKL..CCC..GNADNNAAMO...D......',
+            '..LL........GAAAADNAD...........',
+            '...........EENADNNDNA.......CD..',
+            '..........CEGADAADNADC.....CE...',
+            '......CCCEEE.DNNNNANAD.....EG...',
+            '.....CEGC.....NBDADAN......CE...',
+            '.....DG.D....DANANANEG......EG..',
+            '......D.....CGDANANEEE.E....AE..',
+            '...........CCGGCNCGGAEGE.C.CFE..',
+            '..........CCG..D.DGAANGEHCECG...',
+            '...........HE......AAN.GHEGE....',
+            '............EG......HE..........',
+            '.........CECCGE......EG.........',
+            '........CDAEE.......DAGE........',
+            '...................C.C.C........',
+            '................................'
+        ],
+        palette: {
+            A: 0xEDE6D5, // Pale ivory/sand
+            B: 0xF6F3EB, // Off-white
+            C: 0xDFD3BE, // Pale orange/tan
+            D: 0xC6B69B, // Light orange/tan
+            E: 0xBDAD92, // Light orange/tan
+            F: 0xBFB19D, // Light orange/tan
+            G: 0x93826A, // orange/tan
+            H: 0xA79881, // Light orange/tan
+            I: 0x78736A, // grey
+            J: 0x01FBF9, // cyan
+            K: 0x67FBFB, // Light cyan
+            L: 0x3DCAE6, // cyan
+            M: 0x2C3441, // blue
+            N: 0x404348, // grey
+            O: 0x464C5E // blue
+        }
     }
-}
-
-
 };
