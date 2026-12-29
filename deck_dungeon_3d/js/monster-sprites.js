@@ -110,7 +110,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs4: { // Wolf
-        pixelSize: 0.04,
+        pixelSize: 0.044,
         pattern: [
             '................................',
             '................................',
@@ -156,7 +156,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs5: { // Goblin Warrior — hooded greenskin with spear
-        pixelSize: 0.04,
+        pixelSize: 0.044,
         pattern: [
             '................................',
             '................................',
@@ -203,7 +203,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs6: { // Orc Warrior — broad greenskin with battleaxe
-        pixelSize: 0.044,
+        pixelSize: 0.048,
         pattern: [
             '................................',
             '................................',
@@ -255,7 +255,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs7: { // Orc Shaman — feathered headdress and glowing rune staff
-        pixelSize: 0.044,
+        pixelSize: 0.048,
         pattern: [
             '................................',
             '................................',
@@ -310,7 +310,7 @@ export const MONSTER_SPRITES = {
         }
     },
     clubs8: { // Bandit
-        pixelSize: 0.044,
+        pixelSize: 0.048,
         pattern: [
             '................................',
             '................................',
@@ -366,7 +366,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs9: { // Gladiator
-        pixelSize: 0.044,
+        pixelSize: 0.05,
         pattern: [
             '................................',
             '................................',
@@ -422,7 +422,7 @@ export const MONSTER_SPRITES = {
     },
 
     clubs10: { // Dark Wizard
-        pixelSize: 0.044,
+        pixelSize: 0.048,
         pattern: [
             '................................',
             '................................',
@@ -748,7 +748,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades4: { // Ghost — classic arcade ghost silhouette
-        pixelSize: 0.04,
+        pixelSize: 0.044,
         pattern: [
             '................................',
             '................................',
@@ -796,7 +796,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades5: { // Skeleton
-        pixelSize: 0.04,
+        pixelSize: 0.044,
         pattern: [
             '................................',
             '................................',
@@ -842,7 +842,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades6: { // Zombie
-        pixelSize: 0.04,
+        pixelSize: 0.048,
         pattern: [
             '................................',
             '................................',
@@ -896,7 +896,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades7: { // Ghoul
-        pixelSize: 0.044,
+        pixelSize: 0.048,
         pattern: [
             '................................',
             '................................',
@@ -944,7 +944,7 @@ export const MONSTER_SPRITES = {
     },
 
     spades8: { // Wraith (skeletal lord)
-        pixelSize: 0.048,
+        pixelSize: 0.05,
         pattern: [
             '................................',
             '................................',
