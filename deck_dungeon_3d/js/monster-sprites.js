@@ -67,45 +67,50 @@ export const MONSTER_SPRITES = {
             '................................',
             '................................',
             '................................',
-            '.......BBAD.....................',
-            '.....BBCAADB....................',
-            '....BAA...ABB.......D..D........',
-            '...A.......ABA.....BDBDBB.D.....',
-            '............ADA..DBDBBBBDBA.....',
-            '............ABC..BDBBBDDBBBAD...',
-            '.......DB...ACC.CBDBBDBBBCCC....',
-            '.....BBBAC...CA.CBBBBBBBCBCCA...',
-            '...DBBAACC...AA.ACCBCBBCCCCAA...',
-            '..BAA...ACA..AAAAAACCCCCCAACA...',
-            '..BA.....AAABBCBBBAACCAAAACCA...',
-            '.BA......ABDBDBCBBCAAAABDACA....',
-            '.BA......FBBBBFCCCCAACBABBA.....',
-            '.B....CCABGBGJCCACAAAAAAABB.....',
-            '.A...DBAABBBBCCCAAACBDA..ABB....',
-            '.....BA.CHAABBCAADACABB...ABA...',
-            '....BA..EHAAEBAABBAA.ABB...AC...',
-            '...ADA..ECCEEA..CBA...AB...AC...',
-            '...BA...EC.EA...BA....ADA..AC...',
-            '...BA...CC.I....BA.....AC...C...',
-            '...A....C......ADA.....CB...AA..',
-            '..BA...C...I...BA......CB....AA.',
-            '..A............BA......CB.......',
-            '..............BA........AB......',
-            '..............BA.........A......',
-            '.............BA.................',
+            '.......AADG.....................',
+            '.....BBEDDGA....................',
+            '....BDD...DAB.......G..G........',
+            '...D.......DAD.....AHAHAA.G.....',
+            '............DHD..GAHAAAAHBD.....',
+            '............DBF..BIAAAIHBBBDG...',
+            '.......GA...DEE.EBHBBHBBBEEE....',
+            '.....BBBDE...ED.EBBBBBBBEBEED...',
+            '...GABDDEE...DD.DEEBEBBEEEEDD...',
+            '..BDD...DED..DDDDDDEEEEEEDDED...',
+            '..BD.....DDDBBEBBBDDEEDDDDEED...',
+            '.BD......DBHAHBEBBEDDDDBHDED....',
+            '.BD......JBBBBJEEEEDDEBDBBD.....',
+            '.B....EEDAKAKLEEDEDDDDDDDBB.....',
+            '.D...GADDBBBBEEEDDDEBHD..DBB....',
+            '.....BD.EMDDAAEDDHDEDBB...DBD...',
+            '....BD..NMDDNBDDBBDD.DBB...DE...',
+            '...DHD..NEENND..EBD...DB...DE...',
+            '...BD...NE.ND...BD....DHD..DE...',
+            '...BD...EE.O....BD.....DE...E...',
+            '...D....E......DHD.....EB...DD..',
+            '..BD...E...O...BD......EB....DD.',
+            '..D............BD......EB.......',
+            '..............BD........DB......',
+            '..............AD.........D......',
+            '.............CD.................',
             '................................'
         ],
         palette: {
-            A: 0x382425, // Dark mauve/rose
-            B: 0x693F33, // mauve/rose
-            C: 0x3C3A3F, // grey
-            D: 0xA9602C, // brown
-            E: 0xF1DEA0, // Pale ivory/sand
-            F: 0xE01E25, // red
-            G: 0xFB4541, // Light red
-            H: 0xCAB178, // Light orange/tan
-            I: 0xD1DA72, // Light gold/yellow
-            J: 0x9F2226 // red
+            A: 0x683E32, // mauve/rose
+            B: 0x653D33, // mauve/rose
+            C: 0x674037, // mauve/rose
+            D: 0x382425, // Dark mauve/rose
+            E: 0x3B393E, // grey
+            F: 0x3C3B3F, // grey
+            G: 0xAA622C, // brown
+            H: 0xA65F29, // brown
+            I: 0xA6602C, // brown
+            J: 0xE01E25, // red
+            K: 0xFC4541, // Light red
+            L: 0x9F2226, // red
+            M: 0xCBB279, // Light orange/tan
+            N: 0xF1DF9F, // Pale ivory/sand
+            O: 0xD2DB72 // Light gold/yellow
         }
     },
 
