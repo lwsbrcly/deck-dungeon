@@ -14,24 +14,22 @@ export const SPRITES = {
                                         './assets/club_inner.png',
                                         './assets/club.png',
                                         './assets/club_inner.png',
-                                        './assets/club_outer.png'], pixelSize: 0.045, handPixelSize: 0.045, depth: 1 },
-    short_sword: { cardId: 'diamonds4', image: './assets/short_sword.png', pixelSize: 0.065, handPixelSize: 0.065, depth: 1 },
+                                        './assets/club_outer.png'], pixelSize: 0.07, handPixelSize: 0.045, depth: 1 },
+    short_sword: { cardId: 'diamonds4', image: './assets/short_sword.png', pixelSize: 0.07, handPixelSize: 0.065, depth: 1 },
     mace: { cardId: 'diamonds5', image: ['./assets/mace_outer.png',
                                         './assets/mace_inner.png',
                                         './assets/mace.png',
                                         './assets/mace_inner.png',
-                                        './assets/mace_outer.png',], pixelSize: 0.055, handPixelSize: 0.055, depth: 1 },
-    long_sword: { cardId: 'diamonds6', image: './assets/longsword.png', pixelSize: 0.065, handPixelSize: 0.065, depth: 1 },
+                                        './assets/mace_outer.png',], pixelSize: 0.07, handPixelSize: 0.055, depth: 1 },
+    long_sword: { cardId: 'diamonds6', image: './assets/longsword.png', pixelSize: 0.07, handPixelSize: 0.065, depth: 1 },
     battle_axe: { cardId: 'diamonds7', image: ['./assets/battle_axe_outer.png',
                                               './assets/battle_axe.png',
-                                              './assets/battle_axe_outer.png',], pixelSize: 0.055, handPixelSize: 0.055, depth: 1 },
-    warhammer: { cardId: 'diamonds8', image: './assets/warhammer.png', pixelSize: 0.065, handPixelSize: 0.065, depth: 1 },
+                                              './assets/battle_axe_outer.png',], pixelSize: 0.07, handPixelSize: 0.055, depth: 1 },
+    warhammer: { cardId: 'diamonds8', image: './assets/warhammer.png', pixelSize: 0.07, handPixelSize: 0.065, depth: 1 },
     great_axe: { cardId: 'diamonds9', image: ['./assets/great_axe_outer.png',
                                              './assets/great_axe.png',
-                                             './assets/great_axe_outer.png',], pixelSize: 0.018, handPixelSize: 0.018, depth: 1 },
-    greatsword: { cardId: 'diamonds10', image: './assets/greatsword.png', pixelSize: 0.065, handPixelSize: 0.065, depth: 1 }
-   // dragon: { cardId: 'clubsA', image: './assets/dragon.png', pixelSize: 0.028, handPixelSize: 0.028, depth: 1 }
-  //  bone_dragon: { cardId: 'spadesA', image: './assets/bone_dragon.png', pixelSize: 0.028, handPixelSize: 0.028, depth: 1 }
+                                             './assets/great_axe_outer.png',], pixelSize: 0.035, handPixelSize: 0.02, depth: 1 },
+    greatsword: { cardId: 'diamonds10', image: './assets/greatsword.png', pixelSize: 0.07, handPixelSize: 0.065, depth: 1 }
 };
 
 // Adding an entity's cardId here automatically connects it to the renderer.
