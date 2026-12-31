@@ -77,7 +77,7 @@
 
       <button id="btnRules" class="pixel-btn px-2.5 py-2 text-[9px]" title="Rules & Log">?</button>
       <button id="btnMute" class="pixel-btn px-2.5 py-2 text-[9px]" title="Toggle Audio">SFX</button>
-      <button id="btnRestart" class="pixel-btn px-2.5 py-2 text-[9px]" title="Restart">↺</button>
+      <button id="btnRestart" class="pixel-btn px-2.5 py-2 text-[9px]" title="New run / Change hero">↺</button>
       <button id="btnCopyDeckIdTop" class="pixel-btn px-2.5 py-2 text-[9px]" title="Copy current Deck ID">COPY ID</button>
     </div>
   </div>
@@ -110,6 +110,77 @@
           FLEE
         </button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Tower title / avatar picker: same stone-panel start flow as Deck Dungeon 3D. -->
+  <div id="tower-splash" class="tower-splash">
+    <div class="tower-splash-panel">
+      <header class="tower-splash-header">
+        <div class="tower-splash-title">SCOUNDREL TOWER</div>
+        <div class="tower-splash-subtitle">1993 DUNGEON CRAWLER // BUILD YOUR HERO</div>
+      </header>
+
+      <main class="tower-splash-body">
+        <div class="tower-splash-toolbar">
+          <button id="tower-splash-sfx" type="button" class="tower-splash-button">SFX: ON</button>
+          <button id="tower-splash-rules" type="button" class="tower-splash-button tower-splash-button-gold">📖 RULES</button>
+        </div>
+
+        <div class="tower-splash-content">
+          <section class="tower-avatar-preview-panel">
+            <div class="tower-splash-section-label">YOUR HERO</div>
+            <div class="tower-avatar-preview-frame">
+              <canvas id="tower-avatar-preview" width="128" height="128" aria-label="Animated preview of your selected Tower hero"></canvas>
+            </div>
+            <div id="tower-avatar-name" class="tower-avatar-name">KNIGHT</div>
+            <div id="tower-avatar-variant" class="tower-avatar-variant">MALE</div>
+            <button id="tower-avatar-random" type="button" class="tower-splash-button tower-splash-random">🎲 RANDOM HERO</button>
+
+            <div class="tower-avatar-gender-row" role="group" aria-label="Avatar variant">
+              <button type="button" data-avatar-gender="male" class="tower-avatar-gender is-selected" aria-pressed="true">MALE</button>
+              <button type="button" data-avatar-gender="female" class="tower-avatar-gender" aria-pressed="false">FEMALE</button>
+            </div>
+            <p class="tower-avatar-note">15 CLASSES × 2 VARIANTS</p>
+          </section>
+
+          <section class="tower-avatar-class-panel">
+            <div class="tower-splash-section-label">CHOOSE YOUR CLASS</div>
+            <div class="tower-avatar-class-grid" role="group" aria-label="Hero class">
+              <button type="button" data-avatar-class="knight" class="tower-avatar-class is-selected" aria-pressed="true">KNIGHT</button>
+              <button type="button" data-avatar-class="berserker" class="tower-avatar-class" aria-pressed="false">BERSERKER</button>
+              <button type="button" data-avatar-class="peasant" class="tower-avatar-class" aria-pressed="false">PEASANT</button>
+              <button type="button" data-avatar-class="ranger" class="tower-avatar-class" aria-pressed="false">RANGER</button>
+              <button type="button" data-avatar-class="mage" class="tower-avatar-class" aria-pressed="false">MAGE</button>
+              <button type="button" data-avatar-class="rogue" class="tower-avatar-class" aria-pressed="false">ROGUE</button>
+              <button type="button" data-avatar-class="paladin" class="tower-avatar-class" aria-pressed="false">PALADIN</button>
+              <button type="button" data-avatar-class="cleric" class="tower-avatar-class" aria-pressed="false">CLERIC</button>
+              <button type="button" data-avatar-class="monk" class="tower-avatar-class" aria-pressed="false">MONK</button>
+              <button type="button" data-avatar-class="bard" class="tower-avatar-class" aria-pressed="false">BARD</button>
+              <button type="button" data-avatar-class="alchemist" class="tower-avatar-class" aria-pressed="false">ALCHEMIST</button>
+              <button type="button" data-avatar-class="necromancer" class="tower-avatar-class" aria-pressed="false">NECROMANCER</button>
+              <button type="button" data-avatar-class="jester" class="tower-avatar-class" aria-pressed="false">JESTER</button>
+              <button type="button" data-avatar-class="delver" class="tower-avatar-class" aria-pressed="false">DELVER</button>
+              <button type="button" data-avatar-class="witchhunter" class="tower-avatar-class" aria-pressed="false">WITCHHUNTER</button>
+            </div>
+            <p class="tower-avatar-note">YOUR CLASS IS COSMETIC. THE TOWER'S RULES, STARTING DAGGER AND 20 HP STAY THE SAME.</p>
+          </section>
+        </div>
+      </main>
+
+      <footer class="tower-splash-footer">
+        <div class="tower-deck-row">
+          <label for="tower-deck-id" class="tower-splash-section-label">DECK ID <span>(OPTIONAL)</span></label>
+          <input id="tower-deck-id" class="tower-deck-id" type="text" maxlength="11" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="LEAVE EMPTY FOR A RANDOM DECK">
+        </div>
+        <div id="tower-splash-error" class="tower-splash-error hidden" role="alert"></div>
+        <div class="tower-splash-footer-actions">
+          <button id="tower-splash-cancel" type="button" class="tower-splash-button tower-splash-cancel hidden">BACK TO RUN</button>
+          <button id="tower-enter-dungeon" type="button" class="tower-splash-button tower-splash-enter">⚔ ENTER THE TOWER</button>
+        </div>
+        <div class="tower-splash-hint">ENTER A DECK ID TO REPLAY A RUN, OR LEAVE IT BLANK TO SHUFFLE A NEW DUNGEON.</div>
+      </footer>
     </div>
   </div>
 
