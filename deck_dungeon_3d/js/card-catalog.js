@@ -68,7 +68,7 @@ const FOOD = Object.freeze({
 
 const MONSTER_ART = Object.freeze({
   clubs2: 'rat', clubs3: 'cave_spider', clubs4: 'wolf', clubs5: 'goblin',
-  clubs6: 'something', clubs7: 'shaman', clubs8: 'bandit', clubs9: 'gladiator',
+  clubs6: 'orc', clubs7: 'shaman', clubs8: 'bandit', clubs9: 'gladiator',
   clubs10: 'dark_wizard', clubsJ: 'minotaur', clubsQ: 'ogre', clubsK: 'giant',
   clubsA: 'dragon',
   spades2: 'fog', spades3: 'slime', spades4: 'ghost', spades5: 'skeleton',
