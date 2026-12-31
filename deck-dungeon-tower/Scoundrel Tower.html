@@ -930,12 +930,12 @@
           : 'pixel-btn pixel-btn-emerald px-3 py-2 text-[9px] sm:text-[10px]';
         bConsume.textContent = state.healedThisFloor
           ? verbUpper + ' (0 HP)'
-          : '[E] ' + verbUpper + ' (+' + healAmt + ')';
+          : verbUpper + ' (+' + healAmt + ')';
         bConsume.addEventListener('click', () => resolveSlot(state.selectedSlot, card.animation || 'drink'));
 
         const bDiscard = document.createElement('button');
         bDiscard.className = 'pixel-btn px-3 py-2 text-[9px] sm:text-[10px]';
-        bDiscard.textContent = '[X] DISCARD';
+        bDiscard.textContent = 'DISCARD';
         bDiscard.addEventListener('click', () => resolveSlot(state.selectedSlot, 'discard'));
 
         btns.appendChild(bConsume);
