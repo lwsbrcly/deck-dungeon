@@ -13,6 +13,7 @@ import { createTowerRenderer } from './renderer.js';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const state = createTowerState();
+let canonical = null;
 let renderer = null;
 
     // =========================================================================
