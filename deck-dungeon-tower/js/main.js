@@ -565,6 +565,7 @@ async function copyDeckId() {
 }
 
 document.getElementById('btnCopyDeckId')?.addEventListener('click', copyDeckId);
+document.getElementById('btnCopyDeckIdTop')?.addEventListener('click', copyDeckId);
 document.getElementById('btnLoadDeckId')?.addEventListener('click', () => {
   const field = document.getElementById('deckIdInput');
   const requested = field?.value.trim() || '';
