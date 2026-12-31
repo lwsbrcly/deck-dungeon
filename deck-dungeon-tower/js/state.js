@@ -6,7 +6,7 @@ export const FIVE_SLOTS = Object.freeze([0.18, 0.34, 0.50, 0.66, 0.82]);
 
 export function createTowerState() {
   return {
-    screen: 'playing', deckId: null, floor: -14, hp: 20, maxHp: 20,
+    screen: 'title', deckId: null, avatar: { classId: 'knight', gender: 'male' }, floor: -14, hp: 20, maxHp: 20,
     weapon: { id: 'diamonds2', value: 2, name: 'Dagger', animation: 'melee', lastSlain: null },
     deck: [], room: [], actionsTaken: 0, healedThisFloor: false,
     fledLastRoom: false, flipped: false, monstersSlain: 0, score: 0,
