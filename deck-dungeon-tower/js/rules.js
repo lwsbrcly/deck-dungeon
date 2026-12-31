@@ -24,6 +24,35 @@ export function canUseTowerWeapon(weapon, monsterValue) {
   );
 }
 
+export function canFleeTower(state) {
+  return Boolean(state && state.screen === 'playing' && !state.busy &&
+    !state.fledLastRoom && state.actionsTaken === 0);
+}
+
+export function getTowerHealingAmount(state, card) {
+  if (!state || !card || state.healedThisFloor) return 0;
+  return Math.max(0, Math.min(card.value, state.maxHp - state.hp));
+}
+
+export function getTowerMonsterDamage(state, monster, action) {
+  const useWeapon = action === 'weapon' && canUseTowerWeapon(state.weapon, monster.value);
+  return {
+    useWeapon,
+    damage: useWeapon ? Math.max(0, monster.value - state.weapon.value) : monster.value
+  };
+}
+
+export function shouldAscendTowerFloor(state) {
+  const remaining = state.room.filter(card => card !== null).length;
+  return state.actionsTaken >= TOWER_RULES.actionsBeforeAscending ||
+    (remaining === 0 && state.deck.length === 0);
+}
+
+export function shouldReachTowerSurface(state) {
+  const remaining = state.room.filter(card => card !== null).length;
+  return state.floor >= -1 || (state.deck.length === 0 && remaining === 0);
+}
+
 /** Reuses the 3D game's deck-derived SHA-256 seed and seeded Fisher-Yates shuffle. */
 export async function shuffleFledCardsToBottom(deck, fledCards) {
   const seed = await seedFromDeck(deck);
