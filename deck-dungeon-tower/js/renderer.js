@@ -106,10 +106,10 @@ export function createTowerRenderer(options) {
           const verb = card.animation === 'eat' ? 'Eat' : 'Drink';
           const kind = card.animation === 'eat' ? 'Food' : 'Potion';
           document.getElementById('ttSub').textContent = kind + ' • +' + card.value + ' HP';
-          document.getElementById('ttAction').textContent = state.healedThisFloor
+          document.getElementById('ttAction').textContent = state.potionUsedThisRoom
             ? 'Already healed! (' + verb + ' 0 HP / Discard)'
             : 'Click to select (' + verb + ' / Discard)';
-          document.getElementById('ttAction').className = state.healedThisFloor
+          document.getElementById('ttAction').className = state.potionUsedThisRoom
             ? 'vt-font text-base text-stone-400 leading-tight'
             : 'vt-font text-base text-emerald-300 leading-tight';
         }
@@ -363,7 +363,7 @@ export function createTowerRenderer(options) {
     }
 
     function drawPotionSprite(v, x, y, t) {
-      const dim = state.healedThisFloor;
+      const dim = state.potionUsedThisRoom;
       if (v === 2) {
         // Stale Bread
         ctx.fillStyle = dim ? '#78716c' : '#92400e';
@@ -953,7 +953,7 @@ export function createTowerRenderer(options) {
       const badgeColor =
         card.type === 'monster' ? '#000000' :
         card.type === 'weapon' ? '#3DCBFE' :
-        state.healedThisFloor ? '#475569' : '#fd2f20';
+        state.potionUsedThisRoom ? '#475569' : '#fd2f20';
 
       const badgeBorderColor =
         card.type === 'monster' ? '#e5e7eb' :
