@@ -30,15 +30,15 @@ const THEMES = {
 
                 'spades_2': '2d/assets/dungeon/monsters/fog.png',
                 'spades_3': '2d/assets/dungeon/monsters/slime.png',
-                'spades_4': '2d/assets/dungeon/monsters/snakes.png',
+                'spades_4': '2d/assets/dungeon/monsters/ghost.png',
                 'spades_5': '2d/assets/dungeon/monsters/skeleton.png',
                 'spades_6': '2d/assets/dungeon/monsters/zombie.png',
-                'spades_7': '2d/assets/dungeon/monsters/ghost.png',
-                'spades_8': '2d/assets/dungeon/monsters/ghoul.png',
-                'spades_9': '2d/assets/dungeon/monsters/wraith.png',
-                'spades_10': '2d/assets/dungeon/monsters/necromancer.png',
+                'spades_7': '2d/assets/dungeon/monsters/ghoul.png',
+                'spades_8': '2d/assets/dungeon/monsters/wraith.png',
+                'spades_9': '2d/assets/dungeon/monsters/mummy.png',
+                'spades_10': '2d/assets/dungeon/monsters/something.png',
                 'spades_J': '2d/assets/dungeon/monsters/vampire.png',
-                'spades_Q': '2d/assets/dungeon/monsters/mummy.png',
+                'spades_Q': '2d/assets/dungeon/monsters/necromancer.png',
                 'spades_K': '2d/assets/dungeon/monsters/lich_king.png',
                 'spades_A': '2d/assets/dungeon/monsters/bone_dragon.png'
             },
@@ -150,9 +150,9 @@ const THEMES = {
                     10: 'Dark Wizard', J: 'Minotaur', Q: 'Ogre', K: 'Giant', A: 'Dragon'
                 },
                 spades: {
-                    2: 'Spooky Fog', 3: 'Slime', 4: 'Snakes', 5: 'Skeleton',
-                    6: 'Zombie', 7: 'Ghost', 8: 'Ghoul', 9: 'Wraith',
-                    10: 'Necromancer', J: 'Vampire', Q: 'Mummy', K: 'Lich King', A: 'Bone Dragon'
+                    2: 'Spooky Fog', 3: 'Slime', 4: 'Ghost', 5: 'Skeleton',
+                    6: 'Zombie', 7: 'Ghoul', 8: 'Wraith', 9: 'Mummy',
+                    10: 'Flesh Golem', J: 'Vampire', Q: 'Necromancer', K: 'Lich King', A: 'Bone Dragon'
                 }
             },
             weapons: {
