@@ -6,7 +6,7 @@ export function createTowerRenderer(options) {
   const {
     state, canvas, ctx, SFX, FIVE_SLOTS,
     knightIdleX, slotNormalizedX, canUseWeaponOn, selectSlot,
-    setStatus, updateHUD, dealRoom, triggerEnd, addLog,
+    setStatus, updateHUD, triggerEnd, addLog,
     onFleeTransition, onRoomTransition, getCardDescription
   } = options;
 
