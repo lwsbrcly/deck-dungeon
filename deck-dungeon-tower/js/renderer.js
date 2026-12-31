@@ -2,6 +2,8 @@
  * Canvas renderer and pointer interaction for Scoundrel Tower.
  * Drawing, hit-testing, camera movement, and floor-transition animation live here.
  */
+import { drawHero } from './avatars.js';
+
 export function createTowerRenderer(options) {
   const {
     state, canvas, ctx, SFX, FIVE_SLOTS,
@@ -274,78 +276,20 @@ export function createTowerRenderer(options) {
 
     function drawKnight(x, baseY, t) {
       const k = state.knight;
-      const bob = k.anim === 'idle' ? Math.sin(t * 5) * 2 : 0;
-      const eatBounce = k.anim === 'eat' ? Math.abs(Math.sin(t * 22)) * -4 : 0;
-      const runBounce = (k.anim === 'run' || k.anim === 'flee' || k.anim === 'climb')
-        ? Math.abs(Math.sin(t * 18)) * -6
-        : 0;
-      const py = baseY + bob + runBounce + eatBounce - k.y;
-
-      ctx.save();
-      ctx.translate(x, py);
-      ctx.scale(k.facing, 1);
-
-      // Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.38)';
-      ctx.fillRect(-12, baseY - py - 2, 24, 5);
-
-      const hurtFlash = k.anim === 'hurt' && Math.floor(t * 25) % 2 === 0;
-
-      // Legs
-      const legSwing = (k.anim === 'run' || k.anim === 'flee' || k.anim === 'climb') ? Math.sin(t * 20) * 5 : 0;
-      ctx.fillStyle = hurtFlash ? '#fecaca' : '#4b5563';
-      ctx.fillRect(-8 + legSwing, -12, 6, 12);
-      ctx.fillRect(2 - legSwing, -12, 6, 12);
-
-      // Torso armor
-      ctx.fillStyle = hurtFlash ? '#fca5a5' : '#94a3b8';
-      ctx.fillRect(-10, -28, 20, 17);
-      // Red tunic tabard
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(-5, -24, 10, 13);
-      // Belt
-      ctx.fillStyle = '#d97706';
-      ctx.fillRect(-10, -16, 20, 3);
-
-      // Helmet
-      ctx.fillStyle = hurtFlash ? '#fef2f2' : '#cbd5e1';
-      ctx.fillRect(-9, -42, 18, 15);
-      // Visor slit
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(-1, -36, 9, 4);
-      // Red plume
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(-4, -48, 9, 6);
-      ctx.fillRect(-9, -46, 6, 5);
-
-      // Shield
-      ctx.fillStyle = '#3b82f6';
-      ctx.fillRect(-14, -27, 8, 13);
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(-12, -25, 4, 9);
-
-      // Equipped Weapon with melee/eat/drink animation offsets
-      const swing = (k.anim === 'melee' || k.anim === 'attack') ? 0.95 : k.anim === 'drink' ? -1.1 : k.anim === 'eat' ? -0.6 : 0;
-      ctx.save();
-      ctx.translate(10, -22);
-      ctx.rotate(-0.4 + swing);
-      drawEquippedWeaponSprite(state.weapon.value);
-      ctx.restore();
-
-      // Tiny visual cue during eat / drink animations
-      if (k.anim === 'eat') {
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillRect(9, -32 + Math.sin(t * 30) * 2, 7, 5);
-        ctx.fillStyle = '#fde68a';
-        ctx.fillRect(10, -34, 2, 2);
-      } else if (k.anim === 'drink') {
-        ctx.fillStyle = '#fb7185';
-        ctx.fillRect(8, -36 + Math.sin(t * 16) * 2, 6, 7);
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(10, -38, 2, 2);
-      }
-
-      ctx.restore();
+      drawHero(
+        ctx,
+        state.avatar?.classId || 'knight',
+        state.avatar?.gender || 'male',
+        x,
+        baseY,
+        t,
+        {
+          anim: k.anim,
+          weaponVal: state.weapon?.value || 2,
+          facing: k.facing,
+          y: k.y
+        }
+      );
     }
 
     function drawWeaponSprite(v, x, y, baseY) {
