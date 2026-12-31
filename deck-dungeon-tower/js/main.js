@@ -2,7 +2,7 @@ import { createTowerRun, getTowerCardDescription } from './data.js';
 import {
   createCanonicalRun, syncTowerFromCanonical, equipTowerCard, discardTowerCard,
   consumeTowerCard, fightTowerMonster, fleeCanonicalRoom, advanceCanonicalRoom,
-  undoCanonicalAction, canFleeCanonicalRoom, canUseCanonicalWeapon
+  undoCanonicalAction, canFleeCanonicalRoom, canUseCanonicalWeapon, getCanonicalScore
 } from './rules.js';
 import {
   FIVE_SLOTS, createTowerState, cloneTowerCard, getTowerKnightIdleX, getTowerSlotX
@@ -192,7 +192,7 @@ let renderer = null;
       }
       updateHUD();
       if (canonical.gameOver) {
-        triggerEnd(canonical.outcome === 'victory');
+        triggerEnd(canonical.outcome);
         return;
       }
       if (canonical.resolvedThisRoom >= 3) beginAscend(false);
@@ -321,7 +321,10 @@ let renderer = null;
       updateHUD();
     }
 
-    function triggerEnd(victory) {
+    function triggerEnd(outcome) {
+      const victory = outcome === 'victory';
+      const pyrrhic = outcome === 'pyrrhic';
+      state.score = getCanonicalScore(canonical);
       state.screen = victory ? 'victory' : 'gameover';
       state.busy = false;
       state.selectedSlot = -1;
@@ -347,6 +350,11 @@ let renderer = null;
             color: ['#fde047', '#fb7185', '#38bdf8', '#4ade80', '#f97316'][i % 5]
           });
         }
+      } else if (pyrrhic) {
+        SFX.defeat();
+        title.textContent = 'DRAW';
+        title.className = 'text-xl sm:text-3xl mb-3 text-amber-300';
+        sub.textContent = 'The final monster fell, but so did the knight.';
       } else {
         SFX.defeat();
         title.textContent = 'DEFEATED';
