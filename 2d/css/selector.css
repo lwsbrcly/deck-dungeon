@@ -533,3 +533,18 @@
     .poster-track { scroll-behavior: auto; }
     .poster-card, .carousel-arrow, .carousel-progress span { transition: none; }
 }
+
+
+/* Dedicated artwork for the Deck Dungeon Tower carousel poster. */
+.poster-tower {
+    --poster-glow: rgba(49, 119, 205, .34);
+    --poster-bg: radial-gradient(ellipse at 50% 48%, #202329 0%, #08090b 68%, #020203 100%);
+}
+.poster-tower::before {
+    background: radial-gradient(ellipse at 50% 44%, rgba(38, 91, 160, .22), transparent 58%), linear-gradient(180deg, #08090b, #020203);
+}
+.poster-tower .tower-poster-logo {
+    width: min(100%, 340px);
+    max-height: 58%;
+    object-fit: contain;
+}
