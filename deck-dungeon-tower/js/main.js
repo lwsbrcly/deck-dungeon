@@ -601,15 +601,18 @@ async function completeFleeTransition() {
   const oldRoom = state.room.map(cloneCard);
   const abandoned = state.room.filter(card => card !== null).map(cloneCard);
 
-  // The four abandoned cards are shuffled with the exact seed utility used by
-  // Deck Dungeon 3D, then appended at the bottom as required by Tower rules.
+  // Deal the replacement floor first. This mirrors Deck Dungeon 3D's Flee
+  // seed point, so the same Deck ID and remaining-deck order produce the
+  // same deterministic shuffle seed.
+  state.flipped = !state.flipped;
+  dealRoom(true);
+
   let shuffled;
   try {
     shuffled = await shuffleFledCardsToBottom(state.deck.slice(), abandoned);
   } catch (error) {
     // Keep the flee action recoverable on older/insecure browsers where
-    // SubtleCrypto is unavailable; the normal path always uses the shared
-    // deterministic shuffle seed from Deck Dungeon 3D.
+    // SubtleCrypto is unavailable; the normal path uses the shared 3D seed.
     shuffled = abandoned.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -619,10 +622,10 @@ async function completeFleeTransition() {
   }
   if (state.pendingTransition !== 'flee-shuffle' || state.floor !== floorAtFlee) return;
 
-  state.deck.push(...shuffled);
+  // With pop() drawing from the top, unshift() places fled cards at the bottom.
+  state.deck.unshift(...shuffled);
+  if (state.room.some(card => card === null)) dealRoom(false);
   state.fledLastRoom = true;
-  state.flipped = !state.flipped;
-  dealRoom(true);
 
   state.fleeAnim.active = true;
   state.fleeAnim.progress = 0;
