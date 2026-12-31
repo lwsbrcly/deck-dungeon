@@ -1,60 +1,45 @@
 /**
- * Tower rule adapters built on the canonical Deck Dungeon 3D helpers.
- * Floor progression, one-heal-per-floor, and flee eligibility remain Tower-specific.
+ * Scoundrel Tower is a presentation adapter over the canonical Deck Dungeon
+ * rules engine. No Tower-specific gameplay rules live in this module.
  */
-import { canWeaponSlay, DIFFICULTIES, seedFromDeck } from '../../deck_dungeon_3d/js/game.js';
-import { shuffleDeckSeeded } from '../../deck_dungeon_3d/js/deck.js';
+import {
+  createGameState, equipWeapon, discardCard, usePotion, fightMonster,
+  fleeRoom, advanceRoom, undoGameAction, canFleeRoom, canWeaponSlay,
+  STARTING_HP, STARTING_WEAPON
+} from '../../deck_dungeon_3d/js/game.js';
 
-export const TOWER_RULES = Object.freeze({
-  startingFloor: -14,
-  startingHp: 20,
-  cardsPerFloor: 4,
-  actionsBeforeAscending: 3,
-  healsPerFloor: 1,
-  fleeOnlyBeforeAction: true,
-  fleeCannotRepeat: true
-});
-
-export function canUseTowerWeapon(weapon, monsterValue) {
-  if (!weapon) return false;
-  return canWeaponSlay(
-    { ...weapon, type: 'weapon', lastKillValue: weapon.lastSlain ?? null },
-    { type: 'monster', value: monsterValue },
-    DIFFICULTIES.normal
-  );
+export function createCanonicalRun(run) {
+  return createGameState(run, { difficulty: 'normal' });
 }
 
-export function canFleeTower(state) {
-  return Boolean(state && state.screen === 'playing' && !state.busy &&
-    !state.fledLastRoom && state.actionsTaken === 0);
+export function syncTowerFromCanonical(tower, game) {
+  tower.deckId = game.deckId;
+  tower.floor = -14 + game.roomNumber - 1;
+  tower.hp = game.hp;
+  tower.maxHp = game.maxHp;
+  tower.weapon = game.weapon ? {
+    ...game.weapon,
+    animation: game.weapon.animation || 'melee',
+    lastSlain: game.weapon.lastKillValue
+  } : null;
+  tower.deck = game.deck.map(card => ({ ...card }));
+  tower.room = game.room.map(card => card ? ({ ...card }) : null);
+  tower.resolvedThisRoom = game.resolvedThisRoom;
+  tower.potionUsedThisRoom = game.potionUsedThisRoom;
+  tower.fledLastRoom = game.fledLastRoom;
+  tower.monstersSlain = game.runStats.monstersSlain;
+  return tower;
 }
 
-export function getTowerHealingAmount(state, card) {
-  if (!state || !card || state.healedThisFloor) return 0;
-  return Math.max(0, Math.min(card.value, state.maxHp - state.hp));
+export function equipTowerCard(game, slot) { return equipWeapon(game, slot); }
+export function discardTowerCard(game, slot) { return discardCard(game, slot); }
+export function consumeTowerCard(game, slot) { return usePotion(game, slot); }
+export function fightTowerMonster(game, slot, options) { return fightMonster(game, slot, options); }
+export function fleeCanonicalRoom(game) { return fleeRoom(game); }
+export function advanceCanonicalRoom(game) { return advanceRoom(game); }
+export function undoCanonicalAction(game) { return undoGameAction(game); }
+export function canFleeCanonicalRoom(game) { return canFleeRoom(game); }
+export function canUseCanonicalWeapon(game, value) {
+  return canWeaponSlay(game.weapon, { type: 'monster', value }, game.difficulty);
 }
-
-export function getTowerMonsterDamage(state, monster, action) {
-  const useWeapon = action === 'weapon' && canUseTowerWeapon(state.weapon, monster.value);
-  return {
-    useWeapon,
-    damage: useWeapon ? Math.max(0, monster.value - state.weapon.value) : monster.value
-  };
-}
-
-export function shouldAscendTowerFloor(state) {
-  const remaining = state.room.filter(card => card !== null).length;
-  return state.actionsTaken >= TOWER_RULES.actionsBeforeAscending ||
-    (remaining === 0 && state.deck.length === 0);
-}
-
-export function shouldReachTowerSurface(state) {
-  const remaining = state.room.filter(card => card !== null).length;
-  return state.floor >= -1 || (state.deck.length === 0 && remaining === 0);
-}
-
-/** Reuses the 3D game's deck-derived SHA-256 seed and seeded Fisher-Yates shuffle. */
-export async function shuffleFledCardsToBottom(deck, fledCards) {
-  const seed = await seedFromDeck(deck);
-  return shuffleDeckSeeded(fledCards, seed);
-}
+export { STARTING_HP, STARTING_WEAPON };
