@@ -180,15 +180,15 @@
     <!-- Default Status + Undo + Flee Row -->
     <div class="flex flex-wrap items-center justify-between gap-2 w-full">
       <div id="statusBar" class="pixel-panel px-3 py-1.5 vt-font text-lg sm:text-xl text-amber-100 pointer-events-auto max-w-full truncate">
-        Select an item (1-4 or click) to inspect &amp; act!
+        Select an item to inspect &amp; act!
       </div>
 
       <div class="flex items-center gap-2 pointer-events-auto">
-        <button id="btnUndo" class="pixel-btn px-3 py-2 text-[9px] sm:text-[10px]" title="Undo last move (Z / Backspace)" disabled>
-          ↩ UNDO [Z]
+        <button id="btnUndo" class="pixel-btn px-3 py-2 text-[9px] sm:text-[10px]" title="Undo last move" disabled>
+          ↩ UNDO
         </button>
-        <button id="btnFlee" class="pixel-btn pixel-btn-amber px-3 py-2 text-[9px] sm:text-[10px]" title="Flee to adjacent room (F)">
-          [F] FLEE
+        <button id="btnFlee" class="pixel-btn pixel-btn-amber px-3 py-2 text-[9px] sm:text-[10px]" title="Flee to adjacent room">
+          FLEE
         </button>
       </div>
     </div>
@@ -203,12 +203,12 @@
       </div>
       <ul class="vt-font text-lg sm:text-xl text-stone-200 space-y-1.5 leading-tight mb-4">
         <li>• <span class="text-amber-200">43-Card Deck:</span> Start at Floor -14 with the <span class="text-sky-300">2♦ Dagger</span> equipped (ATK 2) and 20 HP.</li>
-        <li>• <span class="text-amber-200">Select &amp; Act:</span> Click an item or press <span class="text-amber-300">1-4</span> to select it. Then choose <span class="text-sky-300">[E]</span> or <span class="text-rose-300">[X]</span> to act.</li>
+        <li>• <span class="text-amber-200">Select &amp; Act:</span> Click an item to select it, then choose an action.</li>
         <li>• <span class="text-amber-200">Ascending:</span> Resolve 3 items in a room. The 4th carries up as you climb the spiral stairs!</li>
-        <li>• <span class="text-amber-200">Fleeing ([F]):</span> Only before taking an action on a floor, and not twice in a row. Moves all 4 items to the bottom of the deck and flips the vertical shaft.</li>
+        <li>• <span class="text-amber-200">Fleeing:</span> Only before taking an action on a floor, and not twice in a row. Moves all 4 items to the bottom of the deck and flips the vertical shaft.</li>
         <li>• <span class="text-amber-200">Weapons:</span> Equipping resets the kill limit. Can only slay a monster <span class="text-amber-300">≤</span> (less than or equal to) the last slain by that weapon.</li>
         <li>• <span class="text-amber-200">Food &amp; Potions:</span> Only 1 healing item restores HP per floor. A 2nd item heals 0 HP.</li>
-        <li>• <span class="text-amber-200">Undo ([Z]):</span> Step back before any action (even a fatal move!).</li>
+        <li>• <span class="text-amber-200">Undo:</span> Step back before any action (even a fatal move!).</li>
         <li>• <span class="text-emerald-300">Victory:</span> Escape Floor -1 to reach the sunlit surface!</li>
       </ul>
       <div class="border-t-2 border-stone-700 pt-3">
@@ -238,7 +238,7 @@
         </div>
       </div>
       <button id="btnUndoEnd" class="pixel-btn px-6 py-3 text-xs sm:text-sm w-full mb-3 hidden">
-        [Z] ↩ UNDO FATAL MOVE
+        ↩ UNDO FATAL MOVE
       </button>
       <button id="btnTryAgain" class="pixel-btn pixel-btn-amber px-6 py-3.5 text-xs sm:text-sm w-full">
         PLAY AGAIN
@@ -901,12 +901,12 @@
 
         const bEquip = document.createElement('button');
         bEquip.className = 'pixel-btn pixel-btn-sky px-3 py-2 text-[9px] sm:text-[10px]';
-        bEquip.textContent = '[E] EQUIP (' + card.value + ')';
+        bEquip.textContent = 'EQUIP (' + card.value + ')';
         bEquip.addEventListener('click', () => resolveSlot(state.selectedSlot, 'equip'));
 
         const bDiscard = document.createElement('button');
         bDiscard.className = 'pixel-btn px-3 py-2 text-[9px] sm:text-[10px]';
-        bDiscard.textContent = '[X] DISCARD';
+        bDiscard.textContent = 'DISCARD';
         bDiscard.addEventListener('click', () => resolveSlot(state.selectedSlot, 'discard'));
 
         btns.appendChild(bEquip);
@@ -929,7 +929,7 @@
           ? 'pixel-btn px-3 py-2 text-[9px] sm:text-[10px]'
           : 'pixel-btn pixel-btn-emerald px-3 py-2 text-[9px] sm:text-[10px]';
         bConsume.textContent = state.healedThisFloor
-          ? '[E] ' + verbUpper + ' (0 HP)'
+          ? verbUpper + ' (0 HP)'
           : '[E] ' + verbUpper + ' (+' + healAmt + ')';
         bConsume.addEventListener('click', () => resolveSlot(state.selectedSlot, card.animation || 'drink'));
 
@@ -955,13 +955,13 @@
         bWpn.className = 'pixel-btn pixel-btn-sky px-3 py-2 text-[9px] sm:text-[10px]';
         bWpn.disabled = !eligible;
         bWpn.textContent = eligible
-          ? '[E] ' + state.weapon.name.toUpperCase() + ' (-' + wpnDmg + ')'
+          ? state.weapon.name.toUpperCase() + ' (-' + wpnDmg + ')'
           : 'NEED ≤ ' + state.weapon.lastSlain;
         bWpn.addEventListener('click', () => resolveSlot(state.selectedSlot, 'weapon'));
 
         const bFist = document.createElement('button');
         bFist.className = 'pixel-btn pixel-btn-red px-3 py-2 text-[9px] sm:text-[10px]';
-        bFist.textContent = '[X] FIST (-' + card.value + ')';
+        bFist.textContent = 'FIST (-' + card.value + ')';
         bFist.addEventListener('click', () => resolveSlot(state.selectedSlot, 'fist'));
 
         btns.appendChild(bWpn);
