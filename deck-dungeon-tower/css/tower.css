@@ -1,0 +1,96 @@
+* {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #140f0c;
+      font-family: 'Press Start 2P', monospace;
+      color: #f6e7cb;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+    .pixel-panel {
+      background: rgba(24, 17, 14, 0.94);
+      border: 3px solid #6f523a;
+      box-shadow:
+        inset 0 0 0 2px #2c1e16,
+        0 4px 0 0 rgba(0, 0, 0, 0.55);
+    }
+    .pixel-btn {
+      font-family: 'Press Start 2P', monospace;
+      border: 3px solid #8c6b4b;
+      background: linear-gradient(180deg, #523b29 0%, #3a291c 100%);
+      color: #f6e7cb;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 232, 194, 0.2),
+        0 4px 0 #1b120c;
+      transition: transform 0.08s ease, filter 0.1s ease;
+      cursor: pointer;
+    }
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.15);
+    }
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 232, 194, 0.15),
+        0 1px 0 #1b120c;
+    }
+    .pixel-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+    }
+    .pixel-btn-amber {
+      border-color: #d99b3d;
+      background: linear-gradient(180deg, #b86f21 0%, #834912 100%);
+      color: #fff6de;
+    }
+    .pixel-btn-red {
+      border-color: #e06a5f;
+      background: linear-gradient(180deg, #a8322d 0%, #741e1a 100%);
+      color: #fff0ed;
+    }
+    .pixel-btn-sky {
+      border-color: #7dd3fc;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #f0f9ff;
+    }
+    .pixel-btn-emerald {
+      border-color: #6ee7b7;
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+      color: #ecfdf5;
+    }
+    .vt-font {
+      font-family: 'VT323', monospace;
+    }
+    .depth-track {
+      background: linear-gradient(180deg, #6cc4f5 0%, #63a355 12%, #6d4c32 28%, #473223 60%, #241916 100%);
+      border: 2px solid #8c6b4b;
+    }
+
+/* Shared Deck ID controls. */
+.deck-id-input {
+  min-width: 0;
+  width: 100%;
+  background: #17120f;
+  border: 2px solid #6f523a;
+  color: #f6e7cb;
+  padding: 7px 9px;
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  outline: none;
+}
+.deck-id-input:focus { border-color: #d99b3d; }
