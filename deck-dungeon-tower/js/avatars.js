@@ -33,7 +33,6 @@ function rect(ctx, color, x, y, w, h) {
 function drawWeapon(ctx, value, anim, t) {
   const lift = (anim === 'attack' || anim === 'melee') ? Math.sin(t * 18) * 0.35 - 0.45 : 0;
   ctx.save();
-  ctx.translate(8, -22);
   ctx.rotate(-0.42 + lift);
   rect(ctx, '#6b3f25', 0, -2, 5, 4);
   rect(ctx, '#d6a64a', 4, -5, 3, 10);
