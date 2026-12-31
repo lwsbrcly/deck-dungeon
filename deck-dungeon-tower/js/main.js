@@ -322,7 +322,7 @@ let renderer = null;
     }
 
     function triggerEnd(outcome) {
-      const victory = outcome === 'victory';
+      const victory = outcome === true || outcome === 'victory';
       const pyrrhic = outcome === 'pyrrhic';
       state.score = getCanonicalScore(canonical);
       state.screen = victory ? 'victory' : 'gameover';
