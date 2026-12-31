@@ -51,10 +51,6 @@ let renderer = null;
       return cloneTowerCard(card);
     }
 
-    function pushUndoSnapshot() {
-      state.undoStack.push(captureTowerSnapshot(state));
-      if (state.undoStack.length > 60) state.undoStack.shift();
-    }
 
     function performUndo() {
       if (!canonical?.history?.length || state.screen === 'victory') return;
@@ -80,9 +76,6 @@ let renderer = null;
       updateHUD();
     }
 
-    function dealRoom(fresh) {
-      dealTowerRoom(state, fresh);
-    }
 
     function startNewGame(deckId = '') {
       const run = createTowerRun(deckId);
@@ -302,15 +295,6 @@ let renderer = null;
       panel.classList.remove('hidden');
     }
 
-    function completeAction() {
-      state.resolvedThisRoom++;
-      state.fledLastRoom = false;
-
-      const shouldAscend = shouldAscendTowerFloor(state);
-      updateHUD();
-
-      if (shouldAscend) beginAscend(shouldReachTowerSurface(state));
-    }
 
     function beginAscend(toSurface) {
       state.busy = true;
@@ -323,9 +307,7 @@ let renderer = null;
     }
 
     function triggerFlee() {
-      if (!canFleeTower(state)) return;
-
-      pushUndoSnapshot();
+      if (!canFleeCanonicalRoom(canonical)) return;
       state.selectedSlot = -1;
       updateSelectionPanel();
       SFX.flee();
@@ -582,7 +564,7 @@ document.getElementById('btnLoadDeckId')?.addEventListener('click', () => {
 renderer = createTowerRenderer({
   state, canvas, ctx, SFX, FIVE_SLOTS,
   knightIdleX, slotNormalizedX, canUseWeaponOn, selectSlot,
-  setStatus, updateHUD, dealRoom, triggerEnd, addLog,
+  setStatus, updateHUD, triggerEnd, addLog,
   onFleeTransition: completeFleeTransition,
   onRoomTransition: completeRoomTransition,
   getCardDescription: getTowerCardDescription
