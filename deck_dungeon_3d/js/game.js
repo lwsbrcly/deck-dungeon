@@ -178,7 +178,7 @@ export function fightMonster(state, slotIndex, options = {}) {
     monster, slain: next.hp > 0 };
 }
 
-async function seedFromDeck(deck) {
+export async function seedFromDeck(deck) {
   if (!Array.isArray(deck)) throw new Error('Deck seed requires a deck array.');
   const canonical = deck.map(card => typeof card === 'string' ? card : card.id).join('|');
   const bytes = new TextEncoder().encode(canonical);
