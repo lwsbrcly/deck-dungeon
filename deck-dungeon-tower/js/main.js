@@ -89,16 +89,7 @@ let renderer = null;
       // Deck ID leaves the current floor and undo history intact.
       const run = createTowerRun(deckId);
       state.screen = 'playing';
-      state.floor = TOWER_RULES.startingFloor;
-      state.hp = TOWER_RULES.startingHp;
-      state.maxHp = TOWER_RULES.startingHp;
       state.deckId = run.deckId;
-      state.weapon = createTowerStartingWeapon();
-      state.deck = run.cards.map(cloneCard);
-      state.room = [];
-      state.resolvedThisRoom = 0;
-      state.potionUsedThisRoom = false;
-      state.fledLastRoom = false;
       state.flipped = false;
       state.monstersSlain = 0;
       state.score = 0;    function startNewGame(deckId = '') {
@@ -253,20 +244,20 @@ st card = state.room[state.selectedSlot];
         const isEat = card.animation === 'eat';
         const verbUpper = isEat ? 'EAT' : 'DRINK';
         badge.textContent = '♥';
-        badge.className = state.healedThisFloor
+        badge.className = state.potionUsedThisRoom
           ? 'w-9 h-9 bg-[#475569] border-2 border-[#000000] flex items-center justify-center text-sm shrink-0 text-[#000000]'
           : 'w-9 h-9 bg-[#fd2f20] border-2 border-[#000000] flex items-center justify-center text-sm shrink-0 text-[#000000]';
         title.textContent = card.name.toUpperCase() + ' (+' + card.value + '♥)';
         const healAmt = state.potionUsedThisRoom ? 0 : Math.min(state.maxHp - state.hp, card.value);
-        desc.textContent = state.healedThisFloor
+        desc.textContent = state.potionUsedThisRoom
           ? 'Already healed on this floor — ' + (isEat ? 'eating' : 'drinking') + ' heals 0 HP!'
           : 'Restores ' + healAmt + ' HP (' + state.hp + ' → ' + (state.hp + healAmt) + '/' + state.maxHp + ').';
 
         const bConsume = document.createElement('button');
-        bConsume.className = state.healedThisFloor
+        bConsume.className = state.potionUsedThisRoom
           ? 'pixel-btn px-3 py-2 text-[9px] sm:text-[10px]'
           : 'pixel-btn pixel-btn-emerald px-3 py-2 text-[9px] sm:text-[10px]';
-        bConsume.textContent = state.healedThisFloor
+        bConsume.textContent = state.potionUsedThisRoom
           ? verbUpper + ' (0 HP)'
           : verbUpper + ' (+' + healAmt + ')';
         bConsume.addEventListener('click', () => resolveSlot(state.selectedSlot, card.animation || 'drink'));
@@ -310,7 +301,7 @@ st card = state.room[state.selectedSlot];
     }
 
     function completeAction() {
-      state.actionsTaken++;
+      state.resolvedThisRoom++;
       state.fledLastRoom = false;
 
       const shouldAscend = shouldAscendTowerFloor(state);
@@ -447,7 +438,7 @@ st card = state.room[state.selectedSlot];
 
       const pips = document.getElementById('roomPips').children;
       for (let i = 0; i < 3; i++) {
-        pips[i].className = i < state.actionsTaken
+        pips[i].className = i < state.resolvedThisRoom
           ? 'w-2.5 h-2.5 border border-amber-300 bg-amber-400 inline-block'
           : 'w-2.5 h-2.5 border border-amber-400/60 bg-stone-900 inline-block';
       }
@@ -457,7 +448,7 @@ st card = state.room[state.selectedSlot];
       if (deckIdLabel) deckIdLabel.textContent = state.deckId || '—';
       document.getElementById('scoreText').textContent = String(state.score);
 
-      document.getElementById('btnFlee').disabled = !canFleeTower(state);
+      document.getElementById('btnFlee').disabled = !canFleeCanonicalRoom(canonical);
       document.getElementById('btnUndo').disabled =
         state.undoStack.length === 0 || state.screen === 'victory';
     }
@@ -500,6 +491,30 @@ st card = state.room[state.selectedSlot];
     });
 
 
+
+async function completeRoomTransition() {
+  if (!canonical) return;
+  const result = advanceCanonicalRoom(canonical);
+  if (!result.ok) {
+    state.busy = false;
+    state.pendingTransition = null;
+    return;
+  }
+  canonical = result.state;
+  syncTowerFromCanonical(state, canonical);
+  state.floor = -14 + canonical.roomNumber - 1;
+  state.targetCamY = state.floor;
+  state.knight.x = knightIdleX();
+  state.knight.targetX = knightIdleX();
+  state.knight.facing = state.flipped ? -1 : 1;
+  state.knight.anim = 'idle';
+  state.busy = false;
+  state.pendingTransition = null;
+  SFX.stairs();
+  setStatus('Entered Floor ' + state.floor + '.');
+  addLog('Entered Floor ' + state.floor + '.');
+  updateHUD();
+}
 
 async function completeFleeTransition() {
   if (state.pendingTransition !== 'flee-shuffle' || !canonical) return;
@@ -568,6 +583,7 @@ renderer = createTowerRenderer({
   knightIdleX, slotNormalizedX, canUseWeaponOn, selectSlot,
   setStatus, updateHUD, dealRoom, triggerEnd, addLog,
   onFleeTransition: completeFleeTransition,
+  onRoomTransition: completeRoomTransition,
   getCardDescription: getTowerCardDescription
 });
 
