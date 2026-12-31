@@ -44,7 +44,7 @@ export function captureTowerSnapshot(state) {
 
 export function dealTowerRoom(state, fresh = false) {
   const carry = fresh ? [] : state.room.filter(card => card !== null);
-  while (carry.length < 4 && state.deck.length > 0) carry.push(state.deck.shift());
+  while (carry.length < 4 && state.deck.length > 0) carry.push(state.deck.pop());
   state.room = [carry[0] || null, carry[1] || null, carry[2] || null, carry[3] || null];
   state.actionsTaken = 0;
   state.healedThisFloor = false;
