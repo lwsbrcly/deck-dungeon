@@ -1,5 +1,9 @@
 import { createTowerRun, createTowerStartingWeapon, getTowerCardDescription } from './data.js';
-import { canUseTowerWeapon, shuffleFledCardsToBottom } from './rules.js';
+import {
+  TOWER_RULES, canUseTowerWeapon, canFleeTower, getTowerHealingAmount,
+  getTowerMonsterDamage, shouldAscendTowerFloor, shouldReachTowerSurface,
+  shuffleFledCardsToBottom
+} from './rules.js';
 import {
   FIVE_SLOTS, createTowerState, cloneTowerCard, captureTowerSnapshot,
   dealTowerRoom, getTowerKnightIdleX, getTowerSlotX
@@ -110,9 +114,9 @@ let renderer = null;
       // Deck ID leaves the current floor and undo history intact.
       const run = createTowerRun(deckId);
       state.screen = 'playing';
-      state.floor = -14;
-      state.hp = 20;
-      state.maxHp = 20;
+      state.floor = TOWER_RULES.startingFloor;
+      state.hp = TOWER_RULES.startingHp;
+      state.maxHp = TOWER_RULES.startingHp;
       state.deckId = run.deckId;
       state.weapon = createTowerStartingWeapon();
       state.deck = run.cards.map(cloneCard);
@@ -250,9 +254,8 @@ let renderer = null;
           addLog(msg);
         } else {
           if (isEat) SFX.eat(); else SFX.potion();
-          const before = state.hp;
-          state.hp = Math.min(state.maxHp, state.hp + card.value);
-          const healed = state.hp - before;
+          const healed = getTowerHealingAmount(state, card);
+          state.hp += healed;
           state.healedThisFloor = true;
           state.knight.anim = isEat ? 'eat' : 'drink';
           state.knight.animTimer = 0.48;
@@ -265,12 +268,10 @@ let renderer = null;
         state.room[slotIndex] = null;
         completeAction();
       } else if (card.type === 'monster') {
-        const useWeapon = action === 'weapon' && canUseWeaponOn(card.value);
-        let dmg = card.value;
-        if (useWeapon) {
-          dmg = Math.max(0, card.value - state.weapon.value);
-          state.weapon.lastSlain = card.value;
-        }
+        const combat = getTowerMonsterDamage(state, card, action);
+        const useWeapon = combat.useWeapon;
+        const dmg = combat.damage;
+        if (useWeapon) state.weapon.lastSlain = card.value;
         state.hp = Math.max(0, state.hp - dmg);
         state.monstersSlain++;
         state.score += card.value;
@@ -405,18 +406,10 @@ let renderer = null;
       state.actionsTaken++;
       state.fledLastRoom = false;
 
-      const remainingInRoom = state.room.filter((c) => c !== null).length;
-      const shouldAscend = state.actionsTaken >= 3 || (remainingInRoom === 0 && state.deck.length === 0);
-
+      const shouldAscend = shouldAscendTowerFloor(state);
       updateHUD();
 
-      if (shouldAscend) {
-        if (state.floor >= -1 || (state.deck.length === 0 && remainingInRoom === 0)) {
-          beginAscend(true);
-        } else {
-          beginAscend(false);
-        }
-      }
+      if (shouldAscend) beginAscend(shouldReachTowerSurface(state));
     }
 
     function beginAscend(toSurface) {
@@ -430,8 +423,7 @@ let renderer = null;
     }
 
     function triggerFlee() {
-      if (state.screen !== 'playing' || state.busy) return;
-      if (state.fledLastRoom || state.actionsTaken > 0) return;
+      if (!canFleeTower(state)) return;
 
       pushUndoSnapshot();
       state.selectedSlot = -1;
@@ -558,8 +550,7 @@ let renderer = null;
       if (deckIdLabel) deckIdLabel.textContent = state.deckId || '—';
       document.getElementById('scoreText').textContent = String(state.score);
 
-      document.getElementById('btnFlee').disabled =
-        state.busy || state.fledLastRoom || state.actionsTaken > 0 || state.screen !== 'playing';
+      document.getElementById('btnFlee').disabled = !canFleeTower(state);
       document.getElementById('btnUndo').disabled =
         state.undoStack.length === 0 || state.screen === 'victory';
     }
@@ -612,7 +603,20 @@ async function completeFleeTransition() {
 
   // The four abandoned cards are shuffled with the exact seed utility used by
   // Deck Dungeon 3D, then appended at the bottom as required by Tower rules.
-  const shuffled = await shuffleFledCardsToBottom(state.deck.slice(), abandoned);
+  let shuffled;
+  try {
+    shuffled = await shuffleFledCardsToBottom(state.deck.slice(), abandoned);
+  } catch (error) {
+    // Keep the flee action recoverable on older/insecure browsers where
+    // SubtleCrypto is unavailable; the normal path always uses the shared
+    // deterministic shuffle seed from Deck Dungeon 3D.
+    shuffled = abandoned.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    setStatus('Flee shuffle used a local fallback.');
+  }
   if (state.pendingTransition !== 'flee-shuffle' || state.floor !== floorAtFlee) return;
 
   state.deck.push(...shuffled);
