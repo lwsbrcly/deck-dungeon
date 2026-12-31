@@ -414,15 +414,22 @@
       document.querySelector('.carousel-prev').addEventListener('click', () => update(active - 1));
       document.querySelector('.carousel-next').addEventListener('click', () => update(active + 1));
       cards.forEach((card, i) => card.addEventListener('click', () => update(i, false)));
+      let scrollFrame = 0;
       track.addEventListener('scroll', () => {
-        const center = track.getBoundingClientRect().left + track.clientWidth / 2;
-        let nearest = 0, distance = Infinity;
-        cards.forEach((card, i) => {
-          const rect = card.getBoundingClientRect();
-          const d = Math.abs(rect.left + rect.width / 2 - center);
-          if (d < distance) { distance = d; nearest = i; }
+        // Use untransformed layout coordinates. getBoundingClientRect() includes
+        // the poster's 3D scale/rotation and can pick the wrong neighbour on mobile.
+        if (scrollFrame) cancelAnimationFrame(scrollFrame);
+        scrollFrame = requestAnimationFrame(() => {
+          scrollFrame = 0;
+          const center = track.scrollLeft + track.clientWidth / 2;
+          let nearest = 0, distance = Infinity;
+          cards.forEach((card, i) => {
+            const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+            const d = Math.abs(cardCenter - center);
+            if (d < distance) { distance = d; nearest = i; }
+          });
+          if (nearest !== active) update(nearest, false);
         });
-        if (nearest !== active) update(nearest, false);
       }, { passive: true });
       window.addEventListener('keydown', event => {
         if (document.getElementById('game-selector')?.classList.contains('active')) {
