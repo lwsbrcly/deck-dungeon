@@ -40,6 +40,6 @@ export function canUseCanonicalWeapon(game, value) {
 }
 
 export function getCanonicalScore(game) {
-  const match = getRunLogText(game).match(/^Score: (-?\\d+)/m);
+  const match = getRunLogText(game).match(/^Score: (-?\d+)/m);
   return match ? Number(match[1]) : 0;
 }
