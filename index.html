@@ -17,174 +17,113 @@
     <main>
         <!-- GAME SELECTOR -->
         <section id="game-selector" class="screen active">
+            <div class="selector-shell">
+                <header class="selector-header">
+                    <div class="selector-kicker">THE DECK GAME COLLECTION</div>
+                    <h1 class="selector-title">CHOOSE YOUR<br><em>ADVENTURE</em></h1>
+                    <p class="selector-intro">A world of danger, discovery and one more run.</p>
+                </header>
 
-            <h1 class="selector-title">Choose your deck,<br>Adventurer!</h1>
-    
-            <div class="theme-grid">
+                <div class="poster-carousel" aria-label="Game selection carousel">
+                    <button class="carousel-arrow carousel-prev" type="button" aria-label="Previous game">‹</button>
+                    <div class="poster-track" id="posterTrack">
+                        <button class="poster-card poster-dungeon is-active" type="button" data-title="Deck Dungeon" data-subtitle="The original card-driven dungeon crawl." onclick="selectTheme('dungeon')">
+                            <span class="poster-number">01 / ADVENTURE</span>
+                            <img src="2d/assets/dungeon/logo.png" alt="Deck Dungeon" class="poster-logo">
+                            <span class="poster-copy">MONSTERS. WEAPONS. POTIONS.<br>CAN YOU ESCAPE ALIVE?</span>
+                            <span class="poster-cta">ENTER THE DUNGEON <b>↗</b></span>
+                        </button>
 
-                <!-- 2D DECK DUNGEON -->
-                <button class="theme-card deck-dungeon"
-                        type="button"
-                        onclick="selectTheme('dungeon')">
-                    <img src="2d/assets/dungeon/logo.png" class="theme-logo" alt="2D Deck Dungeon">
-                    <div class="theme-description">
-                        Monsters. Weapons. Potions.<br>
-                        Can you escape alive?
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Enter the dungeon...</strong>
-                    </div>
-                </button>
+                        <a class="poster-card poster-tower" href="./deck-dungeon-tower/Scoundrel%20Tower.html" data-title="Scoundrel Tower" data-subtitle="Climb from the depths. Fight your way to the surface.">
+                            <span class="poster-number">02 / NEW ADVENTURE</span>
+                            <span class="poster-wordmark">SCOUNDREL<br><strong>TOWER</strong></span>
+                            <span class="poster-copy">ONE FLOOR AT A TIME.<br>THE SURFACE IS YOUR ONLY WAY OUT.</span>
+                            <span class="poster-cta">CLIMB THE TOWER <b>↗</b></span>
+                        </a>
 
-                <!-- NEW 3D DECK DUNGEON -->
-                <a class="theme-card deck-dungeon deck-3d"
-                   href="./deck_dungeon_3d/index.html"
-                   aria-label="Play New 3D Deck Dungeon">
-                    <img src="3d/3d_logo.png" class="theme-logo" alt="New 3D Deck Dungeon">
-                    <div class="theme-description">
-                        Explore the dungeon in a first-person 3D adventure.
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Enter the new 3D dungeon...</strong>
-                    </div>
-                </a>
+                        <a class="poster-card poster-3d" href="./deck_dungeon_3d/index.html" data-title="Deck Dungeon 3D" data-subtitle="Explore the dungeon in a first-person 3D adventure.">
+                            <span class="poster-number">03 / FIRST PERSON</span>
+                            <img src="3d/3d_logo.png" alt="Deck Dungeon 3D" class="poster-logo">
+                            <span class="poster-copy">STEP INTO THE DARK.<br>FACE WHAT WAITS WITHIN.</span>
+                            <span class="poster-cta">ENTER THE 3D DUNGEON <b>↗</b></span>
+                        </a>
 
-                <!-- LEGACY 3D DECK DUNGEON -->
-                <a class="theme-card deck-dungeon deck-3d"
-                   href="./3d/index.html"
-                   aria-label="Play Legacy 3D Deck Dungeon">
-                    <span class="theme-logo-wrap">
-                        <img src="3d/3d_logo.png" class="theme-logo" alt="Legacy 3D Deck Dungeon">
-                        <span class="legacy-logo-stamp" aria-hidden="true">LEGACY</span>
-                    </span>
-                    <div class="theme-description">
-                        The original first-person 3D dungeon adventure.
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Enter the legacy 3D dungeon...</strong>
-                    </div>
-                </a>
+                        <a class="poster-card poster-legacy" href="./3d/index.html" data-title="Legacy 3D Dungeon" data-subtitle="The original first-person 3D dungeon adventure.">
+                            <span class="poster-number">04 / CLASSIC EDITION</span>
+                            <span class="poster-stamp">LEGACY EDITION</span>
+                            <img src="3d/3d_logo.png" alt="Legacy 3D Deck Dungeon" class="poster-logo">
+                            <span class="poster-copy">RETURN TO THE ORIGINAL<br>FIRST-PERSON DUNGEON.</span>
+                            <span class="poster-cta">PLAY THE CLASSIC <b>↗</b></span>
+                        </a>
 
-                <!-- 2D SPACE DECK -->
-                <button class="theme-card deck-space"
-                        type="button"
-                        onclick="selectTheme('space')">
-                    <img src="2d/assets/space/logo.png" class="theme-logo" alt="2D Space Deck">
-                    <div class="theme-description">
-                        You dock your mercenary ship and enter the derelict freighter.<br>
-                        Wait. Something's moving...
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Game over, man! Game over!</strong>
-                    </div>
-                </button>
+                        <button class="poster-card poster-space" type="button" data-title="Space Deck" data-subtitle="You dock your mercenary ship and enter the derelict freighter." onclick="selectTheme('space')">
+                            <span class="poster-number">05 / SCI-FI HORROR</span>
+                            <img src="2d/assets/space/logo.png" alt="Space Deck" class="poster-logo">
+                            <span class="poster-copy">SOMETHING'S MOVING<br>IN THE DARK.</span>
+                            <span class="poster-cta">BOARD THE FREIGHTER <b>↗</b></span>
+                        </button>
 
-                <!-- 3D SPACE DECK -->
-                <a class="theme-card deck-space deck-3d"
-                   href="./3d_space/index.html"
-                   aria-label="Play 3D Space Deck">
-                    <img src="2d/assets/space/logo.png" class="theme-logo" alt="3D Space Deck">
-                    <div class="theme-description">
-                        Board the derelict freighter and face what lurks inside in 3D.
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Enter the 3D freighter...</strong>
-                    </div>
-                </a>
+                        <a class="poster-card poster-space3d" href="./3d_space/index.html" data-title="Space Deck 3D" data-subtitle="Board the derelict freighter and face what lurks inside in 3D.">
+                            <span class="poster-number">06 / FIRST PERSON</span>
+                            <img src="2d/assets/space/logo.png" alt="Space Deck 3D" class="poster-logo">
+                            <span class="poster-copy">THE SHIP IS ABANDONED.<br>YOU ARE NOT ALONE.</span>
+                            <span class="poster-cta">ENTER THE FREIGHTER <b>↗</b></span>
+                        </a>
 
-                <!-- SHAUN OF THE DECK -->
-                <button class="theme-card deck-shaun"
-                        type="button"
-                        onclick="selectTheme('shaun')">
-                    <img src="2d/assets/shaun/logo.png" class="theme-logo" alt="Shaun of the Deck">
-                    <div class="theme-description">
-                        Go to the Winchester, <br> have a nice cold pint, <br>
-                        and wait for all of this to blow over.
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>You've got red on you.</strong>
-                    </div>
-                </button>
+                        <button class="poster-card poster-shaun" type="button" data-title="Shaun of the Deck" data-subtitle="Go to the Winchester, have a nice cold pint, and wait for all of this to blow over." onclick="selectTheme('shaun')">
+                            <span class="poster-number">07 / COMEDY HORROR</span>
+                            <img src="2d/assets/shaun/logo.png" alt="Shaun of the Deck" class="poster-logo">
+                            <span class="poster-copy">YOU'VE GOT RED ON YOU.</span>
+                            <span class="poster-cta">GRAB A PINT <b>↗</b></span>
+                        </button>
 
-                <!-- OCEAN DECK -->
-                <button class="theme-card deck-ocean"
-                        type="button"
-                        onclick="selectTheme('ocean')">
-                    <img src="2d/assets/ocean/logo.png" class="theme-logo" alt="Ocean Deck">
-                    <div class="theme-description">
-                        Explore the deep.<br>
-                        What will you discover?
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Dive into the deep...</strong>
-                    </div>
-                </button>
+                        <button class="poster-card poster-ocean" type="button" data-title="Ocean Deck" data-subtitle="Explore the deep. What will you discover?" onclick="selectTheme('ocean')">
+                            <span class="poster-number">08 / DEEP SEA</span>
+                            <img src="2d/assets/ocean/logo.png" alt="Ocean Deck" class="poster-logo">
+                            <span class="poster-copy">DESCEND BELOW THE LIGHT.<br>DISCOVER WHAT LIES BENEATH.</span>
+                            <span class="poster-cta">DIVE INTO THE DEEP <b>↗</b></span>
+                        </button>
 
-                <!-- ALL HANDS ON DECK -->
-                <button class="theme-card deck-pirate"
-                        type="button"
-                        onclick="selectTheme('pirate')">
-                    <img src="2d/assets/pirate/logo.png" class="theme-logo" alt="All Hands On Deck">
-                    <div class="theme-description">
-                        Arrgh me hearties! Set sail on the 7 seas.<br>
-                        Everyone is after yer gold, matey!
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Protect your booty</strong>
-                    </div>
-                </button>
+                        <button class="poster-card poster-pirate" type="button" data-title="All Hands on Deck" data-subtitle="Set sail on the seven seas. Everyone is after your gold." onclick="selectTheme('pirate')">
+                            <span class="poster-number">09 / HIGH SEAS</span>
+                            <img src="2d/assets/pirate/logo.png" alt="All Hands on Deck" class="poster-logo">
+                            <span class="poster-copy">ALL HANDS ON DECK!<br>PROTECT YOUR BOOTY.</span>
+                            <span class="poster-cta">SET SAIL <b>↗</b></span>
+                        </button>
 
-                <!-- DECK BATTLE -->
-                <button class="theme-card deck-battle"
-                        type="button"
-                        onclick="selectTheme('battle')">
-                    <img src="2d/assets/battle/logo.png" class="theme-logo" alt="Deck Battle">
-                    <div class="theme-description">
-                        The city is under attack!<br>
-                        Rally the troops and protect your people!
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>To Battle!!</strong>
-                    </div>
-                </button>
+                        <button class="poster-card poster-battle" type="button" data-title="Deck Battle" data-subtitle="The city is under attack. Rally the troops and protect your people." onclick="selectTheme('battle')">
+                            <span class="poster-number">10 / STRATEGY</span>
+                            <img src="2d/assets/battle/logo.png" alt="Deck Battle" class="poster-logo">
+                            <span class="poster-copy">THE CITY IS UNDER ATTACK.<br>RALLY YOUR TROOPS.</span>
+                            <span class="poster-cta">TO BATTLE <b>↗</b></span>
+                        </button>
 
-                <!-- NINJA - COMING SOON -->
-                <button class="theme-card deck-ninja coming-soon"
-                        type="button"
-                        disabled
-                        aria-disabled="true">
-                    <img src="2d/assets/ninja/logo.png" class="theme-logo" alt="Deck of Shadows">
-                    <div class="theme-description">
-                        Sneak into the Shogun's palace unseen...<br>
-                        Steal back what was taken from you!
-                    </div>
-                    <div class="theme-description theme-action">
-                        <strong>Coming Soon</strong>
-                    </div>
-                </button>
+                        <button class="poster-card poster-coming poster-ninja" type="button" disabled aria-disabled="true">
+                            <span class="poster-number">11 / IN DEVELOPMENT</span>
+                            <img src="2d/assets/ninja/logo.png" alt="Deck of Shadows" class="poster-logo">
+                            <span class="poster-copy">STEAL BACK WHAT WAS TAKEN.</span>
+                            <span class="poster-cta">COMING SOON</span>
+                        </button>
 
-                <!-- MATCH OF THE DECK - COMING SOON -->
-                <button class="theme-card deck-match coming-soon"
-                        type="button"
-                        disabled
-                        aria-disabled="true">
-                    <img src="2d/assets/match/logo.png" class="theme-logo" alt="Match of the Deck">
-                    <div class="theme-description">
-                        Football. Cards. Glory.<br>
-                        Match of the Deck is coming soon.
+                        <button class="poster-card poster-coming poster-match" type="button" disabled aria-disabled="true">
+                            <span class="poster-number">12 / IN DEVELOPMENT</span>
+                            <img src="2d/assets/match/logo.png" alt="Match of the Deck" class="poster-logo">
+                            <span class="poster-copy">FOOTBALL. CARDS. GLORY.</span>
+                            <span class="poster-cta">COMING SOON</span>
+                        </button>
                     </div>
-                    <div class="theme-description theme-action">
-                        <strong>Coming Soon</strong>
-                    </div>
-                </button>
+                    <button class="carousel-arrow carousel-next" type="button" aria-label="Next game">›</button>
+                </div>
 
+                <div class="carousel-footer">
+                    <div class="carousel-progress"><span id="carouselProgress"></span></div>
+                    <div class="carousel-caption"><strong id="carouselTitle">Deck Dungeon</strong><span id="carouselSubtitle">The original card-driven dungeon crawl.</span></div>
+                    <div class="carousel-count"><span id="carouselCurrent">01</span><i>/</i><span>12</span></div>
+                </div>
+
+                <div class="carousel-hint"><span>←</span> SCROLL TO EXPLORE <span>→</span></div>
             </div>
-
-            <!-- Hidden Plain theme shortcut: same colour as the selector background. -->
-            <button type="button" id="plainThemeShortcut"
-                    aria-label="Open plain card-table theme"
-                    title="Plain theme"
-                    onclick="selectTheme('plain')"></button>
+            <button type="button" id="plainThemeShortcut" aria-label="Open plain card-table theme" title="Plain theme" onclick="selectTheme('plain')"></button>
         </section>
 
         <!-- RULES -->
@@ -451,7 +390,50 @@
         </section>
     </main>
     
-    <script src="2d/js/audio.js"></script>
+
+    <script>
+    (() => {
+      const track = document.getElementById('posterTrack');
+      if (!track) return;
+      const cards = [...track.querySelectorAll('.poster-card')];
+      const title = document.getElementById('carouselTitle');
+      const subtitle = document.getElementById('carouselSubtitle');
+      const current = document.getElementById('carouselCurrent');
+      const progress = document.getElementById('carouselProgress');
+      let active = 0;
+      const update = (index, move = true) => {
+        active = (index + cards.length) % cards.length;
+        const card = cards[active];
+        cards.forEach((item, i) => item.classList.toggle('is-active', i === active));
+        title.textContent = card.dataset.title || '';
+        subtitle.textContent = card.dataset.subtitle || '';
+        current.textContent = String(active + 1).padStart(2, '0');
+        progress.style.width = ((active + 1) / cards.length * 100) + '%';
+        if (move) card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      };
+      document.querySelector('.carousel-prev').addEventListener('click', () => update(active - 1));
+      document.querySelector('.carousel-next').addEventListener('click', () => update(active + 1));
+      cards.forEach((card, i) => card.addEventListener('click', () => update(i, false)));
+      track.addEventListener('scroll', () => {
+        const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+        let nearest = 0, distance = Infinity;
+        cards.forEach((card, i) => {
+          const rect = card.getBoundingClientRect();
+          const d = Math.abs(rect.left + rect.width / 2 - center);
+          if (d < distance) { distance = d; nearest = i; }
+        });
+        if (nearest !== active) update(nearest, false);
+      }, { passive: true });
+      window.addEventListener('keydown', event => {
+        if (document.getElementById('game-selector')?.classList.contains('active')) {
+          if (event.key === 'ArrowLeft') update(active - 1);
+          if (event.key === 'ArrowRight') update(active + 1);
+        }
+      });
+      update(0, false);
+    })();
+    </script>
+\n    <script src="2d/js/audio.js"></script>
     <script src="2d/js/themes.js"></script>
     <script src="2d/js/cards.js"></script>
     <script src="2d/js/deck-id.js"></script>
