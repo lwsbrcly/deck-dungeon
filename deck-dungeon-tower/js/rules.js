@@ -4,7 +4,7 @@
  */
 import {
   createGameState, equipWeapon, discardCard, usePotion, fightMonster,
-  fleeRoom, advanceRoom, undoGameAction, canFleeRoom, canWeaponSlay
+  fleeRoom, advanceRoom, undoGameAction, canFleeRoom, canWeaponSlay, getRunLogText
 } from '../../deck_dungeon_3d/js/game.js';
 
 export function createCanonicalRun(run) {
@@ -37,4 +37,9 @@ export const undoCanonicalAction = undoGameAction;
 export const canFleeCanonicalRoom = canFleeRoom;
 export function canUseCanonicalWeapon(game, value) {
   return canWeaponSlay(game.weapon, { type: 'monster', value }, game.difficulty);
+}
+
+export function getCanonicalScore(game) {
+  const match = getRunLogText(game).match(/^Score: (-?\\d+)/m);
+  return match ? Number(match[1]) : 0;
 }
