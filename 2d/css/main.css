@@ -1397,23 +1397,19 @@ select, input { width: 100%; padding: 8px; background: var(--rules-bg); border: 
   display: block;
 }
 
-/* Dungeon weapon/food PNGs are monochrome source art. Use their alpha
-   channel as a mask so the artwork inherits the live Dungeon red colour
-   from --game-red without affecting full-colour theme artwork. */
+/* Keep Dungeon weapon/food artwork as ordinary images. CSS masking
+   hid the source <img>, which made these assets disappear in browsers
+   that did not resolve the custom-property mask URL reliably. Apply the
+   red tint directly to the image while preserving its transparent pixels. */
 .dungeon-red-art {
-  background-color: var(--game-red);
-  -webkit-mask-image: var(--dungeon-art-image);
-  mask-image: var(--dungeon-art-image);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
 }
 
 .dungeon-red-art img {
-  visibility: hidden;
+  visibility: visible;
+  filter: brightness(0) saturate(100%) invert(13%) sepia(91%) saturate(4055%) hue-rotate(347deg) brightness(91%) contrast(105%);
 }
 
 .card-art.monster-art {
