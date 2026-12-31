@@ -13,8 +13,8 @@ import { createTowerRenderer } from './renderer.js';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const state = createTowerState();
-let canonical = null;
 let renderer = null;
+
     // =========================================================================
     // 4. CORE GAME LOGIC & UNDO
     // =========================================================================
@@ -52,7 +52,7 @@ let renderer = null;
     }
 
     function pushUndoSnapshot() {
-      state.undoStack.push({ canonical });
+      state.undoStack.push(captureTowerSnapshot(state));
       if (state.undoStack.length > 60) state.undoStack.shift();
     }
 
@@ -85,14 +85,6 @@ let renderer = null;
     }
 
     function startNewGame(deckId = '') {
-      // Validate/load the run before mutating the active game, so an invalid
-      // Deck ID leaves the current floor and undo history intact.
-      const run = createTowerRun(deckId);
-      state.screen = 'playing';
-      state.deckId = run.deckId;
-      state.flipped = false;
-      state.monstersSlain = 0;
-      state.score = 0;    function startNewGame(deckId = '') {
       const run = createTowerRun(deckId);
       canonical = createCanonicalRun(run);
       syncTowerFromCanonical(state, canonical);
@@ -123,7 +115,29 @@ let renderer = null;
       updateSelectionPanel();
       updateHUD();
     }
-st card = state.room[state.selectedSlot];
+
+    function selectSlot(slotIndex) {
+      if (state.screen !== 'playing' || state.busy) return;
+      if (slotIndex < 0 || slotIndex > 3 || !state.room[slotIndex]) {
+        state.selectedSlot = -1;
+        updateSelectionPanel();
+        return;
+      }
+      if (state.selectedSlot === slotIndex) {
+        state.selectedSlot = -1;
+        SFX.step();
+      } else {
+        state.selectedSlot = slotIndex;
+        const slotX = slotNormalizedX(slotIndex);
+        state.knight.facing = slotX >= state.knight.x ? 1 : -1;
+        SFX.step();
+      }
+      updateSelectionPanel();
+    }
+
+    function executePrimaryAction() {
+      if (state.screen !== 'playing' || state.busy || state.selectedSlot === -1) return;
+      const card = state.room[state.selectedSlot];
       if (!card) return;
       if (card.type === 'weapon') resolveSlot(state.selectedSlot, 'equip');
       else if (card.type === 'potion') resolveSlot(state.selectedSlot, card.animation || 'drink');
@@ -144,42 +158,9 @@ st card = state.room[state.selectedSlot];
     }
 
     function resolveSlot(slotIndex, action) {
-      if (state.screen !== 'playing' || state.busy) return;
-      const card = state.room[slotIndex];
-      if (!card) return;
-
-      pushUndoSnapshot();
-
-      const slotX = slotNormalizedX(slotIndex);
-      state.knight.facing = slotX >= state.knight.x ? 1 : -1;
-      state.selectedSlot = -1;
-      updateSelectionPanel();
-
-      if (card.type === 'weapon') {
-        if (action === 'equip') {
-          SFX.equip();
-          state.weapon = {
-            value: card.value,
-            name: card.name,
-            animation: card.animation || 'melee',
-            lastSlain: null
-          };
-          state.knight.anim = 'melee';
-          state.knight.animTimer = 0.38;
-          spawnBurst(slotX, 0.55, '#7dd3fc', 14);
-          addFloatText(slotX, 0.42, 'EQUIP ' + card.name.toUpperCase(), '#7dd3fc');
-          const msg = 'Equipped ' + card.name + ' (ATK ' + card.value + '). Limit reset!';
-          setStatus(msg);
-          addLog(msg);
-        } else {
-          SFX.waste();
-          spawnBurst(slotX, 0.55, '#9ca3af', 10);
-          addFloatText(slotX, 0.42, 'DISCARDED', '#d6d3d1');
-          const msg = 'Discarded ' + card.name + ' (' +    function resolveSlot(slotIndex, action) {
       if (state.screen !== 'playing' || state.busy || !canonical) return;
       const card = state.room[slotIndex];
       if (!card) return;
-
       const slotX = slotNormalizedX(slotIndex);
       state.knight.facing = slotX >= state.knight.x ? 1 : -1;
       state.selectedSlot = -1;
@@ -187,13 +168,9 @@ st card = state.room[state.selectedSlot];
 
       let result;
       if (card.type === 'weapon') {
-        result = action === 'equip'
-          ? equipTowerCard(canonical, slotIndex)
-          : discardTowerCard(canonical, slotIndex);
+        result = action === 'equip' ? equipTowerCard(canonical, slotIndex) : discardTowerCard(canonical, slotIndex);
       } else if (card.type === 'potion') {
-        result = action === 'discard'
-          ? discardTowerCard(canonical, slotIndex)
-          : consumeTowerCard(canonical, slotIndex);
+        result = action === 'discard' ? discardTowerCard(canonical, slotIndex) : consumeTowerCard(canonical, slotIndex);
       } else if (card.type === 'monster') {
         result = fightTowerMonster(canonical, slotIndex, { useWeapon: action !== 'fist' });
       }
@@ -201,7 +178,6 @@ st card = state.room[state.selectedSlot];
         setStatus('That action is not available under the shared rules.');
         return;
       }
-
       canonical = result.state;
       syncTowerFromCanonical(state, canonical);
       state.knight.anim = card.type === 'monster'
@@ -221,7 +197,6 @@ st card = state.room[state.selectedSlot];
         SFX[action === 'discard' ? 'waste' : (card.animation === 'eat' ? 'eat' : 'potion')]();
         addLog(action === 'discard' ? 'Discarded ' + card.name + '.' : 'Resolved ' + card.name + '.');
       }
-
       updateHUD();
       if (canonical.gameOver) {
         triggerEnd(canonical.outcome === 'victory');
@@ -229,7 +204,34 @@ st card = state.room[state.selectedSlot];
       }
       if (canonical.resolvedThisRoom >= 3) beginAscend(false);
     }
- sm:text-[10px]';
+
+    function updateSelectionPanel() {
+      const panel = document.getElementById('selectionPanel');
+      if (state.screen !== 'playing' || state.busy || state.selectedSlot === -1) {
+        panel.classList.add('hidden');
+        return;
+      }
+      const card = state.room[state.selectedSlot];
+      if (!card) {
+        state.selectedSlot = -1;
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const badge = document.getElementById('selBadge');
+      const title = document.getElementById('selTitle');
+      const desc = document.getElementById('selDesc');
+      const btns = document.getElementById('selButtons');
+      btns.innerHTML = '';
+
+      if (card.type === 'weapon') {
+        badge.textContent = '♦';
+        badge.className = 'w-9 h-9 bg-[#3DCBFE] border-2 border-[#0234F7] flex items-center justify-center text-sm shrink-0 text-[#0234F7]';
+        title.textContent = card.name.toUpperCase() + ' (' + card.value + '♦)';
+        desc.textContent = 'Replaces ' + state.weapon.name + ' (ATK ' + state.weapon.value + ') & resets limit.';
+
+        const bEquip = document.createElement('button');
+        bEquip.className = 'pixel-btn pixel-btn-sky px-3 py-2 text-[9px] sm:text-[10px]';
         bEquip.textContent = 'EQUIP (' + card.value + ')';
         bEquip.addEventListener('click', () => resolveSlot(state.selectedSlot, 'equip'));
 
@@ -278,7 +280,7 @@ st card = state.room[state.selectedSlot];
         const wpnDmg = Math.max(0, card.value - state.weapon.value);
         desc.textContent = eligible
           ? state.weapon.name + ' (' + state.weapon.value + '): -' + wpnDmg + ' HP  |  Fist: -' + card.value + ' HP'
-          : 'Weapon locked (need ≤ ' + state.weapon.lastKillValue + '). Must fight w/ Fist!';
+          : 'Weapon locked (need ≤ ' + state.weapon.lastSlain + '). Must fight w/ Fist!';
 
         const bWpn = document.createElement('button');
         bWpn.className = 'pixel-btn pixel-btn-sky px-3 py-2 text-[9px] sm:text-[10px]';
@@ -321,7 +323,7 @@ st card = state.room[state.selectedSlot];
     }
 
     function triggerFlee() {
-      if (!canFleeCanonicalRoom(canonical)) return;
+      if (!canFleeTower(state)) return;
 
       pushUndoSnapshot();
       state.selectedSlot = -1;
@@ -350,7 +352,6 @@ st card = state.room[state.selectedSlot];
 
       if (victory) {
         SFX.victory();
-        state.score += state.hp * 2;
         title.textContent = 'VICTORY!';
         title.className = 'text-xl sm:text-3xl mb-3 text-emerald-300';
         sub.textContent = 'You escaped Scoundrel Tower into the warm sunlight!';
