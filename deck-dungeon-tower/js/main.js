@@ -9,12 +9,14 @@ import {
 } from './state.js';
 import { SFX } from './audio.js';
 import { createTowerRenderer } from './renderer.js';
+import { initTowerAvatarPicker } from './avatars.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const state = createTowerState();
 let canonical = null;
 let renderer = null;
+let avatarPicker = null;
 
     // =========================================================================
     // 4. CORE GAME LOGIC & UNDO
@@ -78,9 +80,24 @@ let renderer = null;
     }
 
 
+
+function openTowerSplash() {
+  const splash = document.getElementById('tower-splash');
+  const cancel = document.getElementById('tower-splash-cancel');
+  const error = document.getElementById('tower-splash-error');
+  if (!splash) return;
+  splash.classList.remove('hidden');
+  if (cancel) cancel.classList.toggle('hidden', !canonical);
+  if (error) {
+    error.textContent = '';
+    error.classList.add('hidden');
+  }
+}
+
     function startNewGame(deckId = '') {
       const run = createTowerRun(deckId);
       canonical = createCanonicalRun(run);
+      if (avatarPicker) state.avatar = avatarPicker.getSelection();
       syncTowerFromCanonical(state, canonical);
       state.screen = 'playing';
       state.flipped = false;
@@ -454,14 +471,16 @@ let renderer = null;
         !canonical?.history?.length || state.screen === 'victory';
     }
 
-    document.getElementById('btnTryAgain').addEventListener('click', () => startNewGame());
+    document.getElementById('btnTryAgain').addEventListener('click', openTowerSplash);
     document.getElementById('btnUndo').addEventListener('click', performUndo);
     document.getElementById('btnUndoEnd').addEventListener('click', performUndo);
-    document.getElementById('btnRestart').addEventListener('click', () => startNewGame());
+    document.getElementById('btnRestart').addEventListener('click', openTowerSplash);
     document.getElementById('btnFlee').addEventListener('click', triggerFlee);
     document.getElementById('btnMute').addEventListener('click', (e) => {
       SFX.muted = !SFX.muted;
       e.currentTarget.textContent = SFX.muted ? 'OFF' : 'SFX';
+      const splashSfx = document.getElementById('tower-splash-sfx');
+      if (splashSfx) splashSfx.textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
     });
     document.getElementById('btnRules').addEventListener('click', () => {
       document.getElementById('rulesModal').classList.remove('hidden');
@@ -574,6 +593,7 @@ document.getElementById('btnLoadDeckId')?.addEventListener('click', () => {
     startNewGame(requested);
     if (field) field.value = '';
     document.getElementById('rulesModal').classList.add('hidden');
+    document.getElementById('tower-splash').classList.add('hidden');
     setStatus('Loaded deck ' + requested + '.');
   } catch (error) {
     setStatus(error.message || 'That Deck ID is not valid.');
@@ -589,13 +609,57 @@ renderer = createTowerRenderer({
   getCardDescription: getTowerCardDescription
 });
 
-const initialDeckId = new URLSearchParams(window.location.search).get('deck') || '';
-try {
-  renderer.resize();
-  startNewGame(initialDeckId);
-} catch (error) {
-  renderer.resize();
-  startNewGame();
-  setStatus('A fresh deck was started because the supplied Deck ID was invalid.');
+
+avatarPicker = initTowerAvatarPicker({
+  onChange: (avatar) => { state.avatar = avatar; }
+});
+state.avatar = avatarPicker.getSelection();
+
+const splashDeckInput = document.getElementById('tower-deck-id');
+const splashError = document.getElementById('tower-splash-error');
+const splashEnter = document.getElementById('tower-enter-dungeon');
+const splashSfx = document.getElementById('tower-splash-sfx');
+
+function syncSplashDeckButton() {
+  if (!splashEnter || !splashDeckInput) return;
+  splashEnter.textContent = splashDeckInput.value.trim()
+    ? '⚔ LOAD DECK & ENTER'
+    : '⚔ ENTER WITH RANDOM DECK';
 }
+
+splashDeckInput?.addEventListener('input', syncSplashDeckButton);
+splashEnter?.addEventListener('click', () => {
+  const requested = splashDeckInput?.value.trim() || '';
+  try {
+    startNewGame(requested);
+    document.getElementById('tower-splash').classList.add('hidden');
+    splashError?.classList.add('hidden');
+    if (splashError) splashError.textContent = '';
+  } catch (error) {
+    if (splashError) {
+      splashError.textContent = error.message || 'That Deck ID is not valid. Check it and try again.';
+      splashError.classList.remove('hidden');
+    }
+  }
+});
+document.getElementById('tower-splash-cancel')?.addEventListener('click', () => {
+  if (canonical) document.getElementById('tower-splash').classList.add('hidden');
+});
+splashSfx?.addEventListener('click', () => {
+  SFX.muted = !SFX.muted;
+  splashSfx.textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
+  document.getElementById('btnMute').textContent = SFX.muted ? 'OFF' : 'SFX';
+});
+document.getElementById('tower-splash-rules')?.addEventListener('click', () => {
+  document.getElementById('rulesModal').classList.remove('hidden');
+});
+
+
+const initialDeckId = new URLSearchParams(window.location.search).get('deck') || '';
+
+if (splashDeckInput && initialDeckId) splashDeckInput.value = initialDeckId;
+syncSplashDeckButton();
+renderer.resize();
+state.screen = 'title';
 requestAnimationFrame(renderer.gameLoop);
+
