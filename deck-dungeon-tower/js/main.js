@@ -359,7 +359,7 @@ let renderer = null;
       document.getElementById('statScore').textContent = String(state.score);
 
       const btnUndoEnd = document.getElementById('btnUndoEnd');
-      if (!victory && state.undoStack.length > 0) {
+      if (!victory && canonical?.history?.length > 0) {
         btnUndoEnd.classList.remove('hidden');
       } else {
         btnUndoEnd.classList.add('hidden');
@@ -433,7 +433,7 @@ let renderer = null;
 
       document.getElementById('btnFlee').disabled = !canFleeCanonicalRoom(canonical);
       document.getElementById('btnUndo').disabled =
-        state.undoStack.length === 0 || state.screen === 'victory';
+        !canonical?.history?.length || state.screen === 'victory';
     }
 
     document.getElementById('btnTryAgain').addEventListener('click', () => startNewGame());
