@@ -106,11 +106,13 @@ let renderer = null;
     }
 
     function startNewGame(deckId = '') {
+      // Validate/load the run before mutating the active game, so an invalid
+      // Deck ID leaves the current floor and undo history intact.
+      const run = createTowerRun(deckId);
       state.screen = 'playing';
       state.floor = -14;
       state.hp = 20;
       state.maxHp = 20;
-      const run = createTowerRun(deckId);
       state.deckId = run.deckId;
       state.weapon = createTowerStartingWeapon();
       state.deck = run.cards.map(cloneCard);
@@ -212,15 +214,15 @@ let renderer = null;
           };
           state.knight.anim = 'melee';
           state.knight.animTimer = 0.38;
-          renderer.spawnBurst(slotX, 0.55, '#7dd3fc', 14);
-          renderer.addFloatText(slotX, 0.42, 'EQUIP ' + card.name.toUpperCase(), '#7dd3fc');
+          spawnBurst(slotX, 0.55, '#7dd3fc', 14);
+          addFloatText(slotX, 0.42, 'EQUIP ' + card.name.toUpperCase(), '#7dd3fc');
           const msg = 'Equipped ' + card.name + ' (ATK ' + card.value + '). Limit reset!';
           setStatus(msg);
           addLog(msg);
         } else {
           SFX.waste();
-          renderer.spawnBurst(slotX, 0.55, '#9ca3af', 10);
-          renderer.addFloatText(slotX, 0.42, 'DISCARDED', '#d6d3d1');
+          spawnBurst(slotX, 0.55, '#9ca3af', 10);
+          addFloatText(slotX, 0.42, 'DISCARDED', '#d6d3d1');
           const msg = 'Discarded ' + card.name + ' (' + card.value + ').';
           setStatus(msg);
           addLog(msg);
@@ -232,8 +234,8 @@ let renderer = null;
         const verbPast = isEat ? 'Ate' : 'Drank';
         if (action === 'discard') {
           SFX.waste();
-          renderer.spawnBurst(slotX, 0.58, '#9ca3af', 10);
-          renderer.addFloatText(slotX, 0.42, 'DISCARDED', '#d6d3d1');
+          spawnBurst(slotX, 0.58, '#9ca3af', 10);
+          addFloatText(slotX, 0.42, 'DISCARDED', '#d6d3d1');
           const msg = 'Discarded ' + card.name + ' (+' + card.value + ').';
           setStatus(msg);
           addLog(msg);
@@ -241,8 +243,8 @@ let renderer = null;
           SFX.waste();
           state.knight.anim = isEat ? 'eat' : 'drink';
           state.knight.animTimer = 0.4;
-          renderer.spawnBurst(slotX, 0.58, '#9ca3af', 10);
-          renderer.addFloatText(slotX, 0.42, '0 HP', '#d6d3d1');
+          spawnBurst(slotX, 0.58, '#9ca3af', 10);
+          addFloatText(slotX, 0.42, '0 HP', '#d6d3d1');
           const msg = 'Already healed on this floor! ' + card.name + ' wasted.';
           setStatus(msg);
           addLog(msg);
@@ -254,8 +256,8 @@ let renderer = null;
           state.healedThisFloor = true;
           state.knight.anim = isEat ? 'eat' : 'drink';
           state.knight.animTimer = 0.48;
-          renderer.spawnBurst(slotX, 0.55, isEat ? '#fbbf24' : '#fb7185', 16);
-          renderer.addFloatText(slotX, 0.42, '+' + healed + ' HP', isEat ? '#fde68a' : '#fda4af');
+          spawnBurst(slotX, 0.55, isEat ? '#fbbf24' : '#fb7185', 16);
+          addFloatText(slotX, 0.42, '+' + healed + ' HP', isEat ? '#fde68a' : '#fda4af');
           const msg = verbPast + ' ' + card.name + '! Recovered ' + healed + ' HP.';
           setStatus(msg);
           addLog(msg);
@@ -278,15 +280,15 @@ let renderer = null;
 
         if (dmg > 0) {
           SFX.hurt();
-          renderer.spawnBurst(slotX, 0.55, '#ef4444', 18);
-          renderer.addFloatText(slotX, 0.40, '-' + dmg + ' HP', '#fca5a5');
+          spawnBurst(slotX, 0.55, '#ef4444', 18);
+          addFloatText(slotX, 0.40, '-' + dmg + ' HP', '#fca5a5');
           const msg = 'Slain ' + card.name + ' (' + card.value + ') ' + (useWeapon ? 'w/ ' + state.weapon.name : 'w/ fist') + '! -' + dmg + ' HP.';
           setStatus(msg);
           addLog(msg);
         } else {
           SFX.slash();
-          renderer.spawnBurst(slotX, 0.55, '#fde68a', 18);
-          renderer.addFloatText(slotX, 0.40, 'BLOCKED!', '#fde68a');
+          spawnBurst(slotX, 0.55, '#fde68a', 18);
+          addFloatText(slotX, 0.40, 'BLOCKED!', '#fde68a');
           const msg = 'Slain ' + card.name + ' (' + card.value + ') w/ ' + state.weapon.name + '! 0 DMG.';
           setStatus(msg);
           addLog(msg);
@@ -562,10 +564,10 @@ let renderer = null;
         state.undoStack.length === 0 || state.screen === 'victory';
     }
 
-    document.getElementById('btnTryAgain').addEventListener('click', startNewGame);
+    document.getElementById('btnTryAgain').addEventListener('click', () => startNewGame());
     document.getElementById('btnUndo').addEventListener('click', performUndo);
     document.getElementById('btnUndoEnd').addEventListener('click', performUndo);
-    document.getElementById('btnRestart').addEventListener('click', startNewGame);
+    document.getElementById('btnRestart').addEventListener('click', () => startNewGame());
     document.getElementById('btnFlee').addEventListener('click', triggerFlee);
     document.getElementById('btnMute').addEventListener('click', (e) => {
       SFX.muted = !SFX.muted;
