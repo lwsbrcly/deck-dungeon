@@ -7,7 +7,7 @@ export function createTowerRenderer(options) {
     state, canvas, ctx, SFX, FIVE_SLOTS,
     knightIdleX, slotNormalizedX, canUseWeaponOn, selectSlot,
     setStatus, updateHUD, dealRoom, triggerEnd, addLog,
-    onFleeTransition, getCardDescription
+    onFleeTransition, onRoomTransition, getCardDescription
   } = options;
 
     const earthCache = new Map();
@@ -1078,19 +1078,7 @@ export function createTowerRenderer(options) {
             state.pendingTransition = 'flee-shuffle';
             onFleeTransition();
           } else if (state.pendingTransition === 'ascend') {
-            SFX.stairs();
-            state.floor++;
-            state.targetCamY = state.floor;
-            dealRoom(false);
-            state.knight.x = knightIdleX();
-            state.knight.targetX = knightIdleX();
-            state.knight.facing = state.flipped ? -1 : 1;
-            state.knight.anim = 'idle';
-            state.busy = false;
-            state.pendingTransition = null;
-            setStatus('Ascended to Floor ' + state.floor + '!');
-            addLog('Ascended to Floor ' + state.floor + '.');
-            updateHUD();
+            onRoomTransition();
           } else if (state.pendingTransition === 'surface') {
             SFX.stairs();
             state.floor = 0;
