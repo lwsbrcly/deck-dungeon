@@ -25,7 +25,9 @@ export function syncTowerFromCanonical(tower, game) {
   tower.deck = game.deck.map(card => ({ ...card }));
   tower.room = game.room.map(card => card ? ({ ...card }) : null);
   tower.resolvedThisRoom = game.resolvedThisRoom;
+  tower.actionsTaken = game.resolvedThisRoom;
   tower.potionUsedThisRoom = game.potionUsedThisRoom;
+  tower.healedThisFloor = game.potionUsedThisRoom;
   tower.fledLastRoom = game.fledLastRoom;
   tower.monstersSlain = game.runStats.monstersSlain;
   return tower;
