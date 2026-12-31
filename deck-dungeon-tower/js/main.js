@@ -196,7 +196,16 @@ let renderer = null;
         triggerEnd(canonical.outcome);
         return;
       }
-      if (canonical.resolvedThisRoom >= 3) beginAscend(false);
+      if (canonical.resolvedThisRoom >= 3) {
+        // Let the third card's action animation finish before starting the
+        // staircase run, which uses the same knight animation layer.
+        state.busy = true;
+        window.setTimeout(() => {
+          if (state.screen !== 'playing' || !canonical || canonical.gameOver) return;
+          state.busy = false;
+          beginAscend(false);
+        }, 450);
+      }
     }
 
     function updateSelectionPanel() {
