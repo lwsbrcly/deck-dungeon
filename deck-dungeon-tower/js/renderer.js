@@ -92,32 +92,10 @@ export function createTowerRenderer(options) {
         document.getElementById('ttTitle').textContent = card.name.toUpperCase() + ' (' + card.rank + suitSym + ')';
       const descriptionEl = document.getElementById('ttDescription');
       if (descriptionEl) descriptionEl.textContent = getCardDescription(card) || '';
-        if (card.type === 'monster') {
-          const eligible = canUseWeaponOn(card.value);
-          const dmg = eligible ? Math.max(0, card.value - state.weapon.value) : card.value;
-          document.getElementById('ttSub').textContent = 'Monster • PWR ' + card.value;
-          document.getElementById('ttAction').textContent = eligible
-            ? 'Click to select'
-            : 'Weapon locked — Fist only';
-          document.getElementById('ttAction').className = 'vt-font text-base text-amber-300 leading-tight';
-        } else if (card.type === 'weapon') {
-          document.getElementById('ttSub').textContent = 'Weapon • ATK ' + card.value;
-          document.getElementById('ttAction').textContent = 'Click to select (Equip / Discard)';
-          document.getElementById('ttAction').className = 'vt-font text-base text-sky-300 leading-tight';
-        } else {
-          const verb = card.animation === 'eat' ? 'Eat' : 'Drink';
-          const kind = card.animation === 'eat' ? 'Food' : 'Potion';
-          document.getElementById('ttSub').textContent = kind + ' • +' + card.value + ' HP';
-          document.getElementById('ttAction').textContent = state.potionUsedThisRoom
-            ? 'Already healed! (' + verb + ' 0 HP / Discard)'
-            : 'Click to select (' + verb + ' / Discard)';
-          document.getElementById('ttAction').className = state.potionUsedThisRoom
-            ? 'vt-font text-base text-stone-400 leading-tight'
-            : 'vt-font text-base text-emerald-300 leading-tight';
-        }
         tt.classList.remove('hidden');
-        const tx = Math.min(window.innerWidth - 270, Math.max(12, state.pointerX + 18));
-        const ty = Math.max(68, state.pointerY - 76);
+        const tooltipWidth = 270;
+        const tx = Math.min(layout.roomX + layout.roomW - tooltipWidth - 10, Math.max(layout.roomX + 10, state.pointerX + 18));
+        const ty = layout.roomY + 12;
         tt.style.left = tx + 'px';
         tt.style.top = ty + 'px';
       } else {
