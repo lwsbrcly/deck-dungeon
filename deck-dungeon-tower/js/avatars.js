@@ -329,7 +329,7 @@ export function initTowerAvatarPicker({ onChange } = {}) {
       previewCtx.fillStyle = '#30251c';
       previewCtx.fillRect(0, h - 15, w, 15);
       drawHero(previewCtx, selection.classId, selection.gender, w / 2, h - 10, ts / 1000, {
-        scale: 1.55, anim: 'idle', weaponVal: 2, facing: 1
+        scale: 2.0, anim: 'idle', weaponVal: 2, facing: 1
       });
     }
     requestAnimationFrame(renderPreview);
