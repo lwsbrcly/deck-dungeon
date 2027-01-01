@@ -984,12 +984,16 @@ export function createTowerRenderer(options) {
         ctx.fillRect(rx + roomW - 34, fy + roomH - 76, 34, 58);
         drawTorch(rx + roomW * 0.28, fy + roomH * 0.42, state.time + 1.7);
         drawTorch(rx + roomW * 0.77, fy + roomH * 0.42, state.time);
-        drawSpiralStaircase(rx + 30, fy, roomH - 18);
+        const stairX = f === state.floor && state.stairsCardAnim?.active
+          ? rx + state.stairsCardAnim.targetX * roomW : rx + 30;
+        drawSpiralStaircase(stairX, fy, roomH - 18);
       } else {
         ctx.fillRect(rx, fy + roomH - 76, 34, 58);
         drawTorch(rx + roomW * 0.23, fy + roomH * 0.42, state.time);
         drawTorch(rx + roomW * 0.72, fy + roomH * 0.42, state.time + 1.7);
-        drawSpiralStaircase(rx + roomW - 30, fy, roomH - 18);
+        const stairX = f === state.floor && state.stairsCardAnim?.active
+          ? rx + state.stairsCardAnim.targetX * roomW : rx + roomW - 30;
+        drawSpiralStaircase(stairX, fy, roomH - 18);
       }
 
       if (drawEntities && roomCards) {
