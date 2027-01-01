@@ -220,31 +220,49 @@
     </div>
   </div>
 
-  <!-- Game Over / Victory Overlay -->
-  <div id="endOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4 text-center">
-    <div class="pixel-panel px-6 py-7 max-w-md w-full">
-      <h2 id="endTitle" class="text-xl sm:text-3xl mb-3"></h2>
-      <p id="endSubtitle" class="vt-font text-xl sm:text-2xl text-stone-200 mb-5"></p>
-      <div class="grid grid-cols-3 gap-2 mb-6 text-left">
-        <div class="bg-stone-900/90 border-2 border-stone-700 p-2.5">
-          <div class="text-[8px] text-stone-400">FLOOR</div>
-          <div id="statFloor" class="text-xs text-amber-300 mt-1">-14</div>
+  <!-- Game Over / Victory Overlay: report layout shared with Deck Dungeon 3D. -->
+  <div id="endOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/85 p-3 text-center">
+    <div class="pixel-panel max-w-2xl w-full max-h-[94dvh] flex flex-col p-3 sm:p-4 overflow-hidden">
+      <h2 id="endTitle" class="text-lg sm:text-2xl mb-1"></h2>
+      <p id="endSubtitle" class="vt-font text-lg sm:text-xl text-stone-200 mb-3"></p>
+
+      <div class="bg-stone-950/90 border-2 border-stone-700 p-3 rounded mb-3 shrink-0">
+        <div class="text-[9px] text-stone-400 mb-1">FINAL SCOUNDREL SCORE</div>
+        <div id="statScore" class="text-2xl sm:text-3xl text-amber-300 mb-1">0</div>
+        <div class="grid grid-cols-2 gap-2 text-left text-[9px] mt-2">
+          <div class="text-stone-400">FLOOR <span id="statFloor" class="text-amber-300 ml-1">-14</span></div>
+          <div class="text-stone-400">MONSTERS SLAIN <span id="statSlain" class="text-rose-300 ml-1">0</span></div>
         </div>
-        <div class="bg-stone-900/90 border-2 border-stone-700 p-2.5">
-          <div class="text-[8px] text-stone-400">SLAIN</div>
-          <div id="statSlain" class="text-xs text-rose-300 mt-1">0</div>
-        </div>
-        <div class="bg-stone-900/90 border-2 border-stone-700 p-2.5">
-          <div class="text-[8px] text-stone-400">SCORE</div>
-          <div id="statScore" class="text-xs text-emerald-300 mt-1">0</div>
+        <div class="flex items-center justify-between gap-2 border-t border-stone-700 mt-2 pt-2 text-[9px]">
+          <div class="min-w-0 text-left text-stone-400">DECK ID: <span id="goDeckId" class="text-amber-300 select-all">-----------</span></div>
+          <button type="button" id="goCopyDeckId" class="pixel-btn px-2 py-1 text-[8px] shrink-0">COPY ID</button>
         </div>
       </div>
-      <button id="btnUndoEnd" class="pixel-btn px-6 py-3 text-xs sm:text-sm w-full mb-3 hidden">
-        ↩ UNDO FATAL MOVE
-      </button>
-      <button id="btnTryAgain" class="pixel-btn pixel-btn-amber px-6 py-3.5 text-xs sm:text-sm w-full">
-        PLAY AGAIN
-      </button>
+
+      <section class="bg-stone-950/90 border-2 border-stone-700 p-2.5 rounded mb-2 shrink-0 text-left">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[9px] text-amber-300">RUN HISTORY</span>
+          <span class="text-[9px] text-yellow-500">HP OVER TIME</span>
+        </div>
+        <div id="goHpChart" class="w-full" role="img" aria-label="Hero hit points after each run action"></div>
+      </section>
+
+      <details id="goRunLogDetails" class="bg-stone-950/90 border-2 border-stone-700 rounded mb-3 flex-1 min-h-0 max-h-[28dvh] overflow-hidden flex flex-col text-left">
+        <summary class="list-none cursor-pointer flex items-center justify-between gap-2 p-2.5 select-none">
+          <span class="text-[9px] text-amber-300">RUN LOG <span class="text-stone-400">▸ EXPAND</span></span>
+          <button type="button" id="goCopyLog" class="pixel-btn px-2 py-1 text-[8px] shrink-0">📋 COPY LOG</button>
+        </summary>
+        <pre id="goRunLog" class="flex-1 min-h-0 max-h-[23dvh] overflow-y-auto overscroll-contain vt-font text-lg text-stone-200 leading-tight whitespace-pre select-text m-0 px-2.5 pb-2.5"></pre>
+      </details>
+
+      <div class="flex items-stretch gap-2 shrink-0">
+        <button id="btnUndoEnd" class="pixel-btn pixel-btn-sky px-2 py-3 text-[8px] sm:text-xs flex-1 hidden">
+          ↩ UNDO
+        </button>
+        <button id="btnTryAgain" class="pixel-btn pixel-btn-amber px-2 py-3 text-[8px] sm:text-xs flex-[2]">
+          ⚔ NEW RUN
+        </button>
+      </div>
     </div>
   </div>
 
