@@ -15,8 +15,8 @@ export function syncTowerFromCanonical(tower, game) {
   tower.floor = -14 + game.roomNumber - 1;
   tower.hp = game.hp;
   tower.maxHp = game.maxHp;
-  tower.weapon = game.weapon ? { ...game.weapon, animation: game.weapon.animation || 'melee',
-    lastSlain: game.weapon.lastKillValue } : null;
+  tower.weapon = game.weapon ? { ...game.weapon, slayStack: [...(game.weapon.slayStack || [])],
+    animation: game.weapon.animation || 'melee', lastSlain: game.weapon.lastKillValue } : null;
   tower.deck = game.deck.map(card => ({ ...card }));
   tower.room = game.room.map(card => card ? ({ ...card }) : null);
   tower.resolvedThisRoom = game.resolvedThisRoom;
