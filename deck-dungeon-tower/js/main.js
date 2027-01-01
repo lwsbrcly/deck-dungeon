@@ -67,6 +67,7 @@ let avatarPicker = null;
       state.busy = false;
       state.pendingTransition = null;
       state.fleeAnim.active = false;
+      if (state.stairsCardAnim) state.stairsCardAnim.active = false;
       state.camY = state.floor;
       state.targetCamY = state.floor;
       state.knight.x = knightIdleX();
@@ -109,6 +110,7 @@ function openTowerSplash() {
       state.busy = false;
       state.pendingTransition = null;
       state.fleeAnim.active = false;
+      if (state.stairsCardAnim) state.stairsCardAnim.active = false;
       state.camY = state.floor;
       state.targetCamY = state.floor;
       state.knight.x = knightIdleX();
