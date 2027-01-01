@@ -278,12 +278,6 @@ export function createTowerRenderer(options) {
     }
 
     function drawWeaponSprite(v, x, y, baseY) {
-      // Wooden display stand
-      ctx.fillStyle = '#57534e';
-      ctx.fillRect(x - 14, baseY - 10, 28, 10);
-      ctx.fillStyle = '#44403c';
-      ctx.fillRect(x - 12, baseY - 12, 24, 2);
-
       ctx.save();
       ctx.translate(x - 4, y - 22);
       ctx.rotate(-0.78);
@@ -836,6 +830,37 @@ export function createTowerRenderer(options) {
       return baseY + floatY - height - 3;
     }
 
+    function drawPickupHalo(x, y, t, color) {
+      const pulse = 0.88 + Math.sin(t * 3.8 + x * 0.035) * 0.12;
+      const rx = 23 * pulse;
+      const ry = 6.5 * pulse;
+
+      // Soft coloured pool of light, kept flat against the dungeon floor.
+      const glow = ctx.createRadialGradient(x, y, 1, x, y, 31 * pulse);
+      glow.addColorStop(0, color + '55');
+      glow.addColorStop(0.58, color + '25');
+      glow.addColorStop(1, color + '00');
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 31 * pulse, 11 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.72 + Math.sin(t * 4.5 + x * 0.04) * 0.12;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.34;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx * 0.72, ry * 0.62, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawEntity(card, x, baseY, t, isHovered, isSelected) {
       const floatY = Math.sin(t * 3.5 + x * 0.05) * 3;
       const y = baseY + floatY;
@@ -865,9 +890,16 @@ export function createTowerRenderer(options) {
         ctx.strokeRect(x - 28, frameTop, 56, frameHeight);
       }
 
-      // Ground shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.fillRect(x - 14, baseY - 2, 28, 5);
+      // Weapon and food pickups sit over suit-coloured floor halos,
+      // matching the beacon colours in the 3D version.
+      if (card.type === 'weapon') {
+        drawPickupHalo(x, baseY - 1, t, '#ffd43b');
+      } else if (card.type === 'potion') {
+        drawPickupHalo(x, baseY - 1, t, '#ff3038');
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(x - 14, baseY - 2, 28, 5);
+      }
 
       if (card.type === 'potion') {
         drawPotionSprite(card.value, x, y, t);
