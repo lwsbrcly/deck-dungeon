@@ -831,32 +831,38 @@ export function createTowerRenderer(options) {
     }
 
     function drawPickupHalo(x, y, t, color) {
-      const pulse = 0.88 + Math.sin(t * 3.8 + x * 0.035) * 0.12;
-      const rx = 23 * pulse;
-      const ry = 6.5 * pulse;
-
-      // Soft coloured pool of light, kept flat against the dungeon floor.
-      const glow = ctx.createRadialGradient(x, y, 1, x, y, 31 * pulse);
-      glow.addColorStop(0, color + '55');
-      glow.addColorStop(0.58, color + '25');
-      glow.addColorStop(1, color + '00');
+      // Side-on pickup beacon: a simple floor line with a soft beam rising
+      // behind the item. No perspective ellipse or animated ring.
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = glow;
+
+      const beam = ctx.createLinearGradient(x, y - 48, x, y);
+      beam.addColorStop(0, color + '00');
+      beam.addColorStop(0.45, color + '18');
+      beam.addColorStop(1, color + '55');
+      ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.ellipse(x, y, 31 * pulse, 11 * pulse, 0, 0, Math.PI * 2);
+      ctx.moveTo(x - 23, y - 46);
+      ctx.lineTo(x + 23, y - 46);
+      ctx.lineTo(x + 6, y - 1);
+      ctx.lineTo(x - 6, y - 1);
+      ctx.closePath();
       ctx.fill();
 
-      ctx.globalAlpha = 0.72 + Math.sin(t * 4.5 + x * 0.04) * 0.12;
+      // The floor halo reads edge-on as one thin, luminous line.
+      ctx.globalAlpha = 0.82;
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.moveTo(x - 23, y);
+      ctx.lineTo(x + 23, y);
       ctx.stroke();
-      ctx.globalAlpha = 0.34;
-      ctx.lineWidth = 1;
+
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.ellipse(x, y, rx * 0.72, ry * 0.62, 0, 0, Math.PI * 2);
+      ctx.moveTo(x - 19, y + 1);
+      ctx.lineTo(x + 19, y + 1);
       ctx.stroke();
       ctx.restore();
     }
