@@ -216,9 +216,11 @@ function openTowerSplash() {
         triggerEnd(canonical.outcome);
         return;
       }
-      if (canonical.resolvedThisRoom >= 3) {
-        // Let the third card's action animation finish before starting the
-        // staircase run, which uses the same knight animation layer.
+      if (canonical.resolvedThisRoom >= 3 && canonical.roomNumber < canonical.maxRooms) {
+        // In rooms 1–13, carry the fourth card into the next room.
+        // The final room is different: there is no next room to carry it into,
+        // so leave the last card in place for the player to resolve and let
+        // the canonical rules decide the actual ending.
         state.busy = true;
         window.setTimeout(() => {
           if (state.screen !== 'playing' || !canonical || canonical.gameOver) return;
