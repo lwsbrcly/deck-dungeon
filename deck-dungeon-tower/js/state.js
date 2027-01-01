@@ -17,6 +17,7 @@ export function createTowerState() {
       anim: 'idle', animTimer: 0, stepAccum: 0
     },
     busy: false, pendingTransition: null,
+    stairsCardAnim: { active: false, card: null, fromSlot: -1, fromX: 0, targetX: 0, progress: 0, duration: 0.55 },
     fleeAnim: {
       active: false, progress: 0, duration: 0.95, dir: -1,
       oldFlipped: false, oldRoom: [], newFlipped: false, newRoom: []
