@@ -43,14 +43,14 @@ export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
   const isRunning = anim === 'run' || anim === 'flee';
   const isEating = anim === 'eat';
   const isDrinking = anim === 'drink';
-  const isMelee = anim === 'melee' || anim === 'attack';
+  const isMelee = anim === 'melee' || anim === 'attack' || anim === 'melee-hurt';
   const actionPulse = Math.sin(t * 24);
   const bob = anim === 'idle' ? Math.sin(t * 5) * 2
     : isEating ? Math.max(0, actionPulse) * 2
     : isDrinking ? -Math.max(0, actionPulse) * 2 : 0;
   const runBounce = isRunning ? Math.abs(Math.sin(t * 18)) * -6 : 0;
   const legSwing = isRunning ? Math.sin(t * 20) * 5 : 0;
-  const hurtFlash = anim === 'hurt' && Math.floor(t * 22) % 2 === 0;
+  const hurtFlash = (anim === 'hurt' || anim === 'melee-hurt') && Math.floor(t * 22) % 2 === 0;
   const swing = isMelee ? Math.sin(t * 30) * 0.8 + 0.45 : 0;
   const flash = hurtFlash;
   const skin = flash ? '#fef2f2' : '#e7c6a5';
@@ -294,6 +294,14 @@ export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
     ctx.fillStyle='#78350f';ctx.fillRect(0,-2,6,4);ctx.fillStyle='#fbbf24';ctx.fillRect(5,-5,3,10);
     ctx.fillStyle=weaponVal>=8?'#38bdf8':'#e2e8f0';
     ctx.fillRect(8,-2,12+weaponVal*1.1,4);
+    ctx.restore();
+  }
+  // When a weapon strike also hurts the hero, keep the swing and flash together.
+  if (anim === 'melee-hurt' && hurtFlash) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.72)';
+    ctx.fillRect(-20, -62, 44, 62);
     ctx.restore();
   }
   ctx.restore();
