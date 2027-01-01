@@ -97,8 +97,8 @@ export function createTowerRenderer(options) {
           const dmg = eligible ? Math.max(0, card.value - state.weapon.value) : card.value;
           document.getElementById('ttSub').textContent = 'Monster • PWR ' + card.value;
           document.getElementById('ttAction').textContent = eligible
-            ? 'Click to select (Wpn: -' + dmg + ' / Fist: -' + card.value + ')'
-            : 'Locked (need ≤ ' + state.weapon.lastSlain + ') • Fist: -' + card.value;
+            ? 'Click to select'
+            : 'Weapon locked — Fist only';
           document.getElementById('ttAction').className = 'vt-font text-base text-amber-300 leading-tight';
         } else if (card.type === 'weapon') {
           document.getElementById('ttSub').textContent = 'Weapon • ATK ' + card.value;
