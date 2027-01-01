@@ -1,24 +1,26 @@
 /**
- * Scoundrel Tower's compact 30-variant hero set.
+ * Scoundrel Tower's 30 hero variants, ported from the supplied FULL HERO SHOWCASE.
+ * drawHero preserves the showcase's pixel geometry and animation; only its global
+ * showcase state is passed through options for Tower integration.
  * The picker is cosmetic: it never changes deck, HP, weapons, or combat rules.
  */
 
 export const AVATAR_CLASSES = Object.freeze([
-  { id: 'knight', name: 'Knight', body: '#94a3b8', trim: '#cbd5e1', accent: '#b91c1c', gear: 'helm', shield: true },
-  { id: 'berserker', name: 'Berserker', body: '#8b3d2e', trim: '#c58b53', accent: '#f59e0b', gear: 'horns', broad: true },
-  { id: 'peasant', name: 'Peasant', body: '#8b6b43', trim: '#c8a66b', accent: '#5b7d3b', gear: 'cap' },
-  { id: 'ranger', name: 'Ranger', body: '#355b3e', trim: '#71965c', accent: '#d6b46b', gear: 'hood', cloak: true },
-  { id: 'mage', name: 'Mage', body: '#493b78', trim: '#9d8ad1', accent: '#38bdf8', gear: 'pointed', robe: true },
-  { id: 'rogue', name: 'Rogue', body: '#30343b', trim: '#69717c', accent: '#a3a3a3', gear: 'hood', cloak: true },
-  { id: 'paladin', name: 'Paladin', body: '#d4d0bd', trim: '#fff1bd', accent: '#d6a52d', gear: 'helm', shield: true },
-  { id: 'cleric', name: 'Cleric', body: '#ddd4bd', trim: '#fff2d1', accent: '#c49a3a', gear: 'hood', robe: true },
-  { id: 'monk', name: 'Monk', body: '#7d4930', trim: '#bf8d55', accent: '#e2bd78', gear: 'bald', robe: true },
-  { id: 'bard', name: 'Bard', body: '#7c2948', trim: '#d37a9d', accent: '#e6b84f', gear: 'feather' },
-  { id: 'alchemist', name: 'Alchemist', body: '#28666a', trim: '#71b9aa', accent: '#e2ba55', gear: 'goggles', coat: true },
-  { id: 'necromancer', name: 'Necromancer', body: '#30283f', trim: '#706186', accent: '#57b7c9', gear: 'skull', robe: true, cloak: true },
-  { id: 'jester', name: 'Jester', body: '#8b2858', trim: '#e7c65c', accent: '#3e9c82', gear: 'jester' },
-  { id: 'delver', name: 'Delver', body: '#765235', trim: '#b88c58', accent: '#e6b34b', gear: 'hardhat' },
-  { id: 'witchhunter', name: 'Witchhunter', body: '#33323a', trim: '#77727b', accent: '#9f463d', gear: 'brim', cloak: true }
+  { id: 'knight', name: 'Knight', desc: 'Steel helm, red plume, blue/gold shield' },
+  { id: 'berserker', name: 'Berserker', desc: 'Horned/fur mantle, war paint, bronze strap' },
+  { id: 'peasant', name: 'Peasant', desc: 'Straw hat, patched tunic, wood buckler' },
+  { id: 'ranger', name: 'Ranger', desc: 'Forest hood, feather/scarf, leather quiver' },
+  { id: 'mage', name: 'Warrior Mage', desc: 'Pointed hat/hood, purple robe, rune shield' },
+  { id: 'rogue', name: 'Rogue', desc: 'Dark cowl, crimson mask, sleek cloak' },
+  { id: 'paladin', name: 'Paladin', desc: 'Ivory/gold helm, halo crest, tower shield' },
+  { id: 'cleric', name: 'Cleric', desc: 'Parchment habit, gold stole, violet trim' },
+  { id: 'monk', name: 'Monk', desc: 'Saffron robes, prayer beads, headband' },
+  { id: 'bard', name: 'Bard', desc: 'Plumed cap, velvet tunic, lute on back' },
+  { id: 'alchemist', name: 'Alchemist', desc: 'Brass goggles, emerald coat, glowing vial' },
+  { id: 'necromancer', name: 'Necromancer', desc: 'Ribbed hood, bone mask, pale soul orb' },
+  { id: 'jester', name: 'Jester', desc: 'Checkered red/gold, twin belled hood' },
+  { id: 'delver', name: 'Delver', desc: 'Candle helmet, ochre gear, soot apron' },
+  { id: 'witchhunter', name: 'Witch Hunter', desc: 'Wide tricorn hat, slate coat, silver buckle' }
 ]);
 
 export const AVATAR_GENDERS = Object.freeze(['male', 'female']);
@@ -28,93 +30,6 @@ const CLASS_LOOKUP = new Map(AVATAR_CLASSES.map(item => [item.id, item]));
 function rect(ctx, color, x, y, w, h) {
   ctx.fillStyle = color;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-}
-
-function drawWeapon(ctx, value, anim, t) {
-  const lift = (anim === 'attack' || anim === 'melee') ? Math.sin(t * 18) * 0.35 - 0.45 : 0;
-  ctx.save();
-  ctx.rotate(-0.42 + lift);
-  rect(ctx, '#6b3f25', 0, -2, 5, 4);
-  rect(ctx, '#d6a64a', 4, -5, 3, 10);
-  if (value === 3) {
-    rect(ctx, '#925b32', 6, -3, 14, 6);
-    rect(ctx, '#b17a48', 15, -6, 7, 12);
-  } else if (value === 5 || value === 8) {
-    rect(ctx, '#94a3b8', 7, -7, 7, 14);
-    rect(ctx, '#d7e0ea', 9, -9, 3, 18);
-  } else if (value === 7 || value === 9) {
-    rect(ctx, '#9ca3af', 8, -11, 10, 20);
-    rect(ctx, '#e2e8f0', 16, -9, 4, 7);
-  } else {
-    const length = value >= 9 ? 25 : value >= 6 ? 20 : value >= 4 ? 14 : 10;
-    rect(ctx, value === 10 ? '#38bdf8' : '#cbd5e1', 7, -2, length, 4);
-    rect(ctx, '#f8fafc', 9, -1, Math.max(4, length - 5), 1);
-    rect(ctx, '#f8fafc', 7 + length, -1, 3, 2);
-  }
-  ctx.restore();
-}
-
-function drawHeadgear(ctx, gear, trim, accent, skin, hair) {
-  if (gear === 'helm') {
-    rect(ctx, '#66717e', -10, -48, 20, 17);
-    rect(ctx, trim, -8, -47, 16, 3);
-    rect(ctx, '#25303c', -2, -39, 12, 4);
-    rect(ctx, accent, -3, -53, 7, 5);
-    rect(ctx, '#cbd5e1', -11, -35, 3, 7);
-  } else if (gear === 'hood') {
-    rect(ctx, '#263c32', -12, -48, 24, 22);
-    rect(ctx, trim, -11, -48, 4, 16);
-    rect(ctx, skin, -7, -44, 14, 13);
-    rect(ctx, hair, -7, -47, 14, 4);
-  } else if (gear === 'pointed') {
-    rect(ctx, '#31264f', -13, -48, 26, 5);
-    rect(ctx, '#493b78', -9, -55, 18, 9);
-    rect(ctx, accent, -4, -62, 8, 9);
-    rect(ctx, trim, -2, -64, 4, 4);
-  } else if (gear === 'horns') {
-    rect(ctx, '#6b352a', -10, -48, 20, 8);
-    rect(ctx, '#d6b28a', -14, -56, 5, 11);
-    rect(ctx, '#d6b28a', 9, -56, 5, 11);
-    rect(ctx, '#44271f', -7, -45, 14, 4);
-  } else if (gear === 'cap') {
-    rect(ctx, '#78613e', -11, -48, 22, 5);
-    rect(ctx, '#a9854e', -8, -53, 16, 7);
-    rect(ctx, '#4f3b2a', -4, -48, 8, 2);
-  } else if (gear === 'feather') {
-    rect(ctx, '#553047', -11, -48, 22, 6);
-    rect(ctx, '#d9a843', -8, -53, 16, 6);
-    rect(ctx, '#3b946f', 4, -65, 4, 15);
-    rect(ctx, '#7bd6aa', 7, -62, 5, 7);
-  } else if (gear === 'goggles') {
-    rect(ctx, '#365c5b', -11, -49, 22, 7);
-    rect(ctx, '#dba94f', -9, -45, 7, 6);
-    rect(ctx, '#9bd5d0', -8, -44, 5, 4);
-    rect(ctx, '#dba94f', 2, -45, 7, 6);
-    rect(ctx, '#9bd5d0', 3, -44, 5, 4);
-  } else if (gear === 'skull') {
-    rect(ctx, '#2c2638', -12, -49, 24, 9);
-    rect(ctx, '#d3d0c9', -7, -46, 14, 10);
-    rect(ctx, '#22202a', -5, -43, 3, 3);
-    rect(ctx, '#22202a', 2, -43, 3, 3);
-    rect(ctx, '#57b7c9', -2, -38, 4, 2);
-  } else if (gear === 'jester') {
-    rect(ctx, '#762449', -11, -48, 22, 7);
-    rect(ctx, '#e7c65c', -10, -55, 7, 10);
-    rect(ctx, '#3e9c82', 3, -55, 7, 10);
-    rect(ctx, '#e7c65c', -13, -58, 4, 5);
-    rect(ctx, '#e7c65c', 9, -58, 4, 5);
-  } else if (gear === 'hardhat') {
-    rect(ctx, '#d49b27', -12, -49, 24, 6);
-    rect(ctx, '#f2c44a', -8, -55, 16, 8);
-    rect(ctx, '#fff0a6', -2, -56, 4, 3);
-  } else if (gear === 'brim') {
-    rect(ctx, '#302d32', -15, -48, 30, 4);
-    rect(ctx, '#4a454d', -8, -57, 16, 10);
-    rect(ctx, accent, -9, -49, 18, 2);
-  } else if (gear === 'bald') {
-    rect(ctx, skin, -8, -51, 16, 9);
-    rect(ctx, '#8d6443', -11, -44, 3, 5);
-  }
 }
 
 export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
