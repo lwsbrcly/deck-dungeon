@@ -1008,8 +1008,8 @@ export function createTowerRenderer(options) {
           drawEntity(card, ex, fy + roomH - 18, state.time, isHov, isSel);
         }
 
-        // The fourth card dashes to the doorway, then climbs out of sight
-        // once the knight catches up to the entrance.
+        // The fourth card dashes to the doorway first and climbs out of sight
+        // while the knight is still running across the room.
         const dash = state.stairsCardAnim;
         if (f === state.floor && dash?.active && dash.card) {
           const p = Math.min(1, dash.progress);
@@ -1064,6 +1064,12 @@ export function createTowerRenderer(options) {
       if (state.stairsCardAnim?.active) {
         const dash = state.stairsCardAnim;
         dash.progress = Math.min(1, dash.progress + dt / dash.duration);
+        // The card climbs out as soon as it reaches the doorway;
+        // the knight keeps running and does not need to catch up first.
+        if (dash.progress >= 1 && dash.exitProgress == null) {
+          dash.exitProgress = 0;
+          SFX.stairs();
+        }
         if (dash.exitProgress != null) {
           dash.exitProgress = Math.min(1, dash.exitProgress + dt / 0.62);
         }
@@ -1113,10 +1119,9 @@ export function createTowerRenderer(options) {
             onFleeTransition();
           } else if (state.pendingTransition === 'ascend') {
             const dash = state.stairsCardAnim;
-            if (dash?.active && dash.exitProgress == null) {
-              dash.exitProgress = 0;
-              SFX.stairs();
-            } else if (!dash?.active || dash.exitProgress >= 1) {
+            // The hero enters after reaching the doorway, once the card
+            // has already climbed ahead and disappeared.
+            if (!dash?.active || dash.exitProgress >= 1) {
               onRoomTransition();
             }
           } else if (state.pendingTransition === 'surface') {
