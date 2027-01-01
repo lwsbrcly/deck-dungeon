@@ -265,7 +265,14 @@ export function createTowerRenderer(options) {
           anim: k.anim,
           weaponVal: state.weapon?.value || 2,
           facing: k.facing,
-          y: k.y
+          y: k.y,
+          drawWeapon: (weaponVal, swing) => {
+            ctx.save();
+            ctx.translate(10, -22);
+            ctx.rotate(-0.4 + swing);
+            drawEquippedWeaponSprite(weaponVal);
+            ctx.restore();
+          }
         }
       );
     }
