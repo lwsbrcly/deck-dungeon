@@ -118,159 +118,238 @@ function drawHeadgear(ctx, gear, trim, accent, skin, hair) {
 }
 
 export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
-  const look = CLASS_LOOKUP.get(classId) || CLASS_LOOKUP.get('knight');
-  const isFemale = gender === 'female';
+  // Faithful port of the supplied FULL HERO SHOWCASE drawHero(), with its
+  // showcase globals exposed as options so Tower can supply its live state.
   const anim = options.anim || 'idle';
-  const scale = options.scale || 1;
+  const weaponVal = options.weaponVal ?? 6;
   const facing = options.facing === -1 ? -1 : 1;
-  const weaponVal = options.weaponVal || 2;
-  const bob = anim === 'idle' ? Math.sin(t * 5) * 1.5 : 0;
-  const running = anim === 'run' || anim === 'flee' || anim === 'climb';
-  const runBounce = running ? Math.abs(Math.sin(t * 18)) * -3.5 : 0;
-  const eatBounce = anim === 'eat' ? Math.abs(Math.sin(t * 22)) * -3 : 0;
-  const flash = anim === 'hurt' && Math.floor(t * 25) % 2 === 0;
-  const legSwing = running ? Math.sin(t * 20) * 4.5 : 0;
-  const skin = flash ? '#fff1eb' : (isFemale ? '#d5a17e' : '#c58f6d');
-  const hair = '#39271f';
-  const bodyColor = flash ? '#fecaca' : look.body;
-  const torsoW = look.broad ? 24 : isFemale ? 16 : 20;
-  const py = baseY + bob + runBounce + eatBounce - (options.y || 0);
-
+  const scale = options.scale || 1;
+  const isFem = gender === 'f' || gender === 'female';
+  const bob = anim === 'idle' ? Math.sin(t * 5) * 2 : 0;
+  const runBounce = anim === 'run' ? Math.abs(Math.sin(t * 18)) * -6 : 0;
+  const legSwing = anim === 'run' ? Math.sin(t * 20) * 5 : 0;
+  const hurtFlash = anim === 'hurt' && Math.floor(t * 22) % 2 === 0;
+  const swing = anim === 'attack' ? 0.95 : 0;
+  const flash = hurtFlash;
+  const skin = flash ? '#fef2f2' : '#e7c6a5';
+  const legs = {
+    knight:'#4b5563', berserker:'#78350f', peasant:'#57534e', ranger:'#3f2e21',
+    mage:'#1e1b4b', rogue:'#18181b', paladin:'#cbd5e1', cleric:'#52525b',
+    monk:'#7c2d12', bard:'#3f2e21', alchemist:'#3f2e21', necromancer:'#18181b',
+    jester:'#991b1b', delver:'#292524', witchhunter:'#0f172a'
+  };
   ctx.save();
-  ctx.translate(x, py);
+  ctx.translate(x, baseY);
   ctx.scale(facing * scale, scale);
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(-12, -2, 24, 5);
+  ctx.translate(0, bob + runBounce);
 
-  // Ground shadow, detached from the animated body.
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.fillRect(-14, baseY - py + 1, 28, 5);
-
-  if (look.cloak) {
-    rect(ctx, '#27262d', -14, -35, 28, 25);
-    rect(ctx, look.trim, -13, -34, 3, 18);
-    rect(ctx, '#17171c', -11, -25, 22, 13);
-  }
-
-  // Boots and legs.
-  rect(ctx, '#292a30', -9 + legSwing, -13, 7, 13);
-  rect(ctx, '#292a30', 2 - legSwing, -13, 7, 13);
-  rect(ctx, '#66503e', -10 + legSwing, -4, 9, 4);
-  rect(ctx, '#66503e', 1 - legSwing, -4, 10, 4);
-
-  // Class silhouette and clothing.
-  if (look.robe) {
-    rect(ctx, bodyColor, -13, -35, 26, 25);
-    rect(ctx, look.trim, -12, -31, 4, 17);
-    rect(ctx, look.accent, -2, -30, 4, 17);
-    rect(ctx, '#2a2630', -14, -12, 28, 3);
-  } else if (look.coat) {
-    rect(ctx, bodyColor, -12, -36, 24, 25);
-    rect(ctx, look.trim, -12, -34, 5, 22);
-    rect(ctx, '#202c31', -2, -34, 4, 22);
-    rect(ctx, look.accent, 4, -30, 4, 10);
-  } else {
-    rect(ctx, bodyColor, -torsoW / 2, -35, torsoW, 23);
-    rect(ctx, look.trim, -torsoW / 2, -34, 4, 18);
-    rect(ctx, look.accent, -3, -31, 6, 14);
-    rect(ctx, '#4b3626', -torsoW / 2, -15, torsoW, 3);
-  }
-
-  // Arms, pauldrons, and a class detail.
-  const armColor = look.broad ? '#b97855' : bodyColor;
-  rect(ctx, armColor, -torsoW / 2 - 5, -32, 6, 16);
-  rect(ctx, armColor, torsoW / 2 - 1, -32, 6, 16);
-  rect(ctx, skin, torsoW / 2 - 1, -19, 6, 5);
-  rect(ctx, look.trim, -torsoW / 2 - 6, -33, 8, 5);
-  rect(ctx, look.trim, torsoW / 2 - 2, -33, 8, 5);
-  rect(ctx, look.accent, -3, -24, 6, 5);
-
-  if (look.shield) {
-    rect(ctx, '#315e93', -17, -29, 8, 16);
-    rect(ctx, '#e3bf55', -15, -26, 4, 10);
-    rect(ctx, look.trim, -14, -31, 2, 3);
-  }
-  if (classId === 'cleric' || classId === 'paladin') {
-    rect(ctx, '#f5d67c', -2, -29, 4, 12);
-    rect(ctx, '#f5d67c', -6, -25, 12, 4);
-  } else if (classId === 'monk') {
-    rect(ctx, '#e7bd75', -12, -23, 24, 3);
-    rect(ctx, '#7b432b', 2, -23, 4, 8);
-  } else if (classId === 'bard') {
-    rect(ctx, '#e7c65c', -13, -31, 4, 15);
-    rect(ctx, '#3e9c82', 9, -29, 4, 12);
-  } else if (classId === 'alchemist') {
-    rect(ctx, '#70d0c0', -12, -20, 5, 8);
-    rect(ctx, '#b4e3d8', -11, -17, 3, 3);
-  } else if (classId === 'necromancer') {
-    rect(ctx, '#d6d3d1', -6, -28, 12, 3);
-    rect(ctx, '#d6d3d1', -5, -24, 10, 2);
-  } else if (classId === 'jester') {
-    rect(ctx, '#e7c65c', -7, -33, 6, 8);
-    rect(ctx, '#3e9c82', 1, -33, 6, 8);
-  } else if (classId === 'witchhunter') {
-    rect(ctx, '#a3483e', -10, -32, 3, 14);
-    rect(ctx, '#d5c7a6', 5, -31, 2, 13);
-  } else if (classId === 'delver') {
-    rect(ctx, '#b48b58', -12, -30, 5, 10);
-    rect(ctx, '#3c3329', -13, -18, 6, 3);
-  } else if (classId === 'rogue') {
-    rect(ctx, '#a3a3a3', -12, -32, 3, 11);
-    rect(ctx, '#a3a3a3', 9, -32, 3, 11);
-  }
-
-  // Neck and face.
-  rect(ctx, skin, -4, -43, 8, 10);
-  rect(ctx, skin, isFemale ? -7 : -8, -53, isFemale ? 14 : 16, 15);
-  rect(ctx, '#6b4637', -8, -43, 16, 3);
-  rect(ctx, '#24242a', -5, -48, 3, 2);
-  rect(ctx, '#24242a', 3, -48, 3, 2);
-  rect(ctx, '#f2c4a3', -2, -43, 4, 2);
-
-  if (gender === 'female' && ['helm','hardhat','brim'].indexOf(look.gear) === -1) {
-    rect(ctx, hair, -10, -52, 4, 13);
-    rect(ctx, hair, 6, -52, 4, 13);
-    rect(ctx, hair, -8, -56, 16, 4);
-  } else if (look.gear === 'bald') {
-    rect(ctx, '#d4a373', -8, -55, 16, 4);
-  } else {
-    rect(ctx, hair, -9, -55, 18, 5);
-  }
-
-  drawHeadgear(ctx, look.gear, look.trim, look.accent, skin, hair);
-
-  // Character-specific finishing touches.
-  if (classId === 'berserker') {
-    rect(ctx, '#d5b18a', -15, -31, 4, 9);
-    rect(ctx, '#d5b18a', 11, -31, 4, 9);
-  } else if (classId === 'ranger') {
-    rect(ctx, '#d6b46b', -8, -30, 16, 3);
-    rect(ctx, '#263c32', -7, -25, 3, 10);
+  // Back accessories.
+  if (classId === 'ranger') {
+    ctx.fillStyle='#5c3a21'; ctx.fillRect(-14,-31,6,14);
+    ctx.fillStyle='#f5f5f4'; ctx.fillRect(-13,-35,2,4); ctx.fillRect(-10,-34,2,3);
   } else if (classId === 'mage') {
-    rect(ctx, '#38bdf8', 8, -31, 3, 3);
-    rect(ctx, '#bae6fd', 9, -35, 2, 4);
-  } else if (classId === 'peasant') {
-    rect(ctx, '#8e6a42', -12, -18, 5, 4);
-    rect(ctx, '#8e6a42', 7, -18, 5, 4);
+    ctx.fillStyle=flash?'#fecaca':'#312e81'; ctx.fillRect(-13,-27,6,isFem?22:19);
+  } else if (classId === 'rogue') {
+    ctx.fillStyle=flash?'#fecaca':'#18181b'; ctx.fillRect(-13,-28,6,isFem?19:16);
+  } else if (classId === 'bard') {
+    ctx.fillStyle='#92400e'; ctx.fillRect(-14,-38,3,18);
+    ctx.fillStyle='#d97706'; ctx.fillRect(-16,-24,7,10);
+  } else if (classId === 'necromancer') {
+    ctx.fillStyle=flash?'#fecaca':'#27272a'; ctx.fillRect(-13,-28,6,22);
+    ctx.fillStyle='#52525b'; ctx.fillRect(-14,-8,4,4);
+  } else if (classId === 'witchhunter') {
+    ctx.fillStyle=flash?'#fecaca':'#1e293b'; ctx.fillRect(-13,-27,6,isFem?21:19);
   }
 
-  // Held weapon follows the existing Tower weapon strength.
-  const swing = anim === 'attack' || anim === 'melee' ? Math.sin(t * 18) * 0.25 : 0;
-  ctx.save();
-  ctx.translate(9, -22);
-  ctx.rotate(swing);
-  drawWeapon(ctx, weaponVal, anim, t);
+  // Legs and boots.
+  ctx.fillStyle = flash ? '#fecaca' : (legs[classId] || '#4b5563');
+  if (classId === 'jester') {
+    ctx.fillRect(-8+legSwing,-12,6,12);
+    ctx.fillStyle=flash?'#fecaca':'#eab308'; ctx.fillRect(2-legSwing,-12,6,12);
+  } else {
+    ctx.fillRect(-8+legSwing,-12,6,12); ctx.fillRect(2-legSwing,-12,6,12);
+  }
+
+  const torsoX = isFem ? -8 : -10;
+  const torsoW = isFem ? 16 : 20;
+  const torso = (color, y=-28, h=17) => { ctx.fillStyle=flash?'#fca5a5':color; ctx.fillRect(torsoX,y,torsoW,h); };
+
+  // Exact class-specific tunics, armour, robes and trim from the showcase.
+  if (classId==='knight') {
+    torso('#94a3b8'); ctx.fillStyle='#b91c1c'; ctx.fillRect(-5,-24,10,isFem?15:13);
+    ctx.fillStyle='#d97706'; ctx.fillRect(torsoX,-16,torsoW,3);
+  } else if (classId==='berserker') {
+    torso('#d6a47d'); ctx.fillStyle='#451a03'; ctx.fillRect(torsoX,-25,4,15);
+    ctx.fillRect(isFem?4:6,-25,4,15); ctx.fillRect(torsoX,-15,torsoW,5);
+    ctx.fillStyle='#78350f'; ctx.fillRect(torsoX-2,-29,torsoW+4,6);
+    ctx.fillStyle='#b45309'; ctx.fillRect(torsoX-1,-28,4,3); ctx.fillRect(4,-28,4,3);
+  } else if (classId==='peasant') {
+    torso(isFem?'#a3b18a':'#b89f7d'); ctx.fillStyle='#7f5539'; ctx.fillRect(-4,-22,6,5);
+    ctx.fillStyle='#d6d3d1'; ctx.fillRect(torsoX,-16,torsoW,2);
+    if(isFem){ctx.fillStyle='#8d7b68';ctx.fillRect(-10,-14,20,6);}
+  } else if (classId==='ranger') {
+    torso('#166534'); ctx.fillStyle='#5c3a21'; ctx.fillRect(-5,-26,10,14);
+    ctx.fillStyle='#92400e'; ctx.fillRect(torsoX,-16,torsoW,3);
+    ctx.fillStyle='#d97706'; ctx.fillRect(torsoX,-28,torsoW,4);
+  } else if (classId==='mage') {
+    torso('#4338ca',-28,18); ctx.fillStyle='#fbbf24'; ctx.fillRect(-2,-26,4,16);
+    ctx.fillRect(torsoX,-12,torsoW,2);
+    if(isFem){ctx.fillStyle='#4f46e5';ctx.fillRect(-10,-14,20,5);}
+  } else if (classId==='rogue') {
+    torso('#27272a'); ctx.fillStyle='#b91c1c';ctx.fillRect(torsoX,-28,torsoW,4);
+    ctx.fillStyle='#52525b';ctx.fillRect(torsoX,-16,torsoW,3);
+    ctx.fillStyle='#e4e4e7';ctx.fillRect(2,-16,4,3);
+  } else if (classId==='paladin') {
+    torso('#f8fafc');ctx.fillStyle='#eab308';ctx.fillRect(-2,-26,4,15);ctx.fillRect(-6,-21,12,3);
+    ctx.fillStyle='#38bdf8';ctx.fillRect(torsoX,-16,torsoW,2);
+    if(isFem){ctx.fillStyle='#e2e8f0';ctx.fillRect(-9,-14,18,5);}
+  } else if (classId==='cleric') {
+    torso('#e7e5e4',-28,18);ctx.fillStyle='#7e22ce';ctx.fillRect(-4,-28,8,17);
+    ctx.fillStyle='#eab308';ctx.fillRect(-2,-28,4,17);ctx.fillRect(torsoX,-13,torsoW,2);
+  } else if (classId==='monk') {
+    torso('#ea580c');ctx.fillStyle='#9a3412';ctx.fillRect(torsoX,-26,torsoW,3);ctx.fillRect(torsoX,-16,torsoW,4);
+    ctx.fillStyle='#fde68a';ctx.fillRect(-5,-24,3,3);ctx.fillRect(-1,-21,3,3);ctx.fillRect(3,-24,3,3);
+  } else if (classId==='bard') {
+    torso('#7e22ce');ctx.fillStyle='#fbbf24';ctx.fillRect(-4,-28,8,14);
+    ctx.fillStyle='#f8fafc';ctx.fillRect(-2,-28,4,6);
+    if(isFem){ctx.fillStyle='#6b21a8';ctx.fillRect(-10,-14,20,6);}
+  } else if (classId==='alchemist') {
+    torso('#047857',-28,18);ctx.fillStyle='#78350f';ctx.fillRect(-8,-28,4,18);
+    ctx.fillRect(torsoX,-15,torsoW,3);ctx.fillStyle='#fbbf24';ctx.fillRect(1,-15,4,3);
+  } else if (classId==='necromancer') {
+    torso('#18181b',-28,18);ctx.fillStyle='#e5e7eb';
+    ctx.fillRect(-5,-25,10,2);ctx.fillRect(-4,-21,8,2);ctx.fillRect(-3,-17,6,2);
+  } else if (classId==='jester') {
+    ctx.fillStyle=flash?'#fca5a5':'#dc2626';ctx.fillRect(torsoX,-28,torsoW/2,17);
+    ctx.fillStyle=flash?'#fca5a5':'#eab308';ctx.fillRect(0,-28,torsoW/2,17);
+    ctx.fillStyle='#dc2626';ctx.fillRect(0,-19,torsoW/2,8);
+    ctx.fillStyle='#eab308';ctx.fillRect(torsoX,-19,torsoW/2,8);
+    ctx.fillStyle='#f8fafc';ctx.fillRect(torsoX-1,-29,torsoW+2,3);
+  } else if (classId==='delver') {
+    torso('#ca8a04');ctx.fillStyle='#292524';ctx.fillRect(-6,-24,12,15);
+    ctx.fillStyle='#57534e';ctx.fillRect(-4,-22,8,11);
+  } else if (classId==='witchhunter') {
+    torso('#334155',-28,18);ctx.fillStyle='#0f172a';ctx.fillRect(torsoX,-16,torsoW,3);
+    ctx.fillRect(-2,-28,4,18);ctx.fillStyle='#e2e8f0';ctx.fillRect(-1,-16,4,3);
+  }
+
+  // Head and class-specific headgear.
+  if(classId==='knight'){
+    ctx.fillStyle=flash?'#fef2f2':'#cbd5e1';ctx.fillRect(-9,-42,18,15);
+    ctx.fillStyle='#1e293b';ctx.fillRect(-1,-36,9,4);ctx.fillStyle='#ef4444';
+    ctx.fillRect(-4,-48,9,6);ctx.fillRect(-9,-46,6,5);
+    if(isFem){ctx.fillStyle='#fbbf24';ctx.fillRect(-12,-37,4,9);ctx.fillRect(-14,-33,3,7);}
+  } else if(classId==='berserker'){
+    ctx.fillStyle=flash?'#fef2f2':'#e0b088';ctx.fillRect(-8,-42,16,14);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-37,3,3);ctx.fillStyle='#dc2626';ctx.fillRect(0,-33,8,2);
+    ctx.fillStyle='#9a3412';ctx.fillRect(-9,-45,18,5);
+    if(isFem){ctx.fillRect(-12,-40,4,15);ctx.fillRect(-14,-34,3,8);}
+    else{ctx.fillRect(-2,-31,10,4);ctx.fillStyle='#e5e7eb';ctx.fillRect(-9,-49,4,5);ctx.fillRect(5,-49,4,5);}
+  } else if(classId==='peasant'){
+    ctx.fillStyle=flash?'#fef2f2':'#e7c6a5';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle=isFem?'#78350f':'#57534e';
+    if(isFem)ctx.fillRect(-11,-37,4,11);else ctx.fillRect(-9,-38,3,5);
+    ctx.fillStyle='#eab308';ctx.fillRect(-13,-43,26,3);ctx.fillRect(-8,-47,16,5);
+    ctx.fillStyle='#b91c1c';ctx.fillRect(-8,-43,16,2);
+  } else if(classId==='ranger'){
+    ctx.fillStyle=flash?'#fef2f2':'#e0b088';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#14532d';
+    ctx.fillRect(-10,-45,20,6);ctx.fillRect(-10,-40,6,12);
+    ctx.fillStyle=isFem?'#fde047':'#ef4444';ctx.fillRect(-8,-50,3,6);
+    if(isFem){ctx.fillStyle='#b45309';ctx.fillRect(-12,-33,4,8);}
+  } else if(classId==='mage'){
+    ctx.fillStyle=flash?'#fef2f2':'#e7c6a5';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#38bdf8';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#312e81';
+    ctx.fillRect(-13,-43,26,3);ctx.fillRect(-8,-48,16,5);ctx.fillRect(-5,-53,9,5);ctx.fillRect(-2,-57,5,4);
+    ctx.fillStyle='#fbbf24';ctx.fillRect(-8,-44,16,2);
+    if(isFem){ctx.fillStyle='#1e293b';ctx.fillRect(-11,-38,4,11);}
+  } else if(classId==='rogue'){
+    ctx.fillStyle=flash?'#fef2f2':'#d6a47d';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#18181b';ctx.fillRect(-10,-45,20,7);ctx.fillRect(-10,-40,6,13);
+    ctx.fillStyle='#b91c1c';ctx.fillRect(-3,-34,11,6);ctx.fillStyle='#f8fafc';ctx.fillRect(2,-37,3,2);
+    if(isFem){ctx.fillStyle='#27272a';ctx.fillRect(-12,-35,3,10);}
+  } else if(classId==='paladin'){
+    ctx.fillStyle=flash?'#fef2f2':'#f1f5f9';ctx.fillRect(-9,-42,18,15);
+    ctx.fillStyle='#1e293b';ctx.fillRect(-1,-36,9,4);ctx.fillStyle='#fde047';
+    ctx.fillRect(-5,-47,10,5);ctx.fillRect(-2,-50,4,3);
+    if(isFem){ctx.fillStyle='#fef08a';ctx.fillRect(-12,-36,4,10);}
+  } else if(classId==='cleric'){
+    ctx.fillStyle=flash?'#fef2f2':'#e7c6a5';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#f5f5f4';
+    ctx.fillRect(-10,-46,20,6);ctx.fillRect(-10,-40,6,13);
+    ctx.fillStyle='#eab308';ctx.fillRect(-6,-48,12,3);
+    if(isFem){ctx.fillStyle='#f5f5f4';ctx.fillRect(-11,-34,4,8);}
+  } else if(classId==='monk'){
+    ctx.fillStyle=flash?'#fef2f2':'#e0b088';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#dc2626';ctx.fillRect(-9,-41,18,3);
+    if(isFem){ctx.fillStyle='#292524';ctx.fillRect(-11,-43,6,6);}
+    else{ctx.fillStyle='#dc2626';ctx.fillRect(-12,-40,4,7);}
+  } else if(classId==='bard'){
+    ctx.fillStyle=flash?'#fef2f2':'#e7c6a5';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#6b21a8';ctx.fillRect(-10,-46,20,6);
+    ctx.fillStyle='#fbbf24';ctx.fillRect(-8,-51,4,6);ctx.fillStyle='#f8fafc';ctx.fillRect(-10,-53,4,4);
+    if(isFem){ctx.fillStyle='#b45309';ctx.fillRect(-11,-36,4,10);}
+  } else if(classId==='alchemist'){
+    ctx.fillStyle=flash?'#fef2f2':'#e7c6a5';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle=isFem?'#78350f':'#57534e';
+    ctx.fillRect(-9,-45,18,6);if(isFem)ctx.fillRect(-11,-39,4,11);
+    ctx.fillStyle='#b45309';ctx.fillRect(-9,-43,18,4);ctx.fillStyle='#4ade80';
+    ctx.fillRect(1,-42,4,3);ctx.fillRect(-5,-42,4,3);
+  } else if(classId==='necromancer'){
+    ctx.fillStyle='#e5e7eb';ctx.fillRect(-7,-40,14,12);ctx.fillStyle='#09090b';
+    ctx.fillRect(1,-36,4,3);ctx.fillRect(-4,-36,3,3);ctx.fillStyle='#27272a';
+    ctx.fillRect(-10,-45,20,7);ctx.fillRect(-10,-40,6,13);
+    if(isFem){ctx.fillStyle='#38bdf8';ctx.fillRect(2,-35,2,2);}
+  } else if(classId==='jester'){
+    ctx.fillStyle=flash?'#fef2f2':'#e7c6a5';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#dc2626';
+    ctx.fillRect(-9,-46,9,6);ctx.fillRect(-13,-50,5,5);ctx.fillStyle='#eab308';
+    ctx.fillRect(0,-46,9,6);ctx.fillRect(7,-50,5,5);ctx.fillStyle='#fef08a';
+    ctx.fillRect(-14,-46,3,3);ctx.fillRect(11,-46,3,3);
+  } else if(classId==='delver'){
+    ctx.fillStyle=flash?'#fef2f2':'#e0b088';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#57534e';ctx.fillRect(-10,-46,20,7);
+    ctx.fillStyle='#f8fafc';ctx.fillRect(4,-52,4,6);const flick=Math.sin(t*16)*1.5;
+    ctx.fillStyle='#f97316';ctx.fillRect(3,-57-flick*0.5,6,5);
+    ctx.fillStyle='#fde047';ctx.fillRect(4,-56-flick*0.5,4,3);
+    if(isFem){ctx.fillStyle='#78350f';ctx.fillRect(-11,-37,4,11);}
+  } else if(classId==='witchhunter'){
+    ctx.fillStyle=flash?'#fef2f2':'#e7c6a5';ctx.fillRect(-8,-41,16,13);
+    ctx.fillStyle='#1e293b';ctx.fillRect(2,-36,3,3);ctx.fillStyle='#0f172a';
+    ctx.fillRect(-14,-43,28,3);ctx.fillRect(-8,-49,16,6);ctx.fillStyle='#e2e8f0';
+    ctx.fillRect(-8,-45,16,2);ctx.fillRect(0,-46,4,4);
+    if(isFem){ctx.fillStyle='#1e293b';ctx.fillRect(-11,-38,4,11);}
+  }
+
+  // Class off-hand items.
+  if(classId==='knight'){
+    ctx.fillStyle='#3b82f6';ctx.fillRect(-14,-27,8,13);ctx.fillStyle='#fde047';ctx.fillRect(-12,-25,4,9);
+  } else if(classId==='berserker'){
+    ctx.fillStyle='#78350f';ctx.fillRect(-14,-25,8,9);ctx.fillStyle='#d6d3d1';ctx.fillRect(-11,-22,2,3);
+  } else if(classId==='peasant'){
+    ctx.fillStyle='#92400e';ctx.fillRect(-13,-24,6,8);
+  } else if(classId==='mage'){
+    ctx.fillStyle='#1e1b4b';ctx.fillRect(-14,-26,7,11);ctx.fillStyle='#38bdf8';ctx.fillRect(-12,-23,3,5);
+  } else if(classId==='paladin'){
+    ctx.fillStyle='#f8fafc';ctx.fillRect(-15,-28,9,15);ctx.fillStyle='#eab308';ctx.fillRect(-12,-26,3,11);
+  } else if(classId==='alchemist'){
+    ctx.fillStyle='#d6d3d1';ctx.fillRect(-14,-26,4,3);ctx.fillStyle='#22c55e';ctx.fillRect(-15,-23,6,7);
+  } else if(classId==='necromancer'){
+    ctx.fillStyle='#7dd3fc';ctx.fillRect(-15,-25,6,6);ctx.fillStyle='#e0f2fe';ctx.fillRect(-14,-24,4,4);
+  } else if(classId==='cleric'){
+    ctx.fillStyle='#eab308';ctx.fillRect(-14,-25,6,7);ctx.fillStyle='#fef08a';ctx.fillRect(-12,-23,2,3);
+  }
+
+  // Showcase weapon drawing; Tower feeds the currently equipped weapon value.
+  ctx.save();ctx.translate(10,-22);ctx.rotate(-0.4+swing);
+  ctx.fillStyle='#78350f';ctx.fillRect(0,-2,6,4);ctx.fillStyle='#fbbf24';ctx.fillRect(5,-5,3,10);
+  ctx.fillStyle=weaponVal>=8?'#38bdf8':'#e2e8f0';
+  ctx.fillRect(8,-2,12+weaponVal*1.1,4);
   ctx.restore();
-
-  if (anim === 'eat') {
-    rect(ctx, '#fbbf24', 9, -33 + Math.sin(t * 25) * 2, 6, 5);
-    rect(ctx, '#fde68a', 11, -36, 2, 2);
-  } else if (anim === 'drink') {
-    rect(ctx, '#fb7185', 8, -37 + Math.sin(t * 16) * 2, 6, 7);
-    rect(ctx, '#fef08a', 10, -39, 2, 2);
-  }
-
   ctx.restore();
 }
-
 export function initTowerAvatarPicker({ onChange } = {}) {
   const preview = document.getElementById('tower-avatar-preview');
   const previewCtx = preview ? preview.getContext('2d') : null;
