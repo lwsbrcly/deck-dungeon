@@ -512,7 +512,7 @@ function openTowerSplash() {
       document.getElementById('weaponLimit').textContent =
         state.weapon.lastSlain === null ? 'ANY' : '≤ ' + state.weapon.lastSlain;
       document.getElementById('weaponSlain').textContent =
-        'Slain: ' + ((state.weapon.slayStack || []).join(', ') || '—');
+        '☠️ ' + ((state.weapon.slayStack || []).join(', ') || '—');
 
       const pips = document.getElementById('roomPips').children;
       for (let i = 0; i < 3; i++) {
