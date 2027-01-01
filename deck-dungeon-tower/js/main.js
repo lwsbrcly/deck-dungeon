@@ -325,6 +325,18 @@ function openTowerSplash() {
 
 
     function beginAscend(toSurface) {
+      // The one unresolved fourth card dashes to the staircase ahead of the hero.
+      const carriedSlot = state.room.findIndex(card => card !== null);
+      const carriedCard = carriedSlot >= 0 ? state.room[carriedSlot] : null;
+      state.stairsCardAnim = carriedCard ? {
+        active: true,
+        card: cloneCard(carriedCard),
+        fromSlot: carriedSlot,
+        fromX: slotNormalizedX(carriedSlot),
+        targetX: state.flipped ? 0.06 : 0.94,
+        progress: 0,
+        duration: 0.55
+      } : { active: false, card: null, fromSlot: -1, fromX: 0, targetX: 0, progress: 0, duration: 0.55 };
       state.busy = true;
       state.pendingTransition = toSurface ? 'surface' : 'ascend';
       state.knight.facing = state.flipped ? -1 : 1;
@@ -582,6 +594,7 @@ async function completeRoomTransition() {
   }
   canonical = result.state;
   syncTowerFromCanonical(state, canonical);
+  if (state.stairsCardAnim) state.stairsCardAnim.active = false;
   state.floor = -14 + canonical.roomNumber - 1;
   state.targetCamY = state.floor;
   state.knight.x = knightIdleX();
