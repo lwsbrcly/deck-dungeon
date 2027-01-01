@@ -175,27 +175,52 @@ export function createTowerRenderer(options) {
     }
 
     function drawSpiralStaircase(x, y, h) {
-      ctx.fillStyle = '#1b1411';
-      ctx.fillRect(x - 18, y + 6, 36, h - 6);
-      ctx.fillStyle = '#5e5045';
-      ctx.fillRect(x - 4, y, 8, h);
-      const steps = 10;
-      const sh = h / steps;
-      for (let i = 0; i < steps; i++) {
-        const sy = y + h - (i + 1) * sh;
-        const side = Math.sin(i * 0.9);
-        ctx.fillStyle = i % 2 === 0 ? '#918071' : '#736457';
-        if (side >= 0) {
-          ctx.fillRect(x + 2, sy, 18, 5);
-        } else {
-          ctx.fillRect(x - 20, sy, 18, 5);
-        }
+      // A compact doorway in the wall, with only the first few turning
+      // treads visible before the spiral disappears into darkness.
+      const floorY = y + h;
+      const doorTop = floorY - 66;
+      const doorBottom = floorY - 2;
+
+      // Stone surround and lintel.
+      ctx.fillStyle = '#30251f';
+      ctx.fillRect(x - 27, doorTop - 4, 54, 68);
+      ctx.fillStyle = '#8a7868';
+      ctx.fillRect(x - 27, doorTop - 4, 54, 7);
+      ctx.fillRect(x - 27, doorTop, 6, 64);
+      ctx.fillRect(x + 21, doorTop, 6, 64);
+      ctx.fillStyle = '#b09a83';
+      ctx.fillRect(x - 22, doorTop + 3, 44, 4);
+
+      // Open shaft: dark at the back, with a subtle warm depth glow.
+      ctx.fillStyle = '#090706';
+      ctx.fillRect(x - 20, doorTop + 7, 40, 55);
+      const depth = ctx.createLinearGradient(x, doorTop + 8, x, doorBottom);
+      depth.addColorStop(0, 'rgba(105, 73, 48, 0.18)');
+      depth.addColorStop(1, 'rgba(8, 5, 4, 0.92)');
+      ctx.fillStyle = depth;
+      ctx.fillRect(x - 19, doorTop + 8, 38, 53);
+
+      // Just a few alternating stone treads hint at the spiral turning away.
+      const treads = [
+        { x: -16, y: 17, w: 31 },
+        { x: -7, y: 29, w: 27 },
+        { x: -15, y: 41, w: 24 },
+        { x: -4, y: 52, w: 20 }
+      ];
+      for (let i = 0; i < treads.length; i++) {
+        const step = treads[i];
+        const sy = doorTop + step.y;
+        ctx.fillStyle = i % 2 ? '#65564a' : '#8b7866';
+        ctx.fillRect(x + step.x, sy, step.w, 5);
+        ctx.fillStyle = 'rgba(218, 195, 166, 0.35)';
+        ctx.fillRect(x + step.x, sy, step.w, 1);
       }
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(x - 2, y + 14, 4, 10);
-      ctx.fillRect(x - 6, y + 14, 12, 3);
-      ctx.fillRect(x - 4, y + 11, 8, 3);
-      ctx.fillRect(x - 2, y + 8, 4, 3);
+
+      // A small threshold makes the opening read as a passage, not a ladder.
+      ctx.fillStyle = '#b09a83';
+      ctx.fillRect(x - 24, floorY - 4, 48, 4);
+      ctx.fillStyle = '#493b31';
+      ctx.fillRect(x - 19, floorY - 1, 38, 2);
     }
 
     function drawEquippedWeaponSprite(val) {
@@ -979,14 +1004,16 @@ export function createTowerRenderer(options) {
           drawEntity(card, ex, fy + roomH - 18, state.time, isHov, isSel);
         }
 
-        // The final unresolved card sprints to the staircase and waits there
-        // until the slower hero reaches it. Keep it visible at the stair once arrived.
+        // The fourth card dashes to the doorway, then climbs out of sight
+        // once the knight catches up to the entrance.
         const dash = state.stairsCardAnim;
         if (f === state.floor && dash?.active && dash.card) {
           const p = Math.min(1, dash.progress);
           const eased = 1 - Math.pow(1 - p, 3);
           const cardX = rx + (dash.fromX + (dash.targetX - dash.fromX) * eased) * roomW;
           const baseY = fy + roomH - 18;
+          const exit = dash.exitProgress == null ? 0 : Math.min(1, dash.exitProgress);
+          const exitEase = 1 - Math.pow(1 - exit, 2);
           const bounce = p < 1 ? Math.abs(Math.sin(state.time * 34)) * 4 : 0;
           const trailX = cardX - Math.sign(dash.targetX - dash.fromX || 1) * 25;
           if (p < 0.92) {
@@ -999,7 +1026,12 @@ export function createTowerRenderer(options) {
             ctx.lineTo(trailX + 5, baseY - 29 - bounce);
             ctx.stroke();
           }
-          drawEntity(dash.card, cardX, baseY - bounce, state.time, false, false);
+          if (exit < 1) {
+            ctx.save();
+            ctx.globalAlpha = 1 - exitEase;
+            drawEntity(dash.card, cardX, baseY - bounce - exitEase * 43, state.time, false, false);
+            ctx.restore();
+          }
         }
       }
 
@@ -1026,7 +1058,11 @@ export function createTowerRenderer(options) {
     function update(dt) {
       state.time += dt;
       if (state.stairsCardAnim?.active) {
-        state.stairsCardAnim.progress = Math.min(1, state.stairsCardAnim.progress + dt / state.stairsCardAnim.duration);
+        const dash = state.stairsCardAnim;
+        dash.progress = Math.min(1, dash.progress + dt / dash.duration);
+        if (dash.exitProgress != null) {
+          dash.exitProgress = Math.min(1, dash.exitProgress + dt / 0.62);
+        }
       }
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
 
@@ -1072,7 +1108,13 @@ export function createTowerRenderer(options) {
             state.pendingTransition = 'flee-shuffle';
             onFleeTransition();
           } else if (state.pendingTransition === 'ascend') {
-            onRoomTransition();
+            const dash = state.stairsCardAnim;
+            if (dash?.active && dash.exitProgress == null) {
+              dash.exitProgress = 0;
+              SFX.stairs();
+            } else if (!dash?.active || dash.exitProgress >= 1) {
+              onRoomTransition();
+            }
           } else if (state.pendingTransition === 'surface') {
             SFX.stairs();
             state.floor = 0;
