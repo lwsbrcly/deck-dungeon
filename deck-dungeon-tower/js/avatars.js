@@ -40,11 +40,18 @@ export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
   const facing = options.facing === -1 ? -1 : 1;
   const scale = options.scale || 1;
   const isFem = gender === 'f' || gender === 'female';
-  const bob = anim === 'idle' ? Math.sin(t * 5) * 2 : 0;
-  const runBounce = anim === 'run' ? Math.abs(Math.sin(t * 18)) * -6 : 0;
-  const legSwing = anim === 'run' ? Math.sin(t * 20) * 5 : 0;
+  const isRunning = anim === 'run' || anim === 'flee';
+  const isEating = anim === 'eat';
+  const isDrinking = anim === 'drink';
+  const isMelee = anim === 'melee' || anim === 'attack';
+  const actionPulse = Math.sin(t * 24);
+  const bob = anim === 'idle' ? Math.sin(t * 5) * 2
+    : isEating ? Math.max(0, actionPulse) * 2
+    : isDrinking ? -Math.max(0, actionPulse) * 2 : 0;
+  const runBounce = isRunning ? Math.abs(Math.sin(t * 18)) * -6 : 0;
+  const legSwing = isRunning ? Math.sin(t * 20) * 5 : 0;
   const hurtFlash = anim === 'hurt' && Math.floor(t * 22) % 2 === 0;
-  const swing = anim === 'attack' ? 0.95 : 0;
+  const swing = isMelee ? Math.sin(t * 30) * 0.8 + 0.45 : 0;
   const flash = hurtFlash;
   const skin = flash ? '#fef2f2' : '#e7c6a5';
   const legs = {
@@ -255,6 +262,27 @@ export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
     ctx.fillStyle='#7dd3fc';ctx.fillRect(-15,-25,6,6);ctx.fillStyle='#e0f2fe';ctx.fillRect(-14,-24,4,4);
   } else if(classId==='cleric'){
     ctx.fillStyle='#eab308';ctx.fillRect(-14,-25,6,7);ctx.fillStyle='#fef08a';ctx.fillRect(-12,-23,2,3);
+  }
+
+  // Short action poses for Tower's consume and combat actions.
+  // The held item rises to the face while eating/drinking, then lowers again.
+  if (isEating || isDrinking) {
+    const lift = Math.max(0, Math.sin(t * 24)) * 5;
+    ctx.fillStyle = flash ? '#fecaca' : '#e7c6a5';
+    ctx.fillRect(8, -25 - lift, 5, 7);
+    if (isEating) {
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(11, -29 - lift, 7, 5);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(13, -30 - lift, 3, 2);
+    } else {
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(10, -33 - lift, 6, 9);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(11, -31 - lift, 4, 5);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(11, -35 - lift, 4, 2);
+    }
   }
 
   // Use the game's exact equipped-weapon sprite when supplied. The simple
