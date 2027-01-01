@@ -257,12 +257,17 @@ export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
     ctx.fillStyle='#eab308';ctx.fillRect(-14,-25,6,7);ctx.fillStyle='#fef08a';ctx.fillRect(-12,-23,2,3);
   }
 
-  // Showcase weapon drawing; Tower feeds the currently equipped weapon value.
-  ctx.save();ctx.translate(10,-22);ctx.rotate(-0.4+swing);
-  ctx.fillStyle='#78350f';ctx.fillRect(0,-2,6,4);ctx.fillStyle='#fbbf24';ctx.fillRect(5,-5,3,10);
-  ctx.fillStyle=weaponVal>=8?'#38bdf8':'#e2e8f0';
-  ctx.fillRect(8,-2,12+weaponVal*1.1,4);
-  ctx.restore();
+  // Use the game's exact equipped-weapon sprite when supplied. The simple
+  // showcase blade remains only for the standalone avatar picker preview.
+  if (typeof options.drawWeapon === 'function') {
+    options.drawWeapon(weaponVal, swing);
+  } else {
+    ctx.save();ctx.translate(10,-22);ctx.rotate(-0.4+swing);
+    ctx.fillStyle='#78350f';ctx.fillRect(0,-2,6,4);ctx.fillStyle='#fbbf24';ctx.fillRect(5,-5,3,10);
+    ctx.fillStyle=weaponVal>=8?'#38bdf8':'#e2e8f0';
+    ctx.fillRect(8,-2,12+weaponVal*1.1,4);
+    ctx.restore();
+  }
   ctx.restore();
 }
 export function initTowerAvatarPicker({ onChange } = {}) {
