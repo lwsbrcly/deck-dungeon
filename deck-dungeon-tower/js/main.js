@@ -412,7 +412,7 @@ function openTowerSplash() {
       const line = points.map((point, i) => x(i) + ',' + y(point.hp)).join(' ');
       const dots = points.map((point, i) => {
         const fill = point.type === 'monster'
-          ? (/\\s--\\s/.test(point.detail || '') ? '#3b82f6' : '#ef5350')
+          ? (/\s--\s/.test(point.detail || '') ? '#3b82f6' : '#ef5350')
           : point.type === 'flee' ? '#7896a8'
           : point.type === 'weapon' && / E$/.test(point.detail || '') ? '#eab308'
           : point.type === 'food' ? '#4ade80' : '#a8a29e';
