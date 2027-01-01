@@ -193,7 +193,7 @@ function openTowerSplash() {
       canonical = result.state;
       syncTowerFromCanonical(state, canonical);
       state.knight.anim = card.type === 'monster'
-        ? (result.damageTaken > 0 ? 'hurt' : (state.weapon.animation || 'melee'))
+        ? (result.damageTaken > 0 ? 'melee-hurt' : (state.weapon.animation || 'melee'))
         : card.type === 'weapon' ? 'melee' : (card.animation || 'eat');
       state.knight.animTimer = 0.42;
       if (card.type === 'monster') {
