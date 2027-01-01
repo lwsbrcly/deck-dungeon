@@ -200,20 +200,45 @@ export function createTowerRenderer(options) {
       ctx.fillStyle = depth;
       ctx.fillRect(x - 19, doorTop + 8, 38, 53);
 
-      // Just a few alternating stone treads hint at the spiral turning away.
-      const treads = [
-        { x: -16, y: 17, w: 31 },
-        { x: -7, y: 29, w: 27 },
-        { x: -15, y: 41, w: 24 },
-        { x: -4, y: 52, w: 20 }
-      ];
-      for (let i = 0; i < treads.length; i++) {
-        const step = treads[i];
-        const sy = doorTop + step.y;
-        ctx.fillStyle = i % 2 ? '#65564a' : '#8b7866';
-        ctx.fillRect(x + step.x, sy, step.w, 5);
-        ctx.fillStyle = 'rgba(218, 195, 166, 0.35)';
-        ctx.fillRect(x + step.x, sy, step.w, 1);
+      // A deliberate side-on stair profile: five evenly spaced treads
+      // climb from the near lower-left toward the upper-right of the shaft.
+      // Each step has the same rise and run so it reads as one staircase.
+      const stepCount = 5;
+      const stepRun = 7;
+      const stepRise = 8;
+      const stepW = 12;
+      const firstX = x - 17;
+      const firstY = doorTop + 49;
+
+      // Dark supporting profile joins the steps into a single stair flight.
+      ctx.fillStyle = '#332820';
+      ctx.beginPath();
+      ctx.moveTo(x - 18, doorTop + 55);
+      ctx.lineTo(x - 18, doorTop + 49);
+      for (let i = 0; i < stepCount; i++) {
+        const sx = firstX + i * stepRun;
+        const sy = firstY - i * stepRise;
+        ctx.lineTo(sx + stepW, sy);
+        ctx.lineTo(sx + stepW, sy - stepRise);
+      }
+      ctx.lineTo(x + 19, doorTop + 8);
+      ctx.lineTo(x + 19, doorTop + 55);
+      ctx.closePath();
+      ctx.fill();
+
+      for (let i = 0; i < stepCount; i++) {
+        const sx = firstX + i * stepRun;
+        const sy = firstY - i * stepRise;
+
+        // Horizontal tread, vertical riser, and a fine lit front edge.
+        ctx.fillStyle = '#8b7866';
+        ctx.fillRect(sx, sy - 3, stepW, 3);
+        ctx.fillStyle = '#5b4b3e';
+        ctx.fillRect(sx, sy, stepW, stepRise - 3);
+        ctx.fillStyle = '#c0a58a';
+        ctx.fillRect(sx, sy - 3, stepW, 1);
+        ctx.fillStyle = 'rgba(20, 14, 11, 0.65)';
+        ctx.fillRect(sx + stepW - 1, sy - 2, 1, stepRise);
       }
 
       // A small threshold makes the opening read as a passage, not a ladder.
