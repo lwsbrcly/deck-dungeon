@@ -831,7 +831,7 @@ export function createTowerRenderer(options) {
     }
 
     function drawPickupHalo(x, y, t, color) {
-      // Side-on pickup beacon: a simple floor line with a soft beam rising
+      // Side-on pickup beacon: a compact floor line with a soft beam rising
       // behind the item. No perspective ellipse or animated ring.
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -844,25 +844,25 @@ export function createTowerRenderer(options) {
       ctx.beginPath();
       ctx.moveTo(x - 23, y - 46);
       ctx.lineTo(x + 23, y - 46);
-      ctx.lineTo(x + 6, y - 1);
-      ctx.lineTo(x - 6, y - 1);
+      ctx.lineTo(x + 17, y - 1);
+      ctx.lineTo(x - 17, y - 1);
       ctx.closePath();
       ctx.fill();
 
-      // The floor halo reads edge-on as one thin, luminous line.
+      // Keep the floor line short and understated.
       ctx.globalAlpha = 0.82;
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x - 23, y);
-      ctx.lineTo(x + 23, y);
+      ctx.moveTo(x - 14, y);
+      ctx.lineTo(x + 14, y);
       ctx.stroke();
 
       ctx.globalAlpha = 0.35;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(x - 19, y + 1);
-      ctx.lineTo(x + 19, y + 1);
+      ctx.moveTo(x - 11, y + 1);
+      ctx.lineTo(x + 11, y + 1);
       ctx.stroke();
       ctx.restore();
     }
