@@ -139,7 +139,7 @@ export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
     jester:'#991b1b', delver:'#292524', witchhunter:'#0f172a'
   };
   ctx.save();
-  ctx.translate(x, baseY);
+  ctx.translate(x, baseY - (options.y || 0));
   ctx.scale(facing * scale, scale);
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.fillRect(-12, -2, 24, 5);
