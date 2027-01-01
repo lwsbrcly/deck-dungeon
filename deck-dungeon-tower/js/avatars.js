@@ -296,14 +296,9 @@ export function drawHero(ctx, classId, gender, x, baseY, t, options = {}) {
     ctx.fillRect(8,-2,12+weaponVal*1.1,4);
     ctx.restore();
   }
-  // When a weapon strike also hurts the hero, keep the swing and flash together.
-  if (anim === 'melee-hurt' && hurtFlash) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.72)';
-    ctx.fillRect(-20, -62, 44, 62);
-    ctx.restore();
-  }
+  // Damage tint is applied only to the avatar's own pixel colours above.
+  // Avoid a source-atop overlay here: the shared game canvas already contains
+  // the room, so source-atop would tint the entire previously drawn scene.
   ctx.restore();
 }
 export function initTowerAvatarPicker({ onChange } = {}) {
