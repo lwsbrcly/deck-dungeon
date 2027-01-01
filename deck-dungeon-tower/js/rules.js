@@ -4,7 +4,7 @@
  */
 import {
   createGameState, equipWeapon, discardCard, usePotion, fightMonster,
-  fleeRoom, advanceRoom, undoGameAction, canFleeRoom, canWeaponSlay, getRunLogText
+  fleeRoom, advanceRoom, undoGameAction, canFleeRoom, canWeaponSlay, getRunLogText, getHpHistory
 } from '../../deck_dungeon_3d/js/game.js';
 
 export function createCanonicalRun(run) {
@@ -43,3 +43,6 @@ export function getCanonicalScore(game) {
   const match = getRunLogText(game).match(/^Score: (-?\d+)/m);
   return match ? Number(match[1]) : 0;
 }
+
+// Shared final-run report data from the canonical 3D game engine.
+export { getRunLogText, getHpHistory };
