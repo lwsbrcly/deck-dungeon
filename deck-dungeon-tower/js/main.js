@@ -390,8 +390,16 @@ function openTowerSplash() {
         sub.textContent = 'The dungeon claimed another brave scoundrel...';
       }
 
+      const remainingCards = canonical.deck.concat(canonical.room.filter(Boolean));
+      const monsterPower = remainingCards.filter(card => card.type === 'monster').reduce((sum, card) => sum + card.value, 0);
+      const foodValue = remainingCards.filter(card => card.type === 'potion').reduce((sum, card) => sum + card.value, 0);
+      const scoreBreakdown = victory
+        ? 'Remaining HP: ' + canonical.hp + ' + remaining food: ' + foodValue
+        : pyrrhic
+          ? 'Overkill damage: ' + canonical.lastOverkillDamage
+          : 'Surviving monster power: ' + monsterPower + ' + overkill damage: ' + canonical.lastOverkillDamage;
       document.getElementById('statFloor').textContent = victory ? 'SURFACE' : 'F' + state.floor;
-      document.getElementById('statSlain').textContent = String(state.monstersSlain);
+      document.getElementById('statScoreBreakdown').textContent = scoreBreakdown;
       document.getElementById('statScore').textContent = String(state.score);
       document.getElementById('goDeckId').textContent = state.deckId || '-----------';
       document.getElementById('goRunLog').textContent = getRunLogText(canonical);
