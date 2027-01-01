@@ -300,8 +300,8 @@ function openTowerSplash() {
         const eligible = canUseWeaponOn(card.value);
         const wpnDmg = Math.max(0, card.value - state.weapon.value);
         desc.textContent = eligible
-          ? state.weapon.name + ' (' + state.weapon.value + '): -' + wpnDmg + ' HP  |  Fist: -' + card.value + ' HP'
-          : 'Weapon locked (need ≤ ' + state.weapon.lastSlain + '). Must fight w/ Fist!';
+          ? 'Choose how to fight this monster.'
+          : 'Weapon locked — you must fight with fists.';
 
         const bWpn = document.createElement('button');
         bWpn.className = 'pixel-btn pixel-btn-sky px-3 py-2 text-[9px] sm:text-[10px]';
