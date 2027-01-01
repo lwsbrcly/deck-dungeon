@@ -933,11 +933,35 @@ export function createTowerRenderer(options) {
         for (let i = 0; i < 4; i++) {
           const card = roomCards[i];
           if (!card) continue;
+          if (f === state.floor && state.stairsCardAnim?.active && i === state.stairsCardAnim.fromSlot) continue;
           const slotNorm = isRoomFlipped ? FIVE_SLOTS[i] : FIVE_SLOTS[i + 1];
           const ex = rx + slotNorm * roomW;
           const isHov = !state.fleeAnim.active && state.hoveredSlot === i;
           const isSel = !state.fleeAnim.active && state.selectedSlot === i;
           drawEntity(card, ex, fy + roomH - 18, state.time, isHov, isSel);
+        }
+
+        // The final unresolved card sprints to the staircase and waits there
+        // until the slower hero reaches it. Keep it visible at the stair once arrived.
+        const dash = state.stairsCardAnim;
+        if (f === state.floor && dash?.active && dash.card) {
+          const p = Math.min(1, dash.progress);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const cardX = rx + (dash.fromX + (dash.targetX - dash.fromX) * eased) * roomW;
+          const baseY = fy + roomH - 18;
+          const bounce = p < 1 ? Math.abs(Math.sin(state.time * 34)) * 4 : 0;
+          const trailX = cardX - Math.sign(dash.targetX - dash.fromX || 1) * 25;
+          if (p < 0.92) {
+            ctx.strokeStyle = 'rgba(245, 220, 170, ' + (0.55 * (1 - p)) + ')';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(trailX - 7, baseY - 20 - bounce);
+            ctx.lineTo(trailX + 7, baseY - 20 - bounce);
+            ctx.moveTo(trailX - 4, baseY - 29 - bounce);
+            ctx.lineTo(trailX + 5, baseY - 29 - bounce);
+            ctx.stroke();
+          }
+          drawEntity(dash.card, cardX, baseY - bounce, state.time, false, false);
         }
       }
 
@@ -963,6 +987,9 @@ export function createTowerRenderer(options) {
 
     function update(dt) {
       state.time += dt;
+      if (state.stairsCardAnim?.active) {
+        state.stairsCardAnim.progress = Math.min(1, state.stairsCardAnim.progress + dt / state.stairsCardAnim.duration);
+      }
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
 
       state.camY += (state.targetCamY - state.camY) * Math.min(1, dt * 5);
