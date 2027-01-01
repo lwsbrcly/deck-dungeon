@@ -2,7 +2,8 @@ import { createTowerRun, getTowerCardDescription } from './data.js';
 import {
   createCanonicalRun, syncTowerFromCanonical, equipTowerCard, discardTowerCard,
   consumeTowerCard, fightTowerMonster, fleeCanonicalRoom, advanceCanonicalRoom,
-  undoCanonicalAction, canFleeCanonicalRoom, canUseCanonicalWeapon, getCanonicalScore
+  undoCanonicalAction, canFleeCanonicalRoom, canUseCanonicalWeapon, getCanonicalScore,
+  getRunLogText, getHpHistory
 } from './rules.js';
 import {
   FIVE_SLOTS, createTowerState, cloneTowerCard, getTowerKnightIdleX, getTowerSlotX
@@ -364,8 +365,8 @@ function openTowerSplash() {
 
       if (victory) {
         SFX.victory();
-        title.textContent = 'VICTORY!';
-        title.className = 'text-xl sm:text-3xl mb-3 text-emerald-300';
+        title.textContent = 'DUNGEON CONQUERED!';
+        title.className = 'text-xl sm:text-3xl mb-2 text-emerald-300';
         sub.textContent = 'You escaped Scoundrel Tower into the warm sunlight!';
         for (let i = 0; i < 65; i++) {
           state.confetti.push({
@@ -379,29 +380,78 @@ function openTowerSplash() {
         }
       } else if (pyrrhic) {
         SFX.defeat();
-        title.textContent = 'DRAW';
-        title.className = 'text-xl sm:text-3xl mb-3 text-amber-300';
+        title.textContent = 'PYRRHIC VICTORY';
+        title.className = 'text-xl sm:text-3xl mb-2 text-amber-300';
         sub.textContent = 'The final monster fell, but so did the knight.';
       } else {
         SFX.defeat();
-        title.textContent = 'DEFEATED';
-        title.className = 'text-xl sm:text-3xl mb-3 text-rose-400';
-        sub.textContent = 'The dungeon claimed another brave knight...';
+        title.textContent = 'YOU PERISHED';
+        title.className = 'text-xl sm:text-3xl mb-2 text-rose-400';
+        sub.textContent = 'The dungeon claimed another brave scoundrel...';
       }
 
       document.getElementById('statFloor').textContent = victory ? 'SURFACE' : 'F' + state.floor;
       document.getElementById('statSlain').textContent = String(state.monstersSlain);
       document.getElementById('statScore').textContent = String(state.score);
-
+      document.getElementById('goDeckId').textContent = state.deckId || '-----------';
+      document.getElementById('goRunLog').textContent = getRunLogText(canonical);
+      renderTowerHpChart();
       const btnUndoEnd = document.getElementById('btnUndoEnd');
-      if (!victory && canonical?.history?.length > 0) {
-        btnUndoEnd.classList.remove('hidden');
-      } else {
-        btnUndoEnd.classList.add('hidden');
-      }
-
+      btnUndoEnd.classList.toggle('hidden', victory || !canonical?.history?.length);
       overlay.classList.remove('hidden');
     }
+
+    function renderTowerHpChart() {
+      const target = document.getElementById('goHpChart');
+      const points = getHpHistory(canonical);
+      const width = 620, height = 142, left = 32, right = 12, top = 10, bottom = 22;
+      const plotW = width - left - right, plotH = height - top - bottom;
+      const maxHp = canonical?.maxHp || 20;
+      const x = i => points.length < 2 ? left + plotW / 2 : left + i * plotW / (points.length - 1);
+      const y = hp => top + (1 - Math.max(0, Math.min(maxHp, hp)) / maxHp) * plotH;
+      const line = points.map((point, i) => x(i) + ',' + y(point.hp)).join(' ');
+      const dots = points.map((point, i) => {
+        const fill = point.type === 'monster'
+          ? (/\\s--\\s/.test(point.detail || '') ? '#3b82f6' : '#ef5350')
+          : point.type === 'flee' ? '#7896a8'
+          : point.type === 'weapon' && / E$/.test(point.detail || '') ? '#eab308'
+          : point.type === 'food' ? '#4ade80' : '#a8a29e';
+        return '<circle cx="' + x(i) + '" cy="' + y(point.hp) + '" r="3.5" fill="' + fill +
+          '"><title>Action ' + point.action + ': ' + point.hp + ' HP — ' +
+          String(point.detail || '').replace(/[&<>"]/g, '') + '</title></circle>';
+      }).join('');
+      target.innerHTML = points.length
+        ? '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Hit points over run actions" style="display:block;width:100%;height:auto">' +
+          '<line x1="' + left + '" y1="' + y(0) + '" x2="' + (width-right) + '" y2="' + y(0) + '" stroke="#8a7650"/>' +
+          '<line x1="' + left + '" y1="' + y(maxHp) + '" x2="' + (width-right) + '" y2="' + y(maxHp) + '" stroke="#8a7650"/>' +
+          '<polyline points="' + line + '" fill="none" stroke="#e5e5e5" stroke-width="2"/>' + dots +
+          '<text x="4" y="' + (y(maxHp)+3) + '" fill="#b5a66e" font-size="10">' + maxHp + '</text>' +
+          '<text x="15" y="' + (y(0)+3) + '" fill="#b5a66e" font-size="10">0</text></svg>'
+        : '<p class="text-xs text-stone-400">No actions recorded.</p>';
+    }
+
+    async function copyFinalRunLog() {
+      const text = canonical ? getRunLogText(canonical) : '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus('Run log copied to clipboard.');
+      } catch (error) {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        try { document.execCommand('copy'); } catch (copyError) {}
+        field.remove();
+        setStatus('Run log ready to paste.');
+      }
+    }
+
+    document.getElementById('goCopyLog')?.addEventListener('click', copyFinalRunLog);
+    document.getElementById('goCopyDeckId')?.addEventListener('click', copyDeckId);
+
 
 
     // =========================================================================
