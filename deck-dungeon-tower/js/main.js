@@ -63,7 +63,11 @@ let avatarPicker = null;
       canonical = result.state;
       // Room orientation is presentation state, so it is not included in the
       // canonical rules snapshot. Reverse the flee's visual flip when undoing it.
-      if (result.undoneActionType === 'flee') state.flipped = !state.flipped;
+      if (result.undoneActionType === 'flee') {
+        state.flipped = !state.flipped;
+        // Restore the idle facing direction for the room we returned to.
+        state.knight.facing = state.flipped ? -1 : 1;
+      }
       syncTowerFromCanonical(state, canonical);
       state.screen = 'playing';
       state.selectedSlot = -1;
