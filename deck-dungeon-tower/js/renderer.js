@@ -16,7 +16,7 @@ export function createTowerRenderer(options) {
     // Shared room artwork for every tower floor. The URL is relative to the
     // game page (deck-dungeon-tower/index.html), not this module's JS folder.
     const roomTileImage = new Image();
-    roomTileImage.src = './room_tile.png';
+    roomTileImage.src = './room_tile.jpg';
     function getFloorEarthProps(floorIdx) {
       if (earthCache.has(floorIdx)) return earthCache.get(floorIdx);
       let seed = Math.abs(floorIdx * 7919 + 1337);
