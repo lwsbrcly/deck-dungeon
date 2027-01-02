@@ -1065,7 +1065,7 @@ export function createTowerRenderer(options) {
       // Dim adjacent rooms above and below so the active floor stands out
       if (f !== state.floor) {
         ctx.fillStyle = 'rgba(8, 5, 10, 0.56)';
-        ctx.fillRect(rx - 8, fy - 8, roomW + 16, roomH + 16);
+        ctx.fillRect(rx - roomW * 0.05, fy - roomH * 0.05, roomW * 1.1, roomH * 1.1);
       }
     }
 
