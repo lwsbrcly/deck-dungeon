@@ -61,6 +61,9 @@ let avatarPicker = null;
       const result = undoCanonicalAction(canonical);
       if (!result.ok) return;
       canonical = result.state;
+      // Room orientation is presentation state, so it is not included in the
+      // canonical rules snapshot. Reverse the flee's visual flip when undoing it.
+      if (result.undoneActionType === 'flee') state.flipped = !state.flipped;
       syncTowerFromCanonical(state, canonical);
       state.screen = 'playing';
       state.selectedSlot = -1;
