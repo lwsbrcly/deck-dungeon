@@ -13,6 +13,10 @@ export function createTowerRenderer(options) {
   } = options;
 
     const earthCache = new Map();
+    // Shared room artwork for every tower floor. The URL is relative to the
+    // game page (deck-dungeon-tower/index.html), not this module's JS folder.
+    const roomTileImage = new Image();
+    roomTileImage.src = './room_tile.png';
     function getFloorEarthProps(floorIdx) {
       if (earthCache.has(floorIdx)) return earthCache.get(floorIdx);
       let seed = Math.abs(floorIdx * 7919 + 1337);
@@ -994,31 +998,21 @@ export function createTowerRenderer(options) {
     }
 
     function drawRoomCutaway(f, rx, fy, roomW, roomH, isRoomFlipped, roomCards, drawEntities, drawKnightHere) {
-      ctx.fillStyle = '#181210';
-      ctx.fillRect(rx - 8, fy - 8, roomW + 16, roomH + 16);
-
-      drawBrickWall(rx, fy, roomW, roomH, f);
-
-      ctx.fillStyle = '#6c5d51';
-      ctx.fillRect(rx, fy + roomH - 18, roomW, 18);
-      ctx.fillStyle = '#473c33';
-      ctx.fillRect(rx, fy + roomH - 4, roomW, 4);
-
-      ctx.fillStyle = '#140e0b';
-      if (isRoomFlipped) {
-        ctx.fillRect(rx + roomW - 34, fy + roomH - 76, 34, 58);
-        drawTorch(rx + roomW * 0.28, fy + roomH * 0.42, state.time + 1.7);
-        drawTorch(rx + roomW * 0.77, fy + roomH * 0.42, state.time);
-        const stairX = f === state.floor && state.stairsCardAnim?.active
-          ? rx + state.stairsCardAnim.targetX * roomW : rx + 30;
-        drawSpiralStaircase(stairX, fy, roomH - 18);
+      // Use the supplied room tile instead of procedurally drawing the walls,
+      // floor, torches, and staircase. Mirror it when the room orientation flips.
+      if (roomTileImage.complete && roomTileImage.naturalWidth > 0) {
+        ctx.save();
+        if (isRoomFlipped) {
+          ctx.translate(rx + roomW, fy);
+          ctx.scale(-1, 1);
+          ctx.drawImage(roomTileImage, 0, 0, roomW, roomH);
+        } else {
+          ctx.drawImage(roomTileImage, rx, fy, roomW, roomH);
+        }
+        ctx.restore();
       } else {
-        ctx.fillRect(rx, fy + roomH - 76, 34, 58);
-        drawTorch(rx + roomW * 0.23, fy + roomH * 0.42, state.time);
-        drawTorch(rx + roomW * 0.72, fy + roomH * 0.42, state.time + 1.7);
-        const stairX = f === state.floor && state.stairsCardAnim?.active
-          ? rx + state.stairsCardAnim.targetX * roomW : rx + roomW - 30;
-        drawSpiralStaircase(stairX, fy, roomH - 18);
+        ctx.fillStyle = '#181210';
+        ctx.fillRect(rx, fy, roomW, roomH);
       }
 
       if (drawEntities && roomCards) {
