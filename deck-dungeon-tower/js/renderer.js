@@ -45,7 +45,18 @@ export function createTowerRenderer(options) {
           phase: rand() * Math.PI * 2
         });
       }
-      const data = { rocks, worms };
+      // Fine dirt grit spans the whole soil band, including the exposed area
+      // beneath the first room where there is no lower room artwork.
+      const grit = [];
+      for (let i = 0; i < 90; i++) {
+        grit.push({
+          x: rand(),
+          y: rand(),
+          size: 1 + Math.floor(rand() * 3),
+          shade: rand() > 0.5 ? 'rgba(20, 13, 9, 0.24)' : 'rgba(190, 145, 94, 0.2)'
+        });
+      }
+      const data = { rocks, worms, grit };
       earthCache.set(floorIdx, data);
       return data;
     }
@@ -1232,6 +1243,15 @@ export function createTowerRenderer(options) {
         ctx.fillRect(0, fy - 12, w, floorStep + 2);
 
         const props = getFloorEarthProps(f);
+        // Scatter subtle soil grain across the full dirt band. Room artwork is
+        // drawn afterward, so these marks remain visible only in exposed earth.
+        for (let i = 0; i < props.grit.length; i++) {
+          const g = props.grit[i];
+          const gx = g.x * w;
+          const gy = fy - 12 + g.y * (floorStep + 2);
+          ctx.fillStyle = g.shade;
+          ctx.fillRect(gx, gy, g.size, g.size);
+        }
         const sideW = (w - roomW) / 2;
         for (let i = 0; i < props.rocks.length; i++) {
           const r = props.rocks[i];
