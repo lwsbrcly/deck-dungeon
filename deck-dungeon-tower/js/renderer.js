@@ -1024,7 +1024,7 @@ export function createTowerRenderer(options) {
           const ex = rx + slotNorm * roomW;
           const isHov = !state.fleeAnim.active && state.hoveredSlot === i;
           const isSel = !state.fleeAnim.active && state.selectedSlot === i;
-          drawEntity(card, ex, fy + roomH - 50, state.time, isHov, isSel);
+          drawEntity(card, ex, fy + roomH * 0.4, state.time, isHov, isSel);
         }
 
         // The fourth card dashes to the doorway first and climbs out of sight
@@ -1034,7 +1034,7 @@ export function createTowerRenderer(options) {
           const p = Math.min(1, dash.progress);
           const eased = 1 - Math.pow(1 - p, 3);
           const cardX = rx + (dash.fromX + (dash.targetX - dash.fromX) * eased) * roomW;
-          const baseY = fy + roomH - 50;
+          const baseY = fy + roomH * 0.4;
           const exit = dash.exitProgress == null ? 0 : Math.min(1, dash.exitProgress);
           const exitEase = 1 - Math.pow(1 - exit, 2);
           const bounce = p < 1 ? Math.abs(Math.sin(state.time * 34)) * 4 : 0;
@@ -1059,7 +1059,7 @@ export function createTowerRenderer(options) {
       }
 
       if (drawKnightHere) {
-        drawKnight(rx + state.knight.x * roomW, fy + roomH - 50, state.time);
+        drawKnight(rx + state.knight.x * roomW, fy + roomH * 0.4, state.time);
       }
 
       // Dim adjacent rooms above and below so the active floor stands out
@@ -1260,7 +1260,7 @@ export function createTowerRenderer(options) {
             const startX = roomX + oldOffsetX + (fa.oldFlipped ? roomW * 0.96 : roomW * 0.04);
             const endX = roomX + newOffsetX + (fa.newFlipped ? FIVE_SLOTS[4] : FIVE_SLOTS[0]) * roomW;
             const kx = startX + (endX - startX) * eased;
-            drawKnight(kx, fy + roomH - 50, state.time);
+            drawKnight(kx, fy + roomH * 0.4, state.time);
           }
         } else {
           drawRoomCutaway(f, roomX, fy, roomW, roomH, state.flipped, state.room, f === state.floor, f === state.floor);
