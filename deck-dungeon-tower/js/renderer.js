@@ -1260,7 +1260,14 @@ export function createTowerRenderer(options) {
             const startX = roomX + oldOffsetX + (fa.oldFlipped ? roomW * 0.96 : roomW * 0.04);
             const endX = roomX + newOffsetX + (fa.newFlipped ? FIVE_SLOTS[4] : FIVE_SLOTS[0]) * roomW;
             const kx = startX + (endX - startX) * eased;
+            // Fade the hero out as the old room leaves, then back in as the
+            // new room arrives. This hides the visual hand-off between rooms.
+            const fadePhase = Math.abs(2 * Math.min(1, fa.progress) - 1);
+            const knightAlpha = fadePhase * fadePhase * (3 - 2 * fadePhase);
+            ctx.save();
+            ctx.globalAlpha *= knightAlpha;
             drawKnight(kx, fy + roomH * 0.75, state.time);
+            ctx.restore();
           }
         } else {
           drawRoomCutaway(f, roomX, fy, roomW, roomH, state.flipped, state.room, f === state.floor, f === state.floor);
