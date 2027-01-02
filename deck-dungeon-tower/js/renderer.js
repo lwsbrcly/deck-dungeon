@@ -1291,6 +1291,36 @@ export function createTowerRenderer(options) {
           }
         } else {
           drawRoomCutaway(f, roomX, fy, roomW, roomH, state.flipped, state.room, f === state.floor, f === state.floor);
+
+          // Room 1 has no lower room beneath it, so expose the same rubble
+          // and worms across the soil immediately below its floor line.
+          // Draw these after the room tile so they remain visible over its
+          // lower soil cutaway rather than being hidden behind the artwork.
+          if (f === -1) {
+            const props = getFloorEarthProps(f);
+            const underTop = fy + roomH * 0.79;
+            const underHeight = roomH * 0.25;
+            for (let i = 0; i < props.rocks.length; i++) {
+              const r = props.rocks[i];
+              const x = roomX + (i / props.rocks.length) * roomW + (r.ox - 0.45) * 18;
+              const y = underTop + r.oy * underHeight;
+              ctx.fillStyle = r.fossil ? '#d6d3d1' : r.color;
+              ctx.fillRect(x, y, r.w, r.h);
+              ctx.fillStyle = 'rgba(20, 13, 9, 0.35)';
+              ctx.fillRect(x + 1, y + r.h, Math.max(2, r.w - 2), 2);
+            }
+            for (let i = 0; i < props.worms.length; i++) {
+              const wm = props.worms[i];
+              const x = roomX + (i + 0.5) / props.worms.length * roomW;
+              const y = underTop + wm.oy * underHeight;
+              const wig = Math.sin(state.time * 4 + wm.phase) * 3;
+              ctx.fillStyle = '#f9a8d4';
+              ctx.fillRect(x, y, 6, 3);
+              ctx.fillRect(x + 6, y + wig, 6, 3);
+              ctx.fillStyle = 'rgba(90, 42, 54, 0.65)';
+              ctx.fillRect(x + 2, y + 1, 2, 1);
+            }
+          }
         }
       }
 
